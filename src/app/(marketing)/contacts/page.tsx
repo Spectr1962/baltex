@@ -15,18 +15,18 @@ export default function ContactsPage() {
         "url": "https://baltex.ru",
         "logo": "https://baltex.ru",
         "sameAs": [
-            "https://t.me",
+            "https://t.me/Ludmila_Kurakova",
         ],
         "contactPoint": {
             "@type": "ContactPoint",
-            "telephone": "+7 (495) 123-45-67",
+            "telephone": "+7 (965) 208-37-77",
             "contactType": "sales",
             "areaServed": "RU",
             "availableLanguage": "Russian"
         },
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": "Пресненская набережная, д. 12, Башня Федерация",
+            "streetAddress": "Москва",
             "addressLocality": "Москва",
             "postalCode": "123112",
             "addressCountry": "RU"
@@ -71,7 +71,7 @@ export default function ContactsPage() {
                                     href="tel:+74951234567"
                                     className="text-3xl sm:text-4xl font-black text-white tracking-tight hover:text-[#0070f3] transition-colors duration-200"
                                 >
-                                    +7 (495) 123-45-67
+                                    +7 (965) 208-37-77
                                 </a>
                                 <p className="text-xs text-white/40 mt-2">
                                     Принимаем звонки и обращения с 09:00 до 19:00 (Пн — Пт)
@@ -97,7 +97,7 @@ export default function ContactsPage() {
                                     Быстрая связь
                                 </span>
                                 <a
-                                    href="https://t.me"
+                                    href="https://t.me/Lu"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-block bg-[#0070f3]/5 border border-[#0070f3]/20 hover:bg-[#0070f3]/10 hover:border-[#0070f3] text-[#0070f3] text-sm font-semibold px-6 py-2.5 rounded-full transition-all duration-200"
@@ -112,7 +112,7 @@ export default function ContactsPage() {
                                     Головной офис
                                 </span>
                                 <p className="text-lg font-semibold text-white leading-relaxed tracking-tight">
-                                    123112, г. Москва, Пресненская набережная, д. 12, Башня Федерация, офис 45
+                                    101000, г. Москва
                                 </p>
                             </div>
 
