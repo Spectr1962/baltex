@@ -12,7 +12,7 @@ export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
 
-    // Конфигурация 4 премиальных сегментов с иконками и уникальными градиентами свечения
+    // Конфигурация 6 направлений с бейджами и градиентами свечения
     const segments = [
         {
             slug: "marketplaces",
@@ -26,7 +26,7 @@ export default async function ServicesPage() {
             slug: "manufacturing",
             name: "Для производства",
             badge: "Заводы, фабрики, цеха",
-            desc: "Точная калькуляция себестоимости единицы продукции. Учет незавершенного производства, нормирование брака и защита от разрывов НДС.",
+            desc: "Точная калькуляция себестоимости единицы продукции. Учет незавершенного производства, нормирование брака, кадровый учет и защита от разрывов НДС.",
             glowColor: "group-hover:border-amber-500/30 group-hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]",
             badgeStyle: "bg-amber-950/50 text-amber-400 border-amber-900/50"
         },
@@ -34,7 +34,7 @@ export default async function ServicesPage() {
             slug: "infobusiness",
             name: "Для инфобизнеса",
             badge: "Онлайн-школы & Продюсеры",
-            desc: "Защита от рисков дробления бизнеса, применение налоговой амнистии. Автоматизация чеков GetCourse, рассрочек и интернет-эквайрингов.",
+            desc: "Защита от рисков дробления бизнеса, применение налоговой амнистии. Автоматизация чеков GetCourse, рассрочек и выплат кураторам по 115-ФЗ.",
             glowColor: "group-hover:border-blue-500/30 group-hover:shadow-[0_0_30px_rgba(0,112,243,0.2)]",
             badgeStyle: "bg-blue-950/50 text-blue-400 border-blue-900/50"
         },
@@ -42,9 +42,25 @@ export default async function ServicesPage() {
             slug: "startups",
             name: "Для стартапов",
             badge: "Инвесторы & Основатели",
-            desc: "Защита от кассовых разрывов через платежные календари. Постановка разработанного ПО и патентов на баланс в качестве НМА. Учет долей.",
+            desc: "Защита от кассовых разрывов через платежные календари. Постановка разработанного ПО и патентов на баланс в качестве НМА. Учет долей и ВЭД.",
             glowColor: "group-hover:border-emerald-500/30 group-hover:shadow-[0_0_30px_rgba(16,185,129,0.15)]",
             badgeStyle: "bg-emerald-950/50 text-emerald-400 border-emerald-900/50"
+        },
+        {
+            slug: "accounting-and-1c",
+            name: "Бухгалтерское обслуживание и 1С",
+            badge: "Аутсорсинг & Автоматизация",
+            desc: "Комплексное ведение учета ООО и ИП на УСН, ОСНО и Патенте. Техническая синхронизация 1С с банками, онлайн-кассами, эквайрингом и CRM.",
+            glowColor: "group-hover:border-cyan-500/30 group-hover:shadow-[0_0_30px_rgba(6,182,212,0.15)]",
+            badgeStyle: "bg-cyan-950/50 text-cyan-400 border-cyan-900/50"
+        },
+        {
+            slug: "tax-consulting",
+            name: "Налоговый консалтинг и безопасность",
+            badge: "Аудит & Защита 115-ФЗ",
+            desc: "Экспресс-аудит налоговых рисков до проверки ФНС, законная оптимизация налоговой нагрузки, защита от блокировок счетов по 115-ФЗ.",
+            glowColor: "group-hover:border-rose-500/30 group-hover:shadow-[0_0_30px_rgba(244,63,94,0.15)]",
+            badgeStyle: "bg-rose-950/50 text-rose-400 border-rose-900/50"
         }
     ];
 
@@ -53,7 +69,7 @@ export default async function ServicesPage() {
             <div className="min-h-screen bg-black text-white selection:bg-[#0070f3]/30 selection:text-white">
                 <div className="container mx-auto px-6 py-20 max-w-6xl">
 
-                    {/* Дорогой заголовок с акцентом на отраслевые решения */}
+                    {/* Заголовок с акцентом на отраслевые решения */}
                     <div className="text-center max-w-3xl mx-auto mb-20">
                         <span className="text-xs font-bold text-[#0070f3] uppercase tracking-widest bg-[#0070f3]/5 px-4 py-2 rounded-full border border-[#0070f3]/10 inline-block mb-4">
                             Экспертный консалтинг
@@ -62,14 +78,13 @@ export default async function ServicesPage() {
                             Отраслевые бухгалтерские решения
                         </h1>
                         <p className="text-lg sm:text-xl text-white/50 font-normal leading-relaxed">
-                            Мы не ведем «абстрактный учет». Наше агентство глубоко специализируется на четырех сложнейших направлениях бизнеса, гарантируя абсолютную налоговую безопасность.
+                            Мы не ведем «абстрактный учет». Наше агентство глубоко специализируется на ключевых направлениях бизнеса, гарантируя абсолютную налоговую безопасность.
                         </p>
                     </div>
 
                     {/* Сетка широкоформатных интеллектуальных карточек */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
                         {segments.map((segment) => {
-                            // Фильтруем точечные услуги (боли), принадлежащие текущему сегменту
                             const segmentServices = allServices.filter(s => s.categorySlug === segment.slug);
 
                             return (
@@ -129,23 +144,6 @@ export default async function ServicesPage() {
                             );
                         })}
                     </div>
-
-                    {/* Траст-блок внизу каталога услуг */}
-                    <div className="border border-white/5 bg-gradient-to-r from-black via-[#0070f3]/5 to-black p-8 sm:p-10 rounded-3xl text-center max-w-4xl mx-auto">
-                        <h3 className="text-xl font-bold text-white mb-2">
-                            Нужна индивидуальная конфигурация учета или бриф?
-                        </h3>
-                        <p className="text-sm text-white/50 mb-6 max-w-2xl mx-auto">
-                            Оставьте заявку. Мы проведем встречу с ведущим аудитором вашей ниши, изучим структуру юридических лиц и сформируем персональную спецификацию под ваш оборот.
-                        </p>
-                        <Link
-                            href="/contacts"
-                            className="inline-block bg-[#0070f3] hover:bg-[#0070f3]/90 text-white font-bold text-sm px-8 py-3.5 rounded-xl transition-all duration-200 shadow-lg shadow-[#0070f3]/10"
-                        >
-                            Связаться с главбухом
-                        </Link>
-                    </div>
-
                 </div>
             </div>
         </HydrateClient>
