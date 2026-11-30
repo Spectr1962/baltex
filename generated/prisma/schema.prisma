@@ -1,61 +1,83 @@
 datasource db {
-  provider = "postgresql" // или "mysql" / "sqlite" в зависимости от вашего выбора
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../generated/prisma"
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+// === МОДУЛЬ: РЕКВИЗИТЫ И КОНТАКТЫ КОМПАНИИ ===
+
+model CompanyInfo {
+  id            String   @id @default("default")
+  brandName     String   @default("Baltex")
+  legalName     String
+  inn           String
+  kpp           String?
+  ogrn          String
+  legalAddress  String?
+  actualAddress String?
+  bankName      String?
+  bik           String?
+  rs            String?
+  ks            String?
+  phone         String
+  secondPhone   String?
+  email         String
+  telegramUrl   String?
+  whatsappUrl   String?
+  workHours     String
+  updatedAt     DateTime @updatedAt
 }
 
 // === МОДУЛЬ: УСЛУГИ ===
 
-// Категория услуг (например: "Кадровый учет", "Налоговый консалтинг")
 model ServiceCategory {
   id          String    @id @default(cuid())
-  title       String // Название категории
-  slug        String    @unique // URL-транслит (напр., "kadrovyi-uchet")
+  title       String
+  slug        String    @unique
   description String?   @db.Text
-  services    Service[] // Список конечных услуг в этой категории
+  services    Service[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
 
-// Конечная услуга (например: "Расчет отпускных", "Восстановление учета")
 model Service {
   id          String          @id @default(cuid())
   categoryId  String
   category    ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subCategory String          @default("Основные услуги")
   title       String
-  slug        String          @unique // URL-транслит (напр., "raschet-otpusnyh")
+  slug        String          @unique
   description String          @db.Text
-  basePrice   String // Стоимость (строка, чтобы писать "от 5 000 ₽")
-  features    String[] // Список того, что входит в услугу (массив строк)
+  basePrice   String          @default("Индивидуальный расчет под оборот")
+  features    String[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 }
 
 // === МОДУЛЬ: БЛОГ ПО НИШАМ ===
 
-// Ниша клиента (например: "Маркетплейсы", "IT", "Розничная торговля")
 model Niche {
   id          String   @id @default(cuid())
-  name        String // Название ниши
-  slug        String   @unique // URL-транслит (напр., "marketplaces")
+  name        String
+  slug        String   @unique
   description String?  @db.Text
-  posts       Post[] // Статьи, привязанные к этой нише
+  posts       Post[]
   createdAt   DateTime @default(now())
 }
 
-// Статья в блоге
 model Post {
   id        String   @id @default(cuid())
   nicheId   String
   niche     Niche    @relation(fields: [nicheId], references: [id], onDelete: Cascade)
   title     String
-  slug      String   @unique // URL-транслит (напр., "nalogi-na-wildberries-2026")
-  excerpt   String   @db.Text // Краткое превью статьи для карточки
-  content   String   @db.Text // Полный текст статьи (Markdown или HTML)
+  slug      String   @unique
+  excerpt   String   @db.Text
+  content   String   @db.Text
   published Boolean  @default(false)
   viewCount Int      @default(0)
   createdAt DateTime @default(now())

@@ -14,6 +14,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 
 
 /**
+ * Model CompanyInfo
+ * 
+ */
+export type CompanyInfo = $Result.DefaultSelection<Prisma.$CompanyInfoPayload>
+/**
  * Model ServiceCategory
  * 
  */
@@ -41,8 +46,8 @@ export type Post = $Result.DefaultSelection<Prisma.$PostPayload>
  * @example
  * ```
  * const prisma = new PrismaClient()
- * // Fetch zero or more ServiceCategories
- * const serviceCategories = await prisma.serviceCategory.findMany()
+ * // Fetch zero or more CompanyInfos
+ * const companyInfos = await prisma.companyInfo.findMany()
  * ```
  *
  *
@@ -62,8 +67,8 @@ export class PrismaClient<
    * @example
    * ```
    * const prisma = new PrismaClient()
-   * // Fetch zero or more ServiceCategories
-   * const serviceCategories = await prisma.serviceCategory.findMany()
+   * // Fetch zero or more CompanyInfos
+   * const companyInfos = await prisma.companyInfo.findMany()
    * ```
    *
    *
@@ -153,6 +158,16 @@ export class PrismaClient<
   }>>
 
       /**
+   * `prisma.companyInfo`: Exposes CRUD operations for the **CompanyInfo** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CompanyInfos
+    * const companyInfos = await prisma.companyInfo.findMany()
+    * ```
+    */
+  get companyInfo(): Prisma.CompanyInfoDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.serviceCategory`: Exposes CRUD operations for the **ServiceCategory** model.
     * Example usage:
     * ```ts
@@ -632,6 +647,7 @@ export namespace Prisma {
 
 
   export const ModelName: {
+    CompanyInfo: 'CompanyInfo',
     ServiceCategory: 'ServiceCategory',
     Service: 'Service',
     Niche: 'Niche',
@@ -654,10 +670,84 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "serviceCategory" | "service" | "niche" | "post"
+      modelProps: "companyInfo" | "serviceCategory" | "service" | "niche" | "post"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
+      CompanyInfo: {
+        payload: Prisma.$CompanyInfoPayload<ExtArgs>
+        fields: Prisma.CompanyInfoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CompanyInfoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CompanyInfoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          findFirst: {
+            args: Prisma.CompanyInfoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CompanyInfoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          findMany: {
+            args: Prisma.CompanyInfoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>[]
+          }
+          create: {
+            args: Prisma.CompanyInfoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          createMany: {
+            args: Prisma.CompanyInfoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CompanyInfoCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>[]
+          }
+          delete: {
+            args: Prisma.CompanyInfoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          update: {
+            args: Prisma.CompanyInfoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          deleteMany: {
+            args: Prisma.CompanyInfoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CompanyInfoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CompanyInfoUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>[]
+          }
+          upsert: {
+            args: Prisma.CompanyInfoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyInfoPayload>
+          }
+          aggregate: {
+            args: Prisma.CompanyInfoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCompanyInfo>
+          }
+          groupBy: {
+            args: Prisma.CompanyInfoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CompanyInfoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CompanyInfoCountArgs<ExtArgs>
+            result: $Utils.Optional<CompanyInfoCountAggregateOutputType> | number
+          }
+        }
+      }
       ServiceCategory: {
         payload: Prisma.$ServiceCategoryPayload<ExtArgs>
         fields: Prisma.ServiceCategoryFieldRefs
@@ -1050,6 +1140,7 @@ export namespace Prisma {
     omit?: Prisma.GlobalOmitConfig
   }
   export type GlobalOmitConfig = {
+    companyInfo?: CompanyInfoOmit
     serviceCategory?: ServiceCategoryOmit
     service?: ServiceOmit
     niche?: NicheOmit
@@ -1194,6 +1285,1183 @@ export namespace Prisma {
   /**
    * Models
    */
+
+  /**
+   * Model CompanyInfo
+   */
+
+  export type AggregateCompanyInfo = {
+    _count: CompanyInfoCountAggregateOutputType | null
+    _min: CompanyInfoMinAggregateOutputType | null
+    _max: CompanyInfoMaxAggregateOutputType | null
+  }
+
+  export type CompanyInfoMinAggregateOutputType = {
+    id: string | null
+    brandName: string | null
+    legalName: string | null
+    inn: string | null
+    kpp: string | null
+    ogrn: string | null
+    legalAddress: string | null
+    actualAddress: string | null
+    bankName: string | null
+    bik: string | null
+    rs: string | null
+    ks: string | null
+    phone: string | null
+    secondPhone: string | null
+    email: string | null
+    telegramUrl: string | null
+    whatsappUrl: string | null
+    workHours: string | null
+    updatedAt: Date | null
+  }
+
+  export type CompanyInfoMaxAggregateOutputType = {
+    id: string | null
+    brandName: string | null
+    legalName: string | null
+    inn: string | null
+    kpp: string | null
+    ogrn: string | null
+    legalAddress: string | null
+    actualAddress: string | null
+    bankName: string | null
+    bik: string | null
+    rs: string | null
+    ks: string | null
+    phone: string | null
+    secondPhone: string | null
+    email: string | null
+    telegramUrl: string | null
+    whatsappUrl: string | null
+    workHours: string | null
+    updatedAt: Date | null
+  }
+
+  export type CompanyInfoCountAggregateOutputType = {
+    id: number
+    brandName: number
+    legalName: number
+    inn: number
+    kpp: number
+    ogrn: number
+    legalAddress: number
+    actualAddress: number
+    bankName: number
+    bik: number
+    rs: number
+    ks: number
+    phone: number
+    secondPhone: number
+    email: number
+    telegramUrl: number
+    whatsappUrl: number
+    workHours: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CompanyInfoMinAggregateInputType = {
+    id?: true
+    brandName?: true
+    legalName?: true
+    inn?: true
+    kpp?: true
+    ogrn?: true
+    legalAddress?: true
+    actualAddress?: true
+    bankName?: true
+    bik?: true
+    rs?: true
+    ks?: true
+    phone?: true
+    secondPhone?: true
+    email?: true
+    telegramUrl?: true
+    whatsappUrl?: true
+    workHours?: true
+    updatedAt?: true
+  }
+
+  export type CompanyInfoMaxAggregateInputType = {
+    id?: true
+    brandName?: true
+    legalName?: true
+    inn?: true
+    kpp?: true
+    ogrn?: true
+    legalAddress?: true
+    actualAddress?: true
+    bankName?: true
+    bik?: true
+    rs?: true
+    ks?: true
+    phone?: true
+    secondPhone?: true
+    email?: true
+    telegramUrl?: true
+    whatsappUrl?: true
+    workHours?: true
+    updatedAt?: true
+  }
+
+  export type CompanyInfoCountAggregateInputType = {
+    id?: true
+    brandName?: true
+    legalName?: true
+    inn?: true
+    kpp?: true
+    ogrn?: true
+    legalAddress?: true
+    actualAddress?: true
+    bankName?: true
+    bik?: true
+    rs?: true
+    ks?: true
+    phone?: true
+    secondPhone?: true
+    email?: true
+    telegramUrl?: true
+    whatsappUrl?: true
+    workHours?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CompanyInfoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyInfo to aggregate.
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyInfos to fetch.
+     */
+    orderBy?: CompanyInfoOrderByWithRelationInput | CompanyInfoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CompanyInfoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyInfos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyInfos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CompanyInfos
+    **/
+    _count?: true | CompanyInfoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CompanyInfoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CompanyInfoMaxAggregateInputType
+  }
+
+  export type GetCompanyInfoAggregateType<T extends CompanyInfoAggregateArgs> = {
+        [P in keyof T & keyof AggregateCompanyInfo]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCompanyInfo[P]>
+      : GetScalarType<T[P], AggregateCompanyInfo[P]>
+  }
+
+
+
+
+  export type CompanyInfoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompanyInfoWhereInput
+    orderBy?: CompanyInfoOrderByWithAggregationInput | CompanyInfoOrderByWithAggregationInput[]
+    by: CompanyInfoScalarFieldEnum[] | CompanyInfoScalarFieldEnum
+    having?: CompanyInfoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CompanyInfoCountAggregateInputType | true
+    _min?: CompanyInfoMinAggregateInputType
+    _max?: CompanyInfoMaxAggregateInputType
+  }
+
+  export type CompanyInfoGroupByOutputType = {
+    id: string
+    brandName: string
+    legalName: string
+    inn: string
+    kpp: string | null
+    ogrn: string
+    legalAddress: string | null
+    actualAddress: string | null
+    bankName: string | null
+    bik: string | null
+    rs: string | null
+    ks: string | null
+    phone: string
+    secondPhone: string | null
+    email: string
+    telegramUrl: string | null
+    whatsappUrl: string | null
+    workHours: string
+    updatedAt: Date
+    _count: CompanyInfoCountAggregateOutputType | null
+    _min: CompanyInfoMinAggregateOutputType | null
+    _max: CompanyInfoMaxAggregateOutputType | null
+  }
+
+  type GetCompanyInfoGroupByPayload<T extends CompanyInfoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CompanyInfoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CompanyInfoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CompanyInfoGroupByOutputType[P]>
+            : GetScalarType<T[P], CompanyInfoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CompanyInfoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    brandName?: boolean
+    legalName?: boolean
+    inn?: boolean
+    kpp?: boolean
+    ogrn?: boolean
+    legalAddress?: boolean
+    actualAddress?: boolean
+    bankName?: boolean
+    bik?: boolean
+    rs?: boolean
+    ks?: boolean
+    phone?: boolean
+    secondPhone?: boolean
+    email?: boolean
+    telegramUrl?: boolean
+    whatsappUrl?: boolean
+    workHours?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["companyInfo"]>
+
+  export type CompanyInfoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    brandName?: boolean
+    legalName?: boolean
+    inn?: boolean
+    kpp?: boolean
+    ogrn?: boolean
+    legalAddress?: boolean
+    actualAddress?: boolean
+    bankName?: boolean
+    bik?: boolean
+    rs?: boolean
+    ks?: boolean
+    phone?: boolean
+    secondPhone?: boolean
+    email?: boolean
+    telegramUrl?: boolean
+    whatsappUrl?: boolean
+    workHours?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["companyInfo"]>
+
+  export type CompanyInfoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    brandName?: boolean
+    legalName?: boolean
+    inn?: boolean
+    kpp?: boolean
+    ogrn?: boolean
+    legalAddress?: boolean
+    actualAddress?: boolean
+    bankName?: boolean
+    bik?: boolean
+    rs?: boolean
+    ks?: boolean
+    phone?: boolean
+    secondPhone?: boolean
+    email?: boolean
+    telegramUrl?: boolean
+    whatsappUrl?: boolean
+    workHours?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["companyInfo"]>
+
+  export type CompanyInfoSelectScalar = {
+    id?: boolean
+    brandName?: boolean
+    legalName?: boolean
+    inn?: boolean
+    kpp?: boolean
+    ogrn?: boolean
+    legalAddress?: boolean
+    actualAddress?: boolean
+    bankName?: boolean
+    bik?: boolean
+    rs?: boolean
+    ks?: boolean
+    phone?: boolean
+    secondPhone?: boolean
+    email?: boolean
+    telegramUrl?: boolean
+    whatsappUrl?: boolean
+    workHours?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CompanyInfoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "brandName" | "legalName" | "inn" | "kpp" | "ogrn" | "legalAddress" | "actualAddress" | "bankName" | "bik" | "rs" | "ks" | "phone" | "secondPhone" | "email" | "telegramUrl" | "whatsappUrl" | "workHours" | "updatedAt", ExtArgs["result"]["companyInfo"]>
+
+  export type $CompanyInfoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CompanyInfo"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      brandName: string
+      legalName: string
+      inn: string
+      kpp: string | null
+      ogrn: string
+      legalAddress: string | null
+      actualAddress: string | null
+      bankName: string | null
+      bik: string | null
+      rs: string | null
+      ks: string | null
+      phone: string
+      secondPhone: string | null
+      email: string
+      telegramUrl: string | null
+      whatsappUrl: string | null
+      workHours: string
+      updatedAt: Date
+    }, ExtArgs["result"]["companyInfo"]>
+    composites: {}
+  }
+
+  type CompanyInfoGetPayload<S extends boolean | null | undefined | CompanyInfoDefaultArgs> = $Result.GetResult<Prisma.$CompanyInfoPayload, S>
+
+  type CompanyInfoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CompanyInfoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CompanyInfoCountAggregateInputType | true
+    }
+
+  export interface CompanyInfoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CompanyInfo'], meta: { name: 'CompanyInfo' } }
+    /**
+     * Find zero or one CompanyInfo that matches the filter.
+     * @param {CompanyInfoFindUniqueArgs} args - Arguments to find a CompanyInfo
+     * @example
+     * // Get one CompanyInfo
+     * const companyInfo = await prisma.companyInfo.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CompanyInfoFindUniqueArgs>(args: SelectSubset<T, CompanyInfoFindUniqueArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CompanyInfo that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CompanyInfoFindUniqueOrThrowArgs} args - Arguments to find a CompanyInfo
+     * @example
+     * // Get one CompanyInfo
+     * const companyInfo = await prisma.companyInfo.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CompanyInfoFindUniqueOrThrowArgs>(args: SelectSubset<T, CompanyInfoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompanyInfo that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoFindFirstArgs} args - Arguments to find a CompanyInfo
+     * @example
+     * // Get one CompanyInfo
+     * const companyInfo = await prisma.companyInfo.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CompanyInfoFindFirstArgs>(args?: SelectSubset<T, CompanyInfoFindFirstArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompanyInfo that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoFindFirstOrThrowArgs} args - Arguments to find a CompanyInfo
+     * @example
+     * // Get one CompanyInfo
+     * const companyInfo = await prisma.companyInfo.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CompanyInfoFindFirstOrThrowArgs>(args?: SelectSubset<T, CompanyInfoFindFirstOrThrowArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CompanyInfos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CompanyInfos
+     * const companyInfos = await prisma.companyInfo.findMany()
+     * 
+     * // Get first 10 CompanyInfos
+     * const companyInfos = await prisma.companyInfo.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const companyInfoWithIdOnly = await prisma.companyInfo.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CompanyInfoFindManyArgs>(args?: SelectSubset<T, CompanyInfoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CompanyInfo.
+     * @param {CompanyInfoCreateArgs} args - Arguments to create a CompanyInfo.
+     * @example
+     * // Create one CompanyInfo
+     * const CompanyInfo = await prisma.companyInfo.create({
+     *   data: {
+     *     // ... data to create a CompanyInfo
+     *   }
+     * })
+     * 
+     */
+    create<T extends CompanyInfoCreateArgs>(args: SelectSubset<T, CompanyInfoCreateArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CompanyInfos.
+     * @param {CompanyInfoCreateManyArgs} args - Arguments to create many CompanyInfos.
+     * @example
+     * // Create many CompanyInfos
+     * const companyInfo = await prisma.companyInfo.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CompanyInfoCreateManyArgs>(args?: SelectSubset<T, CompanyInfoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CompanyInfos and returns the data saved in the database.
+     * @param {CompanyInfoCreateManyAndReturnArgs} args - Arguments to create many CompanyInfos.
+     * @example
+     * // Create many CompanyInfos
+     * const companyInfo = await prisma.companyInfo.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CompanyInfos and only return the `id`
+     * const companyInfoWithIdOnly = await prisma.companyInfo.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CompanyInfoCreateManyAndReturnArgs>(args?: SelectSubset<T, CompanyInfoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CompanyInfo.
+     * @param {CompanyInfoDeleteArgs} args - Arguments to delete one CompanyInfo.
+     * @example
+     * // Delete one CompanyInfo
+     * const CompanyInfo = await prisma.companyInfo.delete({
+     *   where: {
+     *     // ... filter to delete one CompanyInfo
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CompanyInfoDeleteArgs>(args: SelectSubset<T, CompanyInfoDeleteArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CompanyInfo.
+     * @param {CompanyInfoUpdateArgs} args - Arguments to update one CompanyInfo.
+     * @example
+     * // Update one CompanyInfo
+     * const companyInfo = await prisma.companyInfo.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CompanyInfoUpdateArgs>(args: SelectSubset<T, CompanyInfoUpdateArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CompanyInfos.
+     * @param {CompanyInfoDeleteManyArgs} args - Arguments to filter CompanyInfos to delete.
+     * @example
+     * // Delete a few CompanyInfos
+     * const { count } = await prisma.companyInfo.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CompanyInfoDeleteManyArgs>(args?: SelectSubset<T, CompanyInfoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompanyInfos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CompanyInfos
+     * const companyInfo = await prisma.companyInfo.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CompanyInfoUpdateManyArgs>(args: SelectSubset<T, CompanyInfoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompanyInfos and returns the data updated in the database.
+     * @param {CompanyInfoUpdateManyAndReturnArgs} args - Arguments to update many CompanyInfos.
+     * @example
+     * // Update many CompanyInfos
+     * const companyInfo = await prisma.companyInfo.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CompanyInfos and only return the `id`
+     * const companyInfoWithIdOnly = await prisma.companyInfo.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CompanyInfoUpdateManyAndReturnArgs>(args: SelectSubset<T, CompanyInfoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CompanyInfo.
+     * @param {CompanyInfoUpsertArgs} args - Arguments to update or create a CompanyInfo.
+     * @example
+     * // Update or create a CompanyInfo
+     * const companyInfo = await prisma.companyInfo.upsert({
+     *   create: {
+     *     // ... data to create a CompanyInfo
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CompanyInfo we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CompanyInfoUpsertArgs>(args: SelectSubset<T, CompanyInfoUpsertArgs<ExtArgs>>): Prisma__CompanyInfoClient<$Result.GetResult<Prisma.$CompanyInfoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CompanyInfos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoCountArgs} args - Arguments to filter CompanyInfos to count.
+     * @example
+     * // Count the number of CompanyInfos
+     * const count = await prisma.companyInfo.count({
+     *   where: {
+     *     // ... the filter for the CompanyInfos we want to count
+     *   }
+     * })
+    **/
+    count<T extends CompanyInfoCountArgs>(
+      args?: Subset<T, CompanyInfoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CompanyInfoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CompanyInfo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CompanyInfoAggregateArgs>(args: Subset<T, CompanyInfoAggregateArgs>): Prisma.PrismaPromise<GetCompanyInfoAggregateType<T>>
+
+    /**
+     * Group by CompanyInfo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyInfoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CompanyInfoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CompanyInfoGroupByArgs['orderBy'] }
+        : { orderBy?: CompanyInfoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CompanyInfoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCompanyInfoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CompanyInfo model
+   */
+  readonly fields: CompanyInfoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CompanyInfo.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CompanyInfoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CompanyInfo model
+   */
+  interface CompanyInfoFieldRefs {
+    readonly id: FieldRef<"CompanyInfo", 'String'>
+    readonly brandName: FieldRef<"CompanyInfo", 'String'>
+    readonly legalName: FieldRef<"CompanyInfo", 'String'>
+    readonly inn: FieldRef<"CompanyInfo", 'String'>
+    readonly kpp: FieldRef<"CompanyInfo", 'String'>
+    readonly ogrn: FieldRef<"CompanyInfo", 'String'>
+    readonly legalAddress: FieldRef<"CompanyInfo", 'String'>
+    readonly actualAddress: FieldRef<"CompanyInfo", 'String'>
+    readonly bankName: FieldRef<"CompanyInfo", 'String'>
+    readonly bik: FieldRef<"CompanyInfo", 'String'>
+    readonly rs: FieldRef<"CompanyInfo", 'String'>
+    readonly ks: FieldRef<"CompanyInfo", 'String'>
+    readonly phone: FieldRef<"CompanyInfo", 'String'>
+    readonly secondPhone: FieldRef<"CompanyInfo", 'String'>
+    readonly email: FieldRef<"CompanyInfo", 'String'>
+    readonly telegramUrl: FieldRef<"CompanyInfo", 'String'>
+    readonly whatsappUrl: FieldRef<"CompanyInfo", 'String'>
+    readonly workHours: FieldRef<"CompanyInfo", 'String'>
+    readonly updatedAt: FieldRef<"CompanyInfo", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CompanyInfo findUnique
+   */
+  export type CompanyInfoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter, which CompanyInfo to fetch.
+     */
+    where: CompanyInfoWhereUniqueInput
+  }
+
+  /**
+   * CompanyInfo findUniqueOrThrow
+   */
+  export type CompanyInfoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter, which CompanyInfo to fetch.
+     */
+    where: CompanyInfoWhereUniqueInput
+  }
+
+  /**
+   * CompanyInfo findFirst
+   */
+  export type CompanyInfoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter, which CompanyInfo to fetch.
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyInfos to fetch.
+     */
+    orderBy?: CompanyInfoOrderByWithRelationInput | CompanyInfoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyInfos.
+     */
+    cursor?: CompanyInfoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyInfos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyInfos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyInfos.
+     */
+    distinct?: CompanyInfoScalarFieldEnum | CompanyInfoScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyInfo findFirstOrThrow
+   */
+  export type CompanyInfoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter, which CompanyInfo to fetch.
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyInfos to fetch.
+     */
+    orderBy?: CompanyInfoOrderByWithRelationInput | CompanyInfoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyInfos.
+     */
+    cursor?: CompanyInfoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyInfos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyInfos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyInfos.
+     */
+    distinct?: CompanyInfoScalarFieldEnum | CompanyInfoScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyInfo findMany
+   */
+  export type CompanyInfoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter, which CompanyInfos to fetch.
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyInfos to fetch.
+     */
+    orderBy?: CompanyInfoOrderByWithRelationInput | CompanyInfoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CompanyInfos.
+     */
+    cursor?: CompanyInfoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyInfos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyInfos.
+     */
+    skip?: number
+    distinct?: CompanyInfoScalarFieldEnum | CompanyInfoScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyInfo create
+   */
+  export type CompanyInfoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * The data needed to create a CompanyInfo.
+     */
+    data: XOR<CompanyInfoCreateInput, CompanyInfoUncheckedCreateInput>
+  }
+
+  /**
+   * CompanyInfo createMany
+   */
+  export type CompanyInfoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CompanyInfos.
+     */
+    data: CompanyInfoCreateManyInput | CompanyInfoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CompanyInfo createManyAndReturn
+   */
+  export type CompanyInfoCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * The data used to create many CompanyInfos.
+     */
+    data: CompanyInfoCreateManyInput | CompanyInfoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CompanyInfo update
+   */
+  export type CompanyInfoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * The data needed to update a CompanyInfo.
+     */
+    data: XOR<CompanyInfoUpdateInput, CompanyInfoUncheckedUpdateInput>
+    /**
+     * Choose, which CompanyInfo to update.
+     */
+    where: CompanyInfoWhereUniqueInput
+  }
+
+  /**
+   * CompanyInfo updateMany
+   */
+  export type CompanyInfoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CompanyInfos.
+     */
+    data: XOR<CompanyInfoUpdateManyMutationInput, CompanyInfoUncheckedUpdateManyInput>
+    /**
+     * Filter which CompanyInfos to update
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * Limit how many CompanyInfos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CompanyInfo updateManyAndReturn
+   */
+  export type CompanyInfoUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * The data used to update CompanyInfos.
+     */
+    data: XOR<CompanyInfoUpdateManyMutationInput, CompanyInfoUncheckedUpdateManyInput>
+    /**
+     * Filter which CompanyInfos to update
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * Limit how many CompanyInfos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CompanyInfo upsert
+   */
+  export type CompanyInfoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * The filter to search for the CompanyInfo to update in case it exists.
+     */
+    where: CompanyInfoWhereUniqueInput
+    /**
+     * In case the CompanyInfo found by the `where` argument doesn't exist, create a new CompanyInfo with this data.
+     */
+    create: XOR<CompanyInfoCreateInput, CompanyInfoUncheckedCreateInput>
+    /**
+     * In case the CompanyInfo was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CompanyInfoUpdateInput, CompanyInfoUncheckedUpdateInput>
+  }
+
+  /**
+   * CompanyInfo delete
+   */
+  export type CompanyInfoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+    /**
+     * Filter which CompanyInfo to delete.
+     */
+    where: CompanyInfoWhereUniqueInput
+  }
+
+  /**
+   * CompanyInfo deleteMany
+   */
+  export type CompanyInfoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyInfos to delete
+     */
+    where?: CompanyInfoWhereInput
+    /**
+     * Limit how many CompanyInfos to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CompanyInfo without action
+   */
+  export type CompanyInfoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyInfo
+     */
+    select?: CompanyInfoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyInfo
+     */
+    omit?: CompanyInfoOmit<ExtArgs> | null
+  }
+
 
   /**
    * Model ServiceCategory
@@ -2291,6 +3559,7 @@ export namespace Prisma {
   export type ServiceMinAggregateOutputType = {
     id: string | null
     categoryId: string | null
+    subCategory: string | null
     title: string | null
     slug: string | null
     description: string | null
@@ -2302,6 +3571,7 @@ export namespace Prisma {
   export type ServiceMaxAggregateOutputType = {
     id: string | null
     categoryId: string | null
+    subCategory: string | null
     title: string | null
     slug: string | null
     description: string | null
@@ -2313,6 +3583,7 @@ export namespace Prisma {
   export type ServiceCountAggregateOutputType = {
     id: number
     categoryId: number
+    subCategory: number
     title: number
     slug: number
     description: number
@@ -2327,6 +3598,7 @@ export namespace Prisma {
   export type ServiceMinAggregateInputType = {
     id?: true
     categoryId?: true
+    subCategory?: true
     title?: true
     slug?: true
     description?: true
@@ -2338,6 +3610,7 @@ export namespace Prisma {
   export type ServiceMaxAggregateInputType = {
     id?: true
     categoryId?: true
+    subCategory?: true
     title?: true
     slug?: true
     description?: true
@@ -2349,6 +3622,7 @@ export namespace Prisma {
   export type ServiceCountAggregateInputType = {
     id?: true
     categoryId?: true
+    subCategory?: true
     title?: true
     slug?: true
     description?: true
@@ -2434,6 +3708,7 @@ export namespace Prisma {
   export type ServiceGroupByOutputType = {
     id: string
     categoryId: string
+    subCategory: string
     title: string
     slug: string
     description: string
@@ -2463,6 +3738,7 @@ export namespace Prisma {
   export type ServiceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     categoryId?: boolean
+    subCategory?: boolean
     title?: boolean
     slug?: boolean
     description?: boolean
@@ -2476,6 +3752,7 @@ export namespace Prisma {
   export type ServiceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     categoryId?: boolean
+    subCategory?: boolean
     title?: boolean
     slug?: boolean
     description?: boolean
@@ -2489,6 +3766,7 @@ export namespace Prisma {
   export type ServiceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     categoryId?: boolean
+    subCategory?: boolean
     title?: boolean
     slug?: boolean
     description?: boolean
@@ -2502,6 +3780,7 @@ export namespace Prisma {
   export type ServiceSelectScalar = {
     id?: boolean
     categoryId?: boolean
+    subCategory?: boolean
     title?: boolean
     slug?: boolean
     description?: boolean
@@ -2511,7 +3790,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "categoryId" | "title" | "slug" | "description" | "basePrice" | "features" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
+  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "categoryId" | "subCategory" | "title" | "slug" | "description" | "basePrice" | "features" | "createdAt" | "updatedAt", ExtArgs["result"]["service"]>
   export type ServiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | ServiceCategoryDefaultArgs<ExtArgs>
   }
@@ -2530,6 +3809,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       categoryId: string
+      subCategory: string
       title: string
       slug: string
       description: string
@@ -2963,6 +4243,7 @@ export namespace Prisma {
   interface ServiceFieldRefs {
     readonly id: FieldRef<"Service", 'String'>
     readonly categoryId: FieldRef<"Service", 'String'>
+    readonly subCategory: FieldRef<"Service", 'String'>
     readonly title: FieldRef<"Service", 'String'>
     readonly slug: FieldRef<"Service", 'String'>
     readonly description: FieldRef<"Service", 'String'>
@@ -5625,6 +6906,31 @@ export namespace Prisma {
   export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+  export const CompanyInfoScalarFieldEnum: {
+    id: 'id',
+    brandName: 'brandName',
+    legalName: 'legalName',
+    inn: 'inn',
+    kpp: 'kpp',
+    ogrn: 'ogrn',
+    legalAddress: 'legalAddress',
+    actualAddress: 'actualAddress',
+    bankName: 'bankName',
+    bik: 'bik',
+    rs: 'rs',
+    ks: 'ks',
+    phone: 'phone',
+    secondPhone: 'secondPhone',
+    email: 'email',
+    telegramUrl: 'telegramUrl',
+    whatsappUrl: 'whatsappUrl',
+    workHours: 'workHours',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CompanyInfoScalarFieldEnum = (typeof CompanyInfoScalarFieldEnum)[keyof typeof CompanyInfoScalarFieldEnum]
+
+
   export const ServiceCategoryScalarFieldEnum: {
     id: 'id',
     title: 'title',
@@ -5640,6 +6946,7 @@ export namespace Prisma {
   export const ServiceScalarFieldEnum: {
     id: 'id',
     categoryId: 'categoryId',
+    subCategory: 'subCategory',
     title: 'title',
     slug: 'slug',
     description: 'description',
@@ -5774,6 +7081,128 @@ export namespace Prisma {
    */
 
 
+  export type CompanyInfoWhereInput = {
+    AND?: CompanyInfoWhereInput | CompanyInfoWhereInput[]
+    OR?: CompanyInfoWhereInput[]
+    NOT?: CompanyInfoWhereInput | CompanyInfoWhereInput[]
+    id?: StringFilter<"CompanyInfo"> | string
+    brandName?: StringFilter<"CompanyInfo"> | string
+    legalName?: StringFilter<"CompanyInfo"> | string
+    inn?: StringFilter<"CompanyInfo"> | string
+    kpp?: StringNullableFilter<"CompanyInfo"> | string | null
+    ogrn?: StringFilter<"CompanyInfo"> | string
+    legalAddress?: StringNullableFilter<"CompanyInfo"> | string | null
+    actualAddress?: StringNullableFilter<"CompanyInfo"> | string | null
+    bankName?: StringNullableFilter<"CompanyInfo"> | string | null
+    bik?: StringNullableFilter<"CompanyInfo"> | string | null
+    rs?: StringNullableFilter<"CompanyInfo"> | string | null
+    ks?: StringNullableFilter<"CompanyInfo"> | string | null
+    phone?: StringFilter<"CompanyInfo"> | string
+    secondPhone?: StringNullableFilter<"CompanyInfo"> | string | null
+    email?: StringFilter<"CompanyInfo"> | string
+    telegramUrl?: StringNullableFilter<"CompanyInfo"> | string | null
+    whatsappUrl?: StringNullableFilter<"CompanyInfo"> | string | null
+    workHours?: StringFilter<"CompanyInfo"> | string
+    updatedAt?: DateTimeFilter<"CompanyInfo"> | Date | string
+  }
+
+  export type CompanyInfoOrderByWithRelationInput = {
+    id?: SortOrder
+    brandName?: SortOrder
+    legalName?: SortOrder
+    inn?: SortOrder
+    kpp?: SortOrderInput | SortOrder
+    ogrn?: SortOrder
+    legalAddress?: SortOrderInput | SortOrder
+    actualAddress?: SortOrderInput | SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bik?: SortOrderInput | SortOrder
+    rs?: SortOrderInput | SortOrder
+    ks?: SortOrderInput | SortOrder
+    phone?: SortOrder
+    secondPhone?: SortOrderInput | SortOrder
+    email?: SortOrder
+    telegramUrl?: SortOrderInput | SortOrder
+    whatsappUrl?: SortOrderInput | SortOrder
+    workHours?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompanyInfoWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CompanyInfoWhereInput | CompanyInfoWhereInput[]
+    OR?: CompanyInfoWhereInput[]
+    NOT?: CompanyInfoWhereInput | CompanyInfoWhereInput[]
+    brandName?: StringFilter<"CompanyInfo"> | string
+    legalName?: StringFilter<"CompanyInfo"> | string
+    inn?: StringFilter<"CompanyInfo"> | string
+    kpp?: StringNullableFilter<"CompanyInfo"> | string | null
+    ogrn?: StringFilter<"CompanyInfo"> | string
+    legalAddress?: StringNullableFilter<"CompanyInfo"> | string | null
+    actualAddress?: StringNullableFilter<"CompanyInfo"> | string | null
+    bankName?: StringNullableFilter<"CompanyInfo"> | string | null
+    bik?: StringNullableFilter<"CompanyInfo"> | string | null
+    rs?: StringNullableFilter<"CompanyInfo"> | string | null
+    ks?: StringNullableFilter<"CompanyInfo"> | string | null
+    phone?: StringFilter<"CompanyInfo"> | string
+    secondPhone?: StringNullableFilter<"CompanyInfo"> | string | null
+    email?: StringFilter<"CompanyInfo"> | string
+    telegramUrl?: StringNullableFilter<"CompanyInfo"> | string | null
+    whatsappUrl?: StringNullableFilter<"CompanyInfo"> | string | null
+    workHours?: StringFilter<"CompanyInfo"> | string
+    updatedAt?: DateTimeFilter<"CompanyInfo"> | Date | string
+  }, "id">
+
+  export type CompanyInfoOrderByWithAggregationInput = {
+    id?: SortOrder
+    brandName?: SortOrder
+    legalName?: SortOrder
+    inn?: SortOrder
+    kpp?: SortOrderInput | SortOrder
+    ogrn?: SortOrder
+    legalAddress?: SortOrderInput | SortOrder
+    actualAddress?: SortOrderInput | SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bik?: SortOrderInput | SortOrder
+    rs?: SortOrderInput | SortOrder
+    ks?: SortOrderInput | SortOrder
+    phone?: SortOrder
+    secondPhone?: SortOrderInput | SortOrder
+    email?: SortOrder
+    telegramUrl?: SortOrderInput | SortOrder
+    whatsappUrl?: SortOrderInput | SortOrder
+    workHours?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CompanyInfoCountOrderByAggregateInput
+    _max?: CompanyInfoMaxOrderByAggregateInput
+    _min?: CompanyInfoMinOrderByAggregateInput
+  }
+
+  export type CompanyInfoScalarWhereWithAggregatesInput = {
+    AND?: CompanyInfoScalarWhereWithAggregatesInput | CompanyInfoScalarWhereWithAggregatesInput[]
+    OR?: CompanyInfoScalarWhereWithAggregatesInput[]
+    NOT?: CompanyInfoScalarWhereWithAggregatesInput | CompanyInfoScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    brandName?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    legalName?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    inn?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    kpp?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    ogrn?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    legalAddress?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    actualAddress?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    bankName?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    bik?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    rs?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    ks?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    phone?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    secondPhone?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    email?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    telegramUrl?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    whatsappUrl?: StringNullableWithAggregatesFilter<"CompanyInfo"> | string | null
+    workHours?: StringWithAggregatesFilter<"CompanyInfo"> | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CompanyInfo"> | Date | string
+  }
+
   export type ServiceCategoryWhereInput = {
     AND?: ServiceCategoryWhereInput | ServiceCategoryWhereInput[]
     OR?: ServiceCategoryWhereInput[]
@@ -5840,6 +7269,7 @@ export namespace Prisma {
     NOT?: ServiceWhereInput | ServiceWhereInput[]
     id?: StringFilter<"Service"> | string
     categoryId?: StringFilter<"Service"> | string
+    subCategory?: StringFilter<"Service"> | string
     title?: StringFilter<"Service"> | string
     slug?: StringFilter<"Service"> | string
     description?: StringFilter<"Service"> | string
@@ -5853,6 +7283,7 @@ export namespace Prisma {
   export type ServiceOrderByWithRelationInput = {
     id?: SortOrder
     categoryId?: SortOrder
+    subCategory?: SortOrder
     title?: SortOrder
     slug?: SortOrder
     description?: SortOrder
@@ -5870,6 +7301,7 @@ export namespace Prisma {
     OR?: ServiceWhereInput[]
     NOT?: ServiceWhereInput | ServiceWhereInput[]
     categoryId?: StringFilter<"Service"> | string
+    subCategory?: StringFilter<"Service"> | string
     title?: StringFilter<"Service"> | string
     description?: StringFilter<"Service"> | string
     basePrice?: StringFilter<"Service"> | string
@@ -5882,6 +7314,7 @@ export namespace Prisma {
   export type ServiceOrderByWithAggregationInput = {
     id?: SortOrder
     categoryId?: SortOrder
+    subCategory?: SortOrder
     title?: SortOrder
     slug?: SortOrder
     description?: SortOrder
@@ -5900,6 +7333,7 @@ export namespace Prisma {
     NOT?: ServiceScalarWhereWithAggregatesInput | ServiceScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Service"> | string
     categoryId?: StringWithAggregatesFilter<"Service"> | string
+    subCategory?: StringWithAggregatesFilter<"Service"> | string
     title?: StringWithAggregatesFilter<"Service"> | string
     slug?: StringWithAggregatesFilter<"Service"> | string
     description?: StringWithAggregatesFilter<"Service"> | string
@@ -6046,6 +7480,160 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Post"> | Date | string
   }
 
+  export type CompanyInfoCreateInput = {
+    id?: string
+    brandName?: string
+    legalName: string
+    inn: string
+    kpp?: string | null
+    ogrn: string
+    legalAddress?: string | null
+    actualAddress?: string | null
+    bankName?: string | null
+    bik?: string | null
+    rs?: string | null
+    ks?: string | null
+    phone: string
+    secondPhone?: string | null
+    email: string
+    telegramUrl?: string | null
+    whatsappUrl?: string | null
+    workHours: string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyInfoUncheckedCreateInput = {
+    id?: string
+    brandName?: string
+    legalName: string
+    inn: string
+    kpp?: string | null
+    ogrn: string
+    legalAddress?: string | null
+    actualAddress?: string | null
+    bankName?: string | null
+    bik?: string | null
+    rs?: string | null
+    ks?: string | null
+    phone: string
+    secondPhone?: string | null
+    email: string
+    telegramUrl?: string | null
+    whatsappUrl?: string | null
+    workHours: string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyInfoUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    brandName?: StringFieldUpdateOperationsInput | string
+    legalName?: StringFieldUpdateOperationsInput | string
+    inn?: StringFieldUpdateOperationsInput | string
+    kpp?: NullableStringFieldUpdateOperationsInput | string | null
+    ogrn?: StringFieldUpdateOperationsInput | string
+    legalAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    actualAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bik?: NullableStringFieldUpdateOperationsInput | string | null
+    rs?: NullableStringFieldUpdateOperationsInput | string | null
+    ks?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    secondPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    telegramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    workHours?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyInfoUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    brandName?: StringFieldUpdateOperationsInput | string
+    legalName?: StringFieldUpdateOperationsInput | string
+    inn?: StringFieldUpdateOperationsInput | string
+    kpp?: NullableStringFieldUpdateOperationsInput | string | null
+    ogrn?: StringFieldUpdateOperationsInput | string
+    legalAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    actualAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bik?: NullableStringFieldUpdateOperationsInput | string | null
+    rs?: NullableStringFieldUpdateOperationsInput | string | null
+    ks?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    secondPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    telegramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    workHours?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyInfoCreateManyInput = {
+    id?: string
+    brandName?: string
+    legalName: string
+    inn: string
+    kpp?: string | null
+    ogrn: string
+    legalAddress?: string | null
+    actualAddress?: string | null
+    bankName?: string | null
+    bik?: string | null
+    rs?: string | null
+    ks?: string | null
+    phone: string
+    secondPhone?: string | null
+    email: string
+    telegramUrl?: string | null
+    whatsappUrl?: string | null
+    workHours: string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyInfoUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    brandName?: StringFieldUpdateOperationsInput | string
+    legalName?: StringFieldUpdateOperationsInput | string
+    inn?: StringFieldUpdateOperationsInput | string
+    kpp?: NullableStringFieldUpdateOperationsInput | string | null
+    ogrn?: StringFieldUpdateOperationsInput | string
+    legalAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    actualAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bik?: NullableStringFieldUpdateOperationsInput | string | null
+    rs?: NullableStringFieldUpdateOperationsInput | string | null
+    ks?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    secondPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    telegramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    workHours?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyInfoUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    brandName?: StringFieldUpdateOperationsInput | string
+    legalName?: StringFieldUpdateOperationsInput | string
+    inn?: StringFieldUpdateOperationsInput | string
+    kpp?: NullableStringFieldUpdateOperationsInput | string | null
+    ogrn?: StringFieldUpdateOperationsInput | string
+    legalAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    actualAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bik?: NullableStringFieldUpdateOperationsInput | string | null
+    rs?: NullableStringFieldUpdateOperationsInput | string | null
+    ks?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    secondPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    telegramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    workHours?: StringFieldUpdateOperationsInput | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ServiceCategoryCreateInput = {
     id?: string
     title: string
@@ -6115,10 +7703,11 @@ export namespace Prisma {
 
   export type ServiceCreateInput = {
     id?: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6128,10 +7717,11 @@ export namespace Prisma {
   export type ServiceUncheckedCreateInput = {
     id?: string
     categoryId: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6139,6 +7729,7 @@ export namespace Prisma {
 
   export type ServiceUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -6152,6 +7743,7 @@ export namespace Prisma {
   export type ServiceUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     categoryId?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -6164,10 +7756,11 @@ export namespace Prisma {
   export type ServiceCreateManyInput = {
     id?: string
     categoryId: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6175,6 +7768,7 @@ export namespace Prisma {
 
   export type ServiceUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -6187,6 +7781,7 @@ export namespace Prisma {
   export type ServiceUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     categoryId?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -6387,45 +7982,74 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
-  export type ServiceListRelationFilter = {
-    every?: ServiceWhereInput
-    some?: ServiceWhereInput
-    none?: ServiceWhereInput
-  }
-
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
   }
 
-  export type ServiceOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type ServiceCategoryCountOrderByAggregateInput = {
+  export type CompanyInfoCountOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
-    slug?: SortOrder
-    description?: SortOrder
-    createdAt?: SortOrder
+    brandName?: SortOrder
+    legalName?: SortOrder
+    inn?: SortOrder
+    kpp?: SortOrder
+    ogrn?: SortOrder
+    legalAddress?: SortOrder
+    actualAddress?: SortOrder
+    bankName?: SortOrder
+    bik?: SortOrder
+    rs?: SortOrder
+    ks?: SortOrder
+    phone?: SortOrder
+    secondPhone?: SortOrder
+    email?: SortOrder
+    telegramUrl?: SortOrder
+    whatsappUrl?: SortOrder
+    workHours?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type ServiceCategoryMaxOrderByAggregateInput = {
+  export type CompanyInfoMaxOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
-    slug?: SortOrder
-    description?: SortOrder
-    createdAt?: SortOrder
+    brandName?: SortOrder
+    legalName?: SortOrder
+    inn?: SortOrder
+    kpp?: SortOrder
+    ogrn?: SortOrder
+    legalAddress?: SortOrder
+    actualAddress?: SortOrder
+    bankName?: SortOrder
+    bik?: SortOrder
+    rs?: SortOrder
+    ks?: SortOrder
+    phone?: SortOrder
+    secondPhone?: SortOrder
+    email?: SortOrder
+    telegramUrl?: SortOrder
+    whatsappUrl?: SortOrder
+    workHours?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type ServiceCategoryMinOrderByAggregateInput = {
+  export type CompanyInfoMinOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
-    slug?: SortOrder
-    description?: SortOrder
-    createdAt?: SortOrder
+    brandName?: SortOrder
+    legalName?: SortOrder
+    inn?: SortOrder
+    kpp?: SortOrder
+    ogrn?: SortOrder
+    legalAddress?: SortOrder
+    actualAddress?: SortOrder
+    bankName?: SortOrder
+    bik?: SortOrder
+    rs?: SortOrder
+    ks?: SortOrder
+    phone?: SortOrder
+    secondPhone?: SortOrder
+    email?: SortOrder
+    telegramUrl?: SortOrder
+    whatsappUrl?: SortOrder
+    workHours?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -6479,6 +8103,43 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type ServiceListRelationFilter = {
+    every?: ServiceWhereInput
+    some?: ServiceWhereInput
+    none?: ServiceWhereInput
+  }
+
+  export type ServiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ServiceCategoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    slug?: SortOrder
+    description?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ServiceCategoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    slug?: SortOrder
+    description?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ServiceCategoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    slug?: SortOrder
+    description?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type StringNullableListFilter<$PrismaModel = never> = {
     equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
     has?: string | StringFieldRefInput<$PrismaModel> | null
@@ -6495,6 +8156,7 @@ export namespace Prisma {
   export type ServiceCountOrderByAggregateInput = {
     id?: SortOrder
     categoryId?: SortOrder
+    subCategory?: SortOrder
     title?: SortOrder
     slug?: SortOrder
     description?: SortOrder
@@ -6507,6 +8169,7 @@ export namespace Prisma {
   export type ServiceMaxOrderByAggregateInput = {
     id?: SortOrder
     categoryId?: SortOrder
+    subCategory?: SortOrder
     title?: SortOrder
     slug?: SortOrder
     description?: SortOrder
@@ -6518,6 +8181,7 @@ export namespace Prisma {
   export type ServiceMinOrderByAggregateInput = {
     id?: SortOrder
     categoryId?: SortOrder
+    subCategory?: SortOrder
     title?: SortOrder
     slug?: SortOrder
     description?: SortOrder
@@ -6652,6 +8316,18 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type StringFieldUpdateOperationsInput = {
+    set?: string
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
+  }
+
   export type ServiceCreateNestedManyWithoutCategoryInput = {
     create?: XOR<ServiceCreateWithoutCategoryInput, ServiceUncheckedCreateWithoutCategoryInput> | ServiceCreateWithoutCategoryInput[] | ServiceUncheckedCreateWithoutCategoryInput[]
     connectOrCreate?: ServiceCreateOrConnectWithoutCategoryInput | ServiceCreateOrConnectWithoutCategoryInput[]
@@ -6664,18 +8340,6 @@ export namespace Prisma {
     connectOrCreate?: ServiceCreateOrConnectWithoutCategoryInput | ServiceCreateOrConnectWithoutCategoryInput[]
     createMany?: ServiceCreateManyCategoryInputEnvelope
     connect?: ServiceWhereUniqueInput | ServiceWhereUniqueInput[]
-  }
-
-  export type StringFieldUpdateOperationsInput = {
-    set?: string
-  }
-
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
-  }
-
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
   }
 
   export type ServiceUpdateManyWithoutCategoryNestedInput = {
@@ -6948,10 +8612,11 @@ export namespace Prisma {
 
   export type ServiceCreateWithoutCategoryInput = {
     id?: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6959,10 +8624,11 @@ export namespace Prisma {
 
   export type ServiceUncheckedCreateWithoutCategoryInput = {
     id?: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -7000,6 +8666,7 @@ export namespace Prisma {
     NOT?: ServiceScalarWhereInput | ServiceScalarWhereInput[]
     id?: StringFilter<"Service"> | string
     categoryId?: StringFilter<"Service"> | string
+    subCategory?: StringFilter<"Service"> | string
     title?: StringFilter<"Service"> | string
     slug?: StringFilter<"Service"> | string
     description?: StringFilter<"Service"> | string
@@ -7177,10 +8844,11 @@ export namespace Prisma {
 
   export type ServiceCreateManyCategoryInput = {
     id?: string
+    subCategory?: string
     title: string
     slug: string
     description: string
-    basePrice: string
+    basePrice?: string
     features?: ServiceCreatefeaturesInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -7188,6 +8856,7 @@ export namespace Prisma {
 
   export type ServiceUpdateWithoutCategoryInput = {
     id?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -7199,6 +8868,7 @@ export namespace Prisma {
 
   export type ServiceUncheckedUpdateWithoutCategoryInput = {
     id?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -7210,6 +8880,7 @@ export namespace Prisma {
 
   export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
     id?: StringFieldUpdateOperationsInput | string
+    subCategory?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string

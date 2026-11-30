@@ -93,6 +93,28 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.CompanyInfoScalarFieldEnum = {
+  id: 'id',
+  brandName: 'brandName',
+  legalName: 'legalName',
+  inn: 'inn',
+  kpp: 'kpp',
+  ogrn: 'ogrn',
+  legalAddress: 'legalAddress',
+  actualAddress: 'actualAddress',
+  bankName: 'bankName',
+  bik: 'bik',
+  rs: 'rs',
+  ks: 'ks',
+  phone: 'phone',
+  secondPhone: 'secondPhone',
+  email: 'email',
+  telegramUrl: 'telegramUrl',
+  whatsappUrl: 'whatsappUrl',
+  workHours: 'workHours',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.ServiceCategoryScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -105,6 +127,7 @@ exports.Prisma.ServiceCategoryScalarFieldEnum = {
 exports.Prisma.ServiceScalarFieldEnum = {
   id: 'id',
   categoryId: 'categoryId',
+  subCategory: 'subCategory',
   title: 'title',
   slug: 'slug',
   description: 'description',
@@ -152,6 +175,7 @@ exports.Prisma.NullsOrder = {
 
 
 exports.Prisma.ModelName = {
+  CompanyInfo: 'CompanyInfo',
   ServiceCategory: 'ServiceCategory',
   Service: 'Service',
   Niche: 'Niche',
@@ -168,7 +192,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/igorlarionov/baltex/baltex-app/generated/prisma",
+      "value": "/Users/igorlarionov/Мои проекты/Внешние проекты/baltex/baltex-app/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -179,10 +203,14 @@ const config = {
         "fromEnvVar": null,
         "value": "darwin-arm64",
         "native": true
+      },
+      {
+        "fromEnvVar": null,
+        "value": "debian-openssl-3.0.x"
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/igorlarionov/baltex/baltex-app/prisma/schema.prisma",
+    "sourceFilePath": "/Users/igorlarionov/Мои проекты/Внешние проекты/baltex/baltex-app/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
@@ -196,7 +224,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -205,13 +232,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "datasource db {\n  provider = \"postgresql\" // или \"mysql\" / \"sqlite\" в зависимости от вашего выбора\n  url      = env(\"DATABASE_URL\")\n}\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\n// === МОДУЛЬ: УСЛУГИ ===\n\n// Категория услуг (например: \"Кадровый учет\", \"Налоговый консалтинг\")\nmodel ServiceCategory {\n  id          String    @id @default(cuid())\n  title       String // Название категории\n  slug        String    @unique // URL-транслит (напр., \"kadrovyi-uchet\")\n  description String?   @db.Text\n  services    Service[] // Список конечных услуг в этой категории\n  createdAt   DateTime  @default(now())\n  updatedAt   DateTime  @updatedAt\n}\n\n// Конечная услуга (например: \"Расчет отпускных\", \"Восстановление учета\")\nmodel Service {\n  id          String          @id @default(cuid())\n  categoryId  String\n  category    ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)\n  title       String\n  slug        String          @unique // URL-транслит (напр., \"raschet-otpusnyh\")\n  description String          @db.Text\n  basePrice   String // Стоимость (строка, чтобы писать \"от 5 000 ₽\")\n  features    String[] // Список того, что входит в услугу (массив строк)\n  createdAt   DateTime        @default(now())\n  updatedAt   DateTime        @updatedAt\n}\n\n// === МОДУЛЬ: БЛОГ ПО НИШАМ ===\n\n// Ниша клиента (например: \"Маркетплейсы\", \"IT\", \"Розничная торговля\")\nmodel Niche {\n  id          String   @id @default(cuid())\n  name        String // Название ниши\n  slug        String   @unique // URL-транслит (напр., \"marketplaces\")\n  description String?  @db.Text\n  posts       Post[] // Статьи, привязанные к этой нише\n  createdAt   DateTime @default(now())\n}\n\n// Статья в блоге\nmodel Post {\n  id        String   @id @default(cuid())\n  nicheId   String\n  niche     Niche    @relation(fields: [nicheId], references: [id], onDelete: Cascade)\n  title     String\n  slug      String   @unique // URL-транслит (напр., \"nalogi-na-wildberries-2026\")\n  excerpt   String   @db.Text // Краткое превью статьи для карточки\n  content   String   @db.Text // Полный текст статьи (Markdown или HTML)\n  published Boolean  @default(false)\n  viewCount Int      @default(0)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n",
-  "inlineSchemaHash": "10c7a0aac58fbecc89c8af3440d39e90d78f01e59b996b785a59e1fde2e73581",
+  "inlineSchema": "datasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\ngenerator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../generated/prisma\"\n  binaryTargets = [\"native\", \"debian-openssl-3.0.x\"]\n}\n\n// === МОДУЛЬ: РЕКВИЗИТЫ И КОНТАКТЫ КОМПАНИИ ===\n\nmodel CompanyInfo {\n  id            String   @id @default(\"default\")\n  brandName     String   @default(\"Baltex\")\n  legalName     String\n  inn           String\n  kpp           String?\n  ogrn          String\n  legalAddress  String?\n  actualAddress String?\n  bankName      String?\n  bik           String?\n  rs            String?\n  ks            String?\n  phone         String\n  secondPhone   String?\n  email         String\n  telegramUrl   String?\n  whatsappUrl   String?\n  workHours     String\n  updatedAt     DateTime @updatedAt\n}\n\n// === МОДУЛЬ: УСЛУГИ ===\n\nmodel ServiceCategory {\n  id          String    @id @default(cuid())\n  title       String\n  slug        String    @unique\n  description String?   @db.Text\n  services    Service[]\n  createdAt   DateTime  @default(now())\n  updatedAt   DateTime  @updatedAt\n}\n\nmodel Service {\n  id          String          @id @default(cuid())\n  categoryId  String\n  category    ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)\n  subCategory String          @default(\"Основные услуги\")\n  title       String\n  slug        String          @unique\n  description String          @db.Text\n  basePrice   String          @default(\"Индивидуальный расчет под оборот\")\n  features    String[]\n  createdAt   DateTime        @default(now())\n  updatedAt   DateTime        @updatedAt\n}\n\n// === МОДУЛЬ: БЛОГ ПО НИШАМ ===\n\nmodel Niche {\n  id          String   @id @default(cuid())\n  name        String\n  slug        String   @unique\n  description String?  @db.Text\n  posts       Post[]\n  createdAt   DateTime @default(now())\n}\n\nmodel Post {\n  id        String   @id @default(cuid())\n  nicheId   String\n  niche     Niche    @relation(fields: [nicheId], references: [id], onDelete: Cascade)\n  title     String\n  slug      String   @unique\n  excerpt   String   @db.Text\n  content   String   @db.Text\n  published Boolean  @default(false)\n  viewCount Int      @default(0)\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n",
+  "inlineSchemaHash": "998ff2b8838c5ad0992f7aba990e3e886b3616f3874dd48b7e2eec559b62f7cb",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"ServiceCategory\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"services\",\"kind\":\"object\",\"type\":\"Service\",\"relationName\":\"ServiceToServiceCategory\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Service\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"category\",\"kind\":\"object\",\"type\":\"ServiceCategory\",\"relationName\":\"ServiceToServiceCategory\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"basePrice\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"features\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Niche\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"posts\",\"kind\":\"object\",\"type\":\"Post\",\"relationName\":\"NicheToPost\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Post\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"nicheId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"niche\",\"kind\":\"object\",\"type\":\"Niche\",\"relationName\":\"NicheToPost\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"excerpt\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"content\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"published\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"viewCount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"CompanyInfo\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"brandName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"legalName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"inn\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"kpp\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"ogrn\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"legalAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"actualAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"bankName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"bik\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rs\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"ks\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"phone\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"secondPhone\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"telegramUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"whatsappUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"workHours\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"ServiceCategory\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"services\",\"kind\":\"object\",\"type\":\"Service\",\"relationName\":\"ServiceToServiceCategory\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Service\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"category\",\"kind\":\"object\",\"type\":\"ServiceCategory\",\"relationName\":\"ServiceToServiceCategory\"},{\"name\":\"subCategory\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"basePrice\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"features\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Niche\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"posts\",\"kind\":\"object\",\"type\":\"Post\",\"relationName\":\"NicheToPost\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Post\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"nicheId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"niche\",\"kind\":\"object\",\"type\":\"Niche\",\"relationName\":\"NicheToPost\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"slug\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"excerpt\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"content\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"published\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"viewCount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

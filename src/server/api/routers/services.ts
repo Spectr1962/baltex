@@ -1,583 +1,96 @@
 import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 
-const SERVICES_DATA = [
-    // ==========================================
-    // СЕГМЕНТ 1. ПРОДАВЦЫ НА МАРКЕТПЛЕЙСАХ
-    // ==========================================
-    {
-        id: "m1",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Расчет налогов УСН и НДС со всей суммы продаж до вычета комиссий площадки",
-        slug: "raschet-nalogov-usn-i-nds-do-vycheta-komissiy",
-        description:
-            "Точный расчет налоговой базы УСН и НДС со всей суммы продаж на сайте и маркетплейсах до удержания комиссий и услуг торговой площадки (Ozon, Wildberries, Яндекс Маркет).",
-    },
-    {
-        id: "m2",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Контроль общего лимита выручки для сохранения упрощенки",
-        slug: "kontrol-obshchego-limita-vyruchki-usn",
-        description:
-            "Непрерывный мониторинг совокупной выручки при одновременной торговле на нескольких торговых площадках для сохранения права на применение УСН.",
-    },
-    {
-        id: "m3",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Пошаговый план перехода на ОСНО при превышении порогов выручки",
-        slug: "poshagovyi-plan-perehoda-na-osno",
-        description:
-            "Подготовка документов, перестройка договоров, ценообразования и учетных процессов при автоматическом превышении лимитов выручки и переходе на общую систему налогообложения.",
-    },
-    {
-        id: "m4",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Применение нового кассового метода (признание дохода по дате оплаты)",
-        slug: "primenenie-novogo-kassovogo-metoda",
-        description:
-            "Корректное признание доходов по дате оплаты покупателем на сайте и отражение операций в налоговых регистрах в соответствии с актуальными требованиями законодательства.",
-    },
-    {
-        id: "m5",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Корректировка налогов и отчетности в 1С при массовых возвратах товаров",
-        slug: "korrektirovka-nalogov-v-1s-pri-vozvratakh",
-        description:
-            "Своевременное отражение возвратов от покупателей в программе 1С, перерасчет налоговой базы и корректировка деклараций без претензий со стороны ФНС.",
-    },
-    {
-        id: "m6",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Налогообложение и учет компенсаций за утерянный или поврежденный товар",
-        slug: "uchet-kompensaciy-za-uteryannyi-tovar",
-        description:
-            "Правильный бухгалтерский и налоговый учет выплат и компенсаций от маркетплейсов за утерянный, поврежденный или сгоревший на складе товар.",
-    },
-    {
-        id: "m7",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Налоговый учет и риски доначислений",
-        title: "Сведение отчетов о реализации, ТТН и чеков при доставке своими силами",
-        slug: "svedenie-otchetov-ttn-i-chekov",
-        description:
-            "Полная сверка отчетов о реализации площадок, транспортных накладных и кассовых чеков при работе по схемам доставки собственными силами (FBS/DBS).",
-    },
-    {
-        id: "m8",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Финансовое планирование и внутренний учет",
-        title: "Разделение виртуальной прибыли в кабинете и живых денег на счете",
-        slug: "razdelenie-virtualnoi-pribyli-i-zhivykh-deneg",
-        description:
-            "Построение управленческого учета, который показывает реальный денежный поток на банковском счете отдельно от начисленной виртуальной прибыли в личном кабинете маркетплейса.",
-    },
-    {
-        id: "m9",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Финансовое планирование и внутренний учет",
-        title: "Учет меняющихся тарифов площадок в себестоимости товара",
-        slug: "uchet-tarifov-ploshchadok-v-sebestoimosti",
-        description:
-            "Детальный расчет реальной себестоимости каждого артикула с учетом регулярно меняющихся тарифов на логистику, хранение, приемку и утилизацию.",
-    },
-    {
-        id: "m10",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Финансовое планирование и внутренний учет",
-        title: "Оценка влияния акций и скидок маркетплейсов на оборотные деньги",
-        slug: "vliyanie-akciy-i-skidok-na-oborotnye-dengi",
-        description:
-            "Финансовый анализ участия в акциях и принудительных скидках площадок: расчет маржинальности и защита свободного оборотного капитала от вымывания.",
-    },
-    {
-        id: "m11",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Финансовое планирование и внутренний учет",
-        title: "Планирование графика закупок при заморозке средств в остатках",
-        slug: "planirovanie-grafika-zakupok-tovara",
-        description:
-            "Расчет оптимального графика закупок новых партий товара с учетом оборачиваемости и средств, замороженных в товарных остатках на складах.",
-    },
-    {
-        id: "m12",
-        categorySlug: "marketplaces",
-        categoryName: "Продавцы на маркетплейсах",
-        subCategory: "Финансовое планирование и внутренний учет",
-        title: "Настройка автоматической выгрузки отчетов и документов в 1С по API",
-        slug: "avtomaticheskaya-vygruzka-v-1s-po-api",
-        description:
-            "Техническая интеграция личных кабинетов маркетплейсов с программой 1С по API для автоматической загрузки отчетов о продажах и первичных документов без ручного ввода.",
-    },
-    // ==========================================
-    // СЕГМЕНТ 2. ПРОИЗВОДСТВЕННЫЕ КОМПАНИИ
-    // ==========================================
-    {
-        id: "p1",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Распределение расходов на аренду, коммуналку и ремонт на единицу продукции",
-        slug: "raspredelenie-cekhovykh-raskhodov-na-sebestoimost",
-        description:
-            "Экономически обоснованное распределение общепроизводственных расходов (аренда цехов, коммунальные услуги, ремонт оборудования) на себестоимость готовой продукции.",
-    },
-    {
-        id: "p2",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Бухгалтерский и налоговый учет незавершенного производства (НЗП)",
-        slug: "uchet-nezavershennogo-proizvodstva-nzp",
-        description:
-            "Точная оценка и учет стоимости незавершенного производства и остатков сырья и материалов, находящихся в переработке в цехах на конец периода.",
-    },
-    {
-        id: "p3",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Расчет себестоимости при комплексной переработке сырья",
-        slug: "sebestoimost-pri-kompleksnoi-pererabotke-syrya",
-        description:
-            "Методика распределения затрат и калькуляции себестоимости при одновременном получении нескольких видов готовой продукции из одного исходного сырья.",
-    },
-    {
-        id: "p4",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Нормирование и списание технологических потерь, брака и естественной убыли",
-        slug: "normirovanie-tekhnologicheskikh-poter-i-braka",
-        description:
-            "Разработка технологических карт и норм списания производственного брака, потерь и естественной убыли материалов в цехах с защитой расходов для налога на прибыль.",
-    },
-    {
-        id: "p5",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Оценка и учет сырья на складах по средней стоимости или методу ФИФО",
-        slug: "uchet-syrya-po-srednei-stoimosti-ili-fifo",
-        description:
-            "Настройка складского учета сырья и комплектующих по методу ФИФО или средней себестоимости в зависимости от учетной политики и задач бизнеса.",
-    },
-    {
-        id: "p6",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Калькуляция себестоимости и финансовый результат",
-        title: "Разделение официальной себестоимости для ФНС и реальной прибыли собственника",
-        slug: "razdelenie-oficialnoi-sebestoimosti-i-realnoi-pribyli",
-        description:
-            "Параллельное ведение регламентированного учета для налоговой инспекции и управленческого отчета о реальной рентабельности производства для владельца.",
-    },
-    {
-        id: "p7",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Кадровый учет и расчет заработной платы",
-        title: "Расчет зарплаты при сменных графиках, суммированном учете и ночных часах",
-        slug: "raschet-zarplaty-pri-smennykh-grafikakh",
-        description:
-            "Точный расчет оплаты труда производственного персонала при сменной работе, суммированном учете рабочего времени, переработках и доплатах за ночные смены.",
-    },
-    {
-        id: "p8",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Кадровый учет и расчет заработной платы",
-        title: "Применение пониженных тарифов страховых взносов (15%)",
-        slug: "primenenie-ponizhennykh-tarifov-vznosov-15",
-        description:
-            "Проверка условий, документальное подтверждение и законное применение льготных пониженных тарифов страховых взносов (15% и отраслевых льгот) для сокращения ФОТ.",
-    },
-    {
-        id: "p9",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Кадровый учет и расчет заработной платы",
-        title: "Синхронизация табелей учета времени с фактической выработкой рабочих",
-        slug: "sinhronizaciya-tabelei-s-vyrabotkoi-rabochikh",
-        description:
-            "Связка кадрового табельного учета с нарядами и фактической выработкой в цехах для прозрачного начисления сдельной и повременно-премиальной оплаты.",
-    },
-    {
-        id: "p10",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Кадровый учет и расчет заработной платы",
-        title: "Подготовка кадровых документов производства к проверкам Трудовой инспекции",
-        slug: "podgotovka-kadrovykh-dokumentov-k-proverkam-git",
-        description:
-            "Кадровый аудит, оформление графиков сменности, положений об оплате труда и локальных актов производственного персонала для защиты от штрафов ГИТ.",
-    },
-    {
-        id: "p11",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Налогообложение активов и проверки",
-        title: "Начисление амортизации оборудования и спецтехники в налоговом и бухучете",
-        slug: "nachislenie-amortizacii-oborudovaniya-i-spectekhniki",
-        description:
-            "Определение амортизационных групп, ввод в эксплуатацию производственных линий и спецтехники, применение амортизационных премий в бухгалтерском и налоговом учете.",
-    },
-    {
-        id: "p12",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Налогообложение активов и проверки",
-        title: "Снижение налоговых рисков при выявлении излишков материалов на инвентаризации",
-        slug: "nalogovye-riski-izlishkov-pri-inventarizacii",
-        description:
-            "Корректное документальное оформление результатов инвентаризации склада и пересортицы, чтобы минимизировать риск признания излишков внереализационным доходом.",
-    },
-    {
-        id: "p13",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Налогообложение активов и проверки",
-        title: "Проверка поставщиков сырья для исключения автоматических разрывов по НДС",
-        slug: "proverka-postavshchikov-syrya-na-razryvy-nds",
-        description:
-            "Комплексная проверка контрагентов и сбор досье должной осмотрительности перед закупкой сырья, чтобы исключить претензии АСК НДС-2 и снятие вычетов.",
-    },
-    {
-        id: "p14",
-        categorySlug: "manufacturing",
-        categoryName: "Производственные компании",
-        subCategory: "Налогообложение активов и проверки",
-        title: "Подготовка документов и обоснований при камеральных и выездных проверках ФНС",
-        slug: "soprovozhdenie-kameralnykh-i-vyezdnykh-proverok",
-        description:
-            "Полное сопровождение налоговых проверок производственных предприятий: подготовка пояснений, первичной документации и обоснование экономической целесообразности расходов.",
-    },
-    // ==========================================
-    // СЕГМЕНТ 3. ИНФОБИЗНЕС И ОНЛАЙН-ШКОЛЫ
-    // ==========================================
-    {
-        id: "i1",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Структурирование бизнеса и налоговые риски",
-        title: "Применение налоговой амнистии при добровольном отказе от дробления бизнеса",
-        slug: "nalogovaya-amnistiya-pri-otkaze-ot-drobleniya",
-        description:
-            "Сопровождение перехода на единую прозрачную структуру бизнеса и применение условий налоговой амнистии при добровольном отказе от схем дробления.",
-    },
-    {
-        id: "i2",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Структурирование бизнеса и налоговые риски",
-        title: "Определение критериев взаимозависимости и единства ведения дел группы ИП и ООО",
-        slug: "audit-kriteriev-vzaimozavisimosti-ip-i-ooo",
-        description:
-            "Глубокий аудит группы родственных ИП и ООО по методике ФНС для выявления и устранения признаков искусственного дробления и взаимозависимости.",
-    },
-    {
-        id: "i3",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Структурирование бизнеса и налоговые риски",
-        title: "Легальное разделение доходов, расходов и зон ответственности продюсера и эксперта",
-        slug: "legalnoe-razdelenie-dokhodov-prodyusera-i-eksperta",
-        description:
-            "Разработка безопасной договорной модели взаимодействия между продюсером, онлайн-школой и экспертом с четким разделением денежных потоков и ответственности.",
-    },
-    {
-        id: "i4",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Структурирование бизнеса и налоговые риски",
-        title: "Контроль общих лимитов выручки по УСН при работе нескольких юрлиц",
-        slug: "kontrol-limitov-vyruchki-usn-neskolko-yurlic",
-        description:
-            "Мониторинг совокупного оборота по всем связанным юридическим лицам и ИП проекта для недопущения утраты права на упрощенную систему налогообложения.",
-    },
-    {
-        id: "i5",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Структурирование бизнеса и налоговые риски",
-        title: "Обоснование коммерческой цели при переводах финансовых потоков внутри школы",
-        slug: "obosnovanie-kommercheskoi-celi-perevodov",
-        description:
-            "Документальное оформление и экономическое обоснование внутригрупповых платежей и расчетов между участниками образовательного проекта.",
-    },
-    {
-        id: "i6",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Учет массовых платежей и кассовая дисциплина",
-        title: "Синхронизация платежных систем, интернет-эквайрингов и онлайн-касс с 1С",
-        slug: "sinhronizaciya-ekvairinga-i-onlain-kass-s-1s",
-        description:
-            "Настройка автоматического обмена данными между платежными шлюзами, облачными кассами и 1С для корректного учета каждой оплаты ученика.",
-    },
-    {
-        id: "i7",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Учет массовых платежей и кассовая дисциплина",
-        title: "Формирование и автоматическая отправка чеков при регулярных платежах по подписке",
-        slug: "avtomaticheskie-cheki-pri-platezhakh-po-podpiske",
-        description:
-            "Настройка фискализации рекуррентных списаний по подпискам и закрытым клубам с автоматической отправкой чеков покупателям и в ОФД.",
-    },
-    {
-        id: "i8",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Учет массовых платежей и кассовая дисциплина",
-        title: "Контроль полноты учета выручки при интеграции GetCourse с бухгалтерией",
-        slug: "kontrol-vyruchki-pri-integracii-getcourse",
-        description:
-            "Регулярная сверка заказов и оплат на платформе GetCourse с банковскими выписками и учетной базой 1С для исключения расхождений в выручке.",
-    },
-    {
-        id: "i9",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Возвраты и работа с подрядчиками",
-        title: "Уменьшение налогооблагаемой базы УСН при оформлении возвратов за обучение",
-        slug: "umenshenie-bazy-usn-pri-vozvratakh-za-obuchenie",
-        description:
-            "Правильное отражение возвратов денежных средств ученикам в КУДиР и законное уменьшение налоговой базы УСН в периоде возврата.",
-    },
-    {
-        id: "i10",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Возвраты и работа с подрядчиками",
-        title: "Расчет суммы возврата ученику с учетом фактически понесенных расходов школы",
-        slug: "raschet-summy-vozvrata-s-uchetom-raskhodov-shkoly",
-        description:
-            "Документальное подтверждение и расчет фактически понесенных затрат онлайн-школы при расторжении договора оферты и частичном возврате оплаты.",
-    },
-    {
-        id: "i11",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Возвраты и работа с подрядчиками",
-        title: "Защита договоров с самозанятыми кураторами от переквалификации в трудовые",
-        slug: "zashchita-dogovorov-s-samozanyatymi-kuratorami",
-        description:
-            "Аудит договоров и актов с внештатными кураторами, методистами и техническими специалистами для защиты от доначисления НДФЛ и страховых взносов.",
-    },
-    {
-        id: "i12",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Возвраты и работа с подрядчиками",
-        title: "Контроль блокировок по 115-ФЗ и банковский комплаенс",
-        slug: "kontrol-blokirovok-po-115-fz-infobiznes",
-        description:
-            "Профилактика блокировок расчетных счетов банками по 115-ФЗ, подготовка пояснений и документов по операциям с высокими оборотами.",
-    },
-    {
-        id: "i13",
-        categorySlug: "infobusiness",
-        categoryName: "Инфобизнес и онлайн-школы",
-        subCategory: "Возвраты и работа с подрядчиками",
-        title: "Документальное подтверждение расходов на закупку рекламы, трафика и блогеров",
-        slug: "podtverzhdenie-raskhodov-na-reklamu-i-blogerov",
-        description:
-            "Сбор и оформление закрывающих документов по таргетированной рекламе, закупке трафика и интеграциям у блогеров (включая учет маркировки рекламы) для признания расходов.",
-    },
-    // ==========================================
-    // СЕГМЕНТ 4. СТАРТАПЫ И СЕРИЙНЫЕ ПРЕДПРИНИМАТЕЛИ
-    // ==========================================
-    {
-        id: "s1",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Расчет прибыльности и планирование запуска",
-        title: "Составление и проверка финансового плана нового бизнеса до привлечения денег",
-        slug: "sostavlenie-i-proverka-finplana-startapa",
-        description:
-            "Разработка и стресс-тестирование финансовой модели нового проекта перед запуском и презентацией инвесторам.",
-    },
-    {
-        id: "s2",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Расчет прибыльности и планирование запуска",
-        title: "Учет налогов, взносов и банковских комиссий в себестоимости одной продажи",
-        slug: "uchet-nalogov-i-komissiy-v-sebestoimosti-prodazhi",
-        description:
-            "Точный расчет полной себестоимости привлечения и обслуживания заказа с учетом всех налогов, страховых взносов и комиссий эквайринга.",
-    },
-    {
-        id: "s3",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Расчет прибыльности и планирование запуска",
-        title: "Определение точки безубыточности и момента выхода проекта в окупаемость",
-        slug: "opredelenie-tochki-bezubytochnosti-proekta",
-        description:
-            "Расчет порога рентабельности, необходимого объема продаж для покрытия постоянных затрат и срока окупаемости вложений.",
-    },
-    {
-        id: "s4",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Расчет прибыльности и планирование запуска",
-        title: "Расчет стоимости привлечения клиента (CAC) и пожизненной прибыли (LTV)",
-        slug: "raschet-cac-i-ltv-yunit-ekonomika",
-        description:
-            "Построение юнит-экономики продукта: расчет затрат на привлечение одного покупателя (CAC) и чистой прибыли, которую он приносит за все время (LTV).",
-    },
-    {
-        id: "s5",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Контроль расходов и движения живых денег",
-        title: "Составление графика платежей (платежного календаря) против кассовых разрывов",
-        slug: "platezhnyi-kalendar-protiv-kassovykh-razryvov",
-        description:
-            "Внедрение платежного календаря и ежедневного контроля ДДС для предотвращения внезапной нехватки денег на расчетном счете.",
-    },
-    {
-        id: "s6",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Контроль расходов и движения живых денег",
-        title: "Расчет скорости расхода стартового капитала (Burn Rate) и запаса прочности",
-        slug: "raschet-burn-rate-i-zapasa-prochnosti",
-        description:
-            "Контроль ежемесячного темпа расходования инвестиций (Burn Rate) и точный расчет количества месяцев работы компании на текущем остатке средств (Runway).",
-    },
-    {
-        id: "s7",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Контроль расходов и движения живых денег",
-        title: "Разделение в учете личных денег основателей, займов инвесторов и выручки",
-        slug: "razdelenie-lichnykh-deneg-zaimov-i-vyruchki",
-        description:
-            "Наведение прозрачного порядка в движении средств: строгое разделение личных вложений фаундеров, заемного капитала инвесторов и операционной выручки.",
-    },
-    {
-        id: "s8",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Контроль расходов и движения живых денег",
-        title: "Контроль и снижение затрат на аренду, рекламу и команду на этапе проверки гипотез",
-        slug: "kontrol-zatrat-na-etape-proverki-gipotez",
-        description:
-            "Бюджетирование и оптимизация постоянных расходов на команду, маркетинг и инфраструктуру при тестировании бизнес-гипотез и MVP.",
-    },
-    {
-        id: "s9",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Оформление документов, долей и имущества",
-        title: "Порядок учета премий и долей в бизнесе для ключевых сотрудников и основателей",
-        slug: "uchet-premiy-i-dolei-klyuchevykh-sotrudnikov",
-        description:
-            "Юридическое и бухгалтерское оформление мотивационных программ, бонусов и передачи долей ключевым членам команды и сооснователям.",
-    },
-    {
-        id: "s10",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Оформление документов, долей и имущества",
-        title: "Оформление договоров инвестиционных займов и распределения прибыли партнеров",
-        slug: "dogovory-investicionnykh-zaimov-i-pribyli",
-        description:
-            "Подготовка и учет договоров конвертируемых и инвестиционных займов, а также регламента распределения дивидендов и прибыли между партнерами.",
-    },
-    {
-        id: "s11",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Оформление документов, долей и имущества",
-        title: "Постановка на баланс созданных программ, сайтов, патентов и товарных знаков",
-        slug: "postanovka-na-balans-po-saitov-i-patentov-nma",
-        description:
-            "Капитализация затрат на разработку и постановка на бухгалтерский баланс программного обеспечения, сайтов, патентов и товарных знаков в качестве НМА.",
-    },
-    {
-        id: "s12",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Оформление документов, долей и имущества",
-        title: "Налоговый учет и выбор формы собственности при открытии филиалов в регионах",
-        slug: "nalogovyi-uchet-pri-otkrytii-filialov",
-        description:
-            "Выбор оптимальной организационно-правовой формы (филиал, обособленное подразделение, новое юрлицо) и постановка на налоговый учет при масштабировании в регионы.",
-    },
-    {
-        id: "s13",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Прием оплат и работа с банками",
-        title: "Учет массовых платежей от клиентов через интернет-эквайринг и платежные системы",
-        slug: "uchet-massovykh-platezhei-cherez-ekvairing",
-        description:
-            "Автоматизация учета большого потока входящих платежей от физических и юридических лиц через онлайн-эквайринг, СБП и платежные агрегаторы.",
-    },
-    {
-        id: "s14",
-        categorySlug: "startups",
-        categoryName: "Стартапы и предприниматели",
-        subCategory: "Прием оплат и работа с банками",
-        title: "Налогообложение и отчетность при продаже прав на использование ПО",
-        slug: "nalogooblozhenie-pri-prodazhe-prav-na-po",
-        description:
-            "Правильный налоговый учет (включая применение льгот по НДС на отечественное ПО из реестра Минцифры) и отчетность при продаже лицензий и прав на софт.",
-    },
-];
 export const servicesRouter = createTRPCRouter({
-    getAll: publicProcedure.query(() => {
-        return SERVICES_DATA;
+    // Получить реквизиты и контакты компании из БД
+    getCompanyInfo: publicProcedure.query(async ({ ctx }) => {
+        const info = await ctx.db.companyInfo.findUnique({
+            where: { id: "default" },
+        });
+        return info ?? null;
     }),
 
-    getCategories: publicProcedure.query(() => {
-        const categoriesMap = new Map<string, { slug: string; name: string }>();
-
-        SERVICES_DATA.forEach((s) => {
-            if (!categoriesMap.has(s.categorySlug)) {
-                categoriesMap.set(s.categorySlug, {
-                    slug: s.categorySlug,
-                    name: s.categoryName,
-                });
-            }
+    // Получить абсолютно все услуги с данными их категорий из БД
+    getAll: publicProcedure.query(async ({ ctx }) => {
+        const services = await ctx.db.service.findMany({
+            include: { category: true },
+            orderBy: { createdAt: "asc" },
         });
 
-        return Array.from(categoriesMap.values());
+        return services.map((s) => ({
+            id: s.id,
+            categorySlug: s.category.slug,
+            categoryName: s.category.title,
+            subCategory: s.subCategory,
+            title: s.title,
+            slug: s.slug,
+            description: s.description,
+            basePrice: s.basePrice,
+            features: s.features,
+        }));
     }),
 
+    // Получить уникальные категории из БД
+    getCategories: publicProcedure.query(async ({ ctx }) => {
+        const categories = await ctx.db.serviceCategory.findMany({
+            orderBy: { createdAt: "asc" },
+        });
+
+        return categories.map((c) => ({
+            slug: c.slug,
+            name: c.title,
+            description: c.description,
+        }));
+    }),
+
+    // Получить услуги конкретного сегмента из БД
     getByCategory: publicProcedure
         .input(z.object({ categorySlug: z.string() }))
-        .query(({ input }) => {
-            return SERVICES_DATA.filter((s) => s.categorySlug === input.categorySlug);
+        .query(async ({ ctx, input }) => {
+            const services = await ctx.db.service.findMany({
+                where: { category: { slug: input.categorySlug } },
+                include: { category: true },
+                orderBy: { createdAt: "asc" },
+            });
+
+            return services.map((s) => ({
+                id: s.id,
+                categorySlug: s.category.slug,
+                categoryName: s.category.title,
+                subCategory: s.subCategory,
+                title: s.title,
+                slug: s.slug,
+                description: s.description,
+                basePrice: s.basePrice,
+                features: s.features,
+            }));
         }),
 
+    // Детальная страница конкретной услуги из БД
     getBySlug: publicProcedure
         .input(z.object({ serviceSlug: z.string() }))
-        .query(({ input }) => {
-            const service = SERVICES_DATA.find((s) => s.slug === input.serviceSlug);
-            return service ?? null;
+        .query(async ({ ctx, input }) => {
+            const s = await ctx.db.service.findUnique({
+                where: { slug: input.serviceSlug },
+                include: { category: true },
+            });
+
+            if (!s) return null;
+
+            return {
+                id: s.id,
+                categorySlug: s.category.slug,
+                categoryName: s.category.title,
+                subCategory: s.subCategory,
+                title: s.title,
+                slug: s.slug,
+                description: s.description,
+                basePrice: s.basePrice,
+                features: s.features,
+            };
         }),
 
+    // Отправка заявки из формы контактов
     submitContactForm: publicProcedure
         .input(
             z.object({

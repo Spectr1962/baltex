@@ -121,6 +121,28 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
+exports.Prisma.CompanyInfoScalarFieldEnum = {
+  id: 'id',
+  brandName: 'brandName',
+  legalName: 'legalName',
+  inn: 'inn',
+  kpp: 'kpp',
+  ogrn: 'ogrn',
+  legalAddress: 'legalAddress',
+  actualAddress: 'actualAddress',
+  bankName: 'bankName',
+  bik: 'bik',
+  rs: 'rs',
+  ks: 'ks',
+  phone: 'phone',
+  secondPhone: 'secondPhone',
+  email: 'email',
+  telegramUrl: 'telegramUrl',
+  whatsappUrl: 'whatsappUrl',
+  workHours: 'workHours',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.ServiceCategoryScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -133,6 +155,7 @@ exports.Prisma.ServiceCategoryScalarFieldEnum = {
 exports.Prisma.ServiceScalarFieldEnum = {
   id: 'id',
   categoryId: 'categoryId',
+  subCategory: 'subCategory',
   title: 'title',
   slug: 'slug',
   description: 'description',
@@ -180,6 +203,7 @@ exports.Prisma.NullsOrder = {
 
 
 exports.Prisma.ModelName = {
+  CompanyInfo: 'CompanyInfo',
   ServiceCategory: 'ServiceCategory',
   Service: 'Service',
   Niche: 'Niche',
