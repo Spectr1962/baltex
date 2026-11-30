@@ -1,4 +1,5 @@
 import { z } from "zod";
+import nodemailer from "nodemailer";
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 
 export const servicesRouter = createTRPCRouter({
@@ -90,7 +91,7 @@ export const servicesRouter = createTRPCRouter({
             };
         }),
 
-    // Отправка заявки из формы контактов
+    // Сохранение заявки в БД и отправка на почту
     submitContactForm: publicProcedure
         .input(
             z.object({
@@ -116,8 +117,59 @@ export const servicesRouter = createTRPCRouter({
                     .max(1000, { message: "Сообщение не должно превышать 1000 символов" }),
             })
         )
-        .mutation(async ({ input }) => {
-            console.log("🔥 [Lead] Получена профессиональная заявка:", input);
+        .mutation(async ({ ctx, input }) => {
+            // 1. Сохраняем заявку в PostgreSQL
+            const lead = await ctx.db.lead.create({
+                data: {
+                    name: input.name,
+                    email: input.email,
+                    phone: input.phone,
+                    company: input.company || null,
+                    message: input.message,
+                },
+            });
+
+            // 2. Отправляем уведомление на почту через SMTP Яндекса
+            const smtpUser = process.env.SMTP_USER;
+            const smtpPass = process.env.SMTP_PASS;
+            const mailTo = process.env.LEAD_EMAIL_TO || "Larionov.igor1987@yandex.ru";
+
+            if (smtpUser && smtpPass) {
+                try {
+                    const transporter = nodemailer.createTransport({
+                        host: process.env.SMTP_HOST || "smtp.yandex.ru",
+                        port: Number(process.env.SMTP_PORT || 465),
+                        secure: true,
+                        auth: {
+                            user: smtpUser,
+                            pass: smtpPass,
+                        },
+                    });
+
+                    await transporter.sendMail({
+                        from: `"Сайт Baltex" <${smtpUser}>`,
+                        to: mailTo,
+                        subject: `🔥 Новая заявка с сайта Baltex — ${input.name}`,
+                        html: `
+              <h2>Новая заявка с сайта baltexx.ru</h2>
+              <p><strong>ID заявки:</strong> ${lead.id}</p>
+              <p><strong>Имя:</strong> ${input.name}</p>
+              <p><strong>Телефон:</strong> <a href="tel:${input.phone}">${input.phone}</a></p>
+              <p><strong>Email клиента:</strong> ${input.email}</p>
+              <p><strong>Компания / ниша:</strong> ${input.company || "Не указана"}</p>
+              <p><strong>Задача:</strong></p>
+              <blockquote style="background:#f4f4f5;padding:12px;border-left:4px solid #0070f3;">
+                ${input.message.replace(/\n/g, "<br/>")}
+              </blockquote>
+            `,
+                    });
+                    console.log(`✅ [Lead] Заявка ${lead.id} сохранена в БД и отправлена на ${mailTo}`);
+                } catch (error) {
+                    console.error("❌ [Lead Email Error] Не удалось отправить письмо:", error);
+                }
+            } else {
+                console.warn("⚠️ [Lead] SMTP_USER или SMTP_PASS не заданы — заявка сохранена только в БД.");
+            }
 
             return {
                 success: true,

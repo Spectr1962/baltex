@@ -186,6 +186,17 @@ exports.Prisma.PostScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.LeadScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+  company: 'company',
+  message: 'message',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -207,7 +218,8 @@ exports.Prisma.ModelName = {
   ServiceCategory: 'ServiceCategory',
   Service: 'Service',
   Niche: 'Niche',
-  Post: 'Post'
+  Post: 'Post',
+  Lead: 'Lead'
 };
 
 /**

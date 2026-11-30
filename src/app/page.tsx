@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { HomeContactForm } from "~/app/_components/HomeContactForm";
+import { ContactForm } from "~/app/_components/ContactForm";
 
 
 interface FaqItem {
@@ -299,7 +299,7 @@ export default function HomePage() {
       </section>
 
       {/* 8. ПРЕМИАЛЬНАЯ ФОРМА ОБРАТНОЙ СВЯЗИ */}
-      <HomeContactForm />
+      <ContactForm />
 
       {/* 9. БЛОК КОНТАКТОВ И РЕКВИЗИТОВ */}
       <section className="border-t border-white/5 py-20 mt-12 bg-black text-white antialiased">
