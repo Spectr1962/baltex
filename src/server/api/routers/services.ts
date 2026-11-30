@@ -124,7 +124,7 @@ export const servicesRouter = createTRPCRouter({
                     name: input.name,
                     email: input.email,
                     phone: input.phone,
-                    company: input.company || null,
+                    company: input.company ?? null,
                     message: input.message,
                 },
             });
@@ -132,13 +132,13 @@ export const servicesRouter = createTRPCRouter({
             // 2. Отправляем уведомление на почту через SMTP Яндекса
             const smtpUser = process.env.SMTP_USER;
             const smtpPass = process.env.SMTP_PASS;
-            const mailTo = process.env.LEAD_EMAIL_TO || "Larionov.igor1987@yandex.ru";
+            const mailTo = process.env.LEAD_EMAIL_TO ?? "Larionov.igor1987@yandex.ru";
 
             if (smtpUser && smtpPass) {
                 try {
                     const transporter = nodemailer.createTransport({
-                        host: process.env.SMTP_HOST || "smtp.yandex.ru",
-                        port: Number(process.env.SMTP_PORT || 465),
+                        host: process.env.SMTP_HOST ?? "smtp.yandex.ru",
+                        port: Number(process.env.SMTP_PORT ?? 465),
                         secure: true,
                         auth: {
                             user: smtpUser,
@@ -156,13 +156,14 @@ export const servicesRouter = createTRPCRouter({
               <p><strong>Имя:</strong> ${input.name}</p>
               <p><strong>Телефон:</strong> <a href="tel:${input.phone}">${input.phone}</a></p>
               <p><strong>Email клиента:</strong> ${input.email}</p>
-              <p><strong>Компания / ниша:</strong> ${input.company || "Не указана"}</p>
+              <p><strong>Компания / ниша:</strong> ${input.company ?? "Не указана"}</p>
               <p><strong>Задача:</strong></p>
               <blockquote style="background:#f4f4f5;padding:12px;border-left:4px solid #0070f3;">
                 ${input.message.replace(/\n/g, "<br/>")}
               </blockquote>
             `,
                     });
+
                     console.log(`✅ [Lead] Заявка ${lead.id} сохранена в БД и отправлена на ${mailTo}`);
                 } catch (error) {
                     console.error("❌ [Lead Email Error] Не удалось отправить письмо:", error);
