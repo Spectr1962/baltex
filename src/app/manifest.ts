@@ -12,13 +12,13 @@ export default function manifest(): MetadataRoute.Manifest {
         orientation: "portrait",     // Фиксируем вертикальную ориентацию для смартфонов
         icons: [
             {
-                src: "/icon.png",
+                src: "/icon-192*192.png",
                 sizes: "192x192",
                 type: "image/png",
                 purpose: "any",
             },
             {
-                src: "/icon-512.png",
+                src: "/icon-512*512.png",
                 sizes: "512x512",
                 type: "image/png",
                 purpose: "maskable", // Для красивых скругленных иконок на Android

@@ -11,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
                 "/_next/",         // Скрываем системные файлы сборки
             ],
         },
-        sitemap: "https://baltex.ru", // Укажите ваш рабочий домен
+        sitemap: "https://baltexx.ru", // Укажите ваш рабочий домен
     };
 }
