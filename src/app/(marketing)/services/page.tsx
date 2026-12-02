@@ -5,7 +5,7 @@ import { api, HydrateClient } from "~/trpc/server";
 export const metadata: Metadata = {
     title: "Отраслевые бухгалтерские услуги",
     description:
-        "Комплексное бухгалтерское сопровождение для маркетплейсов (1, до 3 и до 10 кабинетов), производства, инфобизнеса и стартапов.",
+        "Комплексное бухгалтерское сопровождение для маркетплейсов (1, до 3 и до 10 кабинетов), пакетные решения для производства, инфобизнеса и стартапов.",
 };
 
 const MARKETPLACE_TIERS = [
@@ -38,24 +38,50 @@ export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
 
-    // Услуги маркетплейсов из БД: первые 3 — доп. услуги, остальные — входят в пакеты кабинетов
+    // 1. МАРКЕТПЛЕЙСЫ: первые 3 — доп. услуги, остальные — входят в пакеты кабинетов
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
     );
     const marketplaceExtraServices = marketplaceServices.slice(0, 3);
     const marketplaceIncludedServices = marketplaceServices.slice(3);
 
-    // Остальные 3 отраслевых направления из БД
-    const otherSegments = [
+    // 2. ПРОИЗВОДСТВО: распределение 14 услуг по 3 пакетам (индексы 0..13)
+    const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
+    const pickMfg = (indices: number[]) =>
+        indices.map((i) => mfg[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+    const manufacturingPackages = [
         {
-            slug: "manufacturing",
-            name: "Для производства",
-            badge: "Заводы, фабрики, цеха",
-            desc: "Точная калькуляция себестоимости продукции, учет НЗП и сырья по ФИФО. Сменный кадровый учет, льготные взносы 15% и защита от разрывов по НДС.",
-            glowColor:
-                "group-hover:border-amber-500/30 group-hover:shadow-[0_0_30px_rgba(245,158,11,0.15)]",
-            badgeStyle: "bg-amber-950/50 text-amber-400 border-amber-900/50",
+            id: "mfg-pack-1",
+            title: "Пакет 1. Базовый учет и защита от ФНС",
+            subtitle: "Склад, сырье, амортизация и НДС",
+            badge: "Пункты 1.4, 1.5, 3.1, 3.3, 3.4",
+            desc: "Учет сырья по ФИФО и нормирование потерь, амортизация станков, проверка поставщиков на разрывы по НДС и сопровождение проверок ФНС.",
+            highlight: false,
+            items: pickMfg([3, 4, 10, 12, 13]),
         },
+        {
+            id: "mfg-pack-2",
+            title: "Пакет 2. Кадры, смены и льготный ФОТ",
+            subtitle: "Весь кадровый и зарплатный контур",
+            badge: "Весь 2-й раздел (2.1 – 2.4)",
+            desc: "Расчет сменных графиков и ночных часов, применение пониженных страховых взносов 15%, синхронизация табелей с выработкой и защита от ГИТ.",
+            highlight: true,
+            items: pickMfg([6, 7, 8, 9]),
+        },
+        {
+            id: "mfg-pack-3",
+            title: "Пакет 3. Себестоимость и финансы",
+            subtitle: "Калькуляция единицы продукции и НЗП",
+            badge: "Пункты 1.1, 1.2, 1.3, 1.6, 3.2",
+            desc: "Распределение цеховых расходов, учет незавершенного производства (НЗП), комплексная переработка сырья и расчет реальной прибыли собственника.",
+            highlight: false,
+            items: pickMfg([0, 1, 2, 5, 11]),
+        },
+    ];
+
+    // 3. ОСТАЛЬНЫЕ 2 ОТРАСЛЕВЫХ НАПРАВЛЕНИЯ ИЗ БД
+    const otherSegments = [
         {
             slug: "infobusiness",
             name: "Для инфобизнеса",
@@ -89,11 +115,13 @@ export default async function ServicesPage() {
                             Отраслевые бухгалтерские решения
                         </h1>
                         <p className="text-lg sm:text-xl text-white/50 font-normal leading-relaxed">
-                            Выберите готовый пакет сопровождения кабинетов маркетплейсов или профильное решение для производства, онлайн-школы и стартапа.
+                            Пакетные решения для селлеров маркетплейсов и производственных компаний, а также профильное сопровождение онлайн-школ и стартапов.
                         </p>
                     </div>
 
+                    {/* ========================================================= */}
                     {/* БЛОК 1: ПРОДАВЦЫ НА МАРКЕТПЛЕЙСАХ (3 ПАКЕТА + ДОП. УСЛУГИ) */}
+                    {/* ========================================================= */}
                     <section className="mb-24">
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                             <div>
@@ -109,7 +137,6 @@ export default async function ServicesPage() {
                             </p>
                         </div>
 
-                        {/* Три карточки предложений по количеству кабинетов */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
                             {MARKETPLACE_TIERS.map((tier) => (
                                 <div
@@ -180,7 +207,7 @@ export default async function ServicesPage() {
                                 </div>
                             ))}
                         </div>
-                        {/* Отдельный блок: Первые 3 услуги как дополнительные */}
+                        {/* Отдельный блок: Первые 3 услуги маркетплейсов как дополнительные */}
                         {marketplaceExtraServices.length > 0 && (
                             <div className="rounded-3xl border border-amber-500/20 bg-amber-500/[0.02] p-8">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-5 border-b border-white/10">
@@ -224,13 +251,104 @@ export default async function ServicesPage() {
                             </div>
                         )}
                     </section>
-                    {/* БЛОК 2: ОСТАЛЬНЫЕ ОТРАСЛЕВЫЕ НАПРАВЛЕНИЯ ИЗ БД */}
+                    {/* ========================================================= */}
+                    {/* БЛОК 2: ПРОИЗВОДСТВЕННЫЕ КОМПАНИИ (3 ПАКЕТА ПО ПОДПУНКТАМ) */}
+                    {/* ========================================================= */}
+                    <section className="mb-24">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                            <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-amber-950/50 text-amber-400 border-amber-900/50 inline-block mb-3">
+                                    Заводы, фабрики, цеха
+                                </span>
+                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                    Сопровождение производственных компаний
+                                </h2>
+                            </div>
+                            <p className="text-sm text-white/50 max-w-md">
+                                Модульная система: выберите отдельный контур учета (склад и налоги, кадры или себестоимость) или объедините пакеты.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            {manufacturingPackages.map((pkg) => (
+                                <div
+                                    key={pkg.id}
+                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
+                                        pkg.highlight
+                                            ? "border-amber-500/40 bg-amber-500/[0.03] shadow-[0_0_40px_rgba(245,158,11,0.12)]"
+                                            : "border-white/10 bg-white/[0.015] hover:border-amber-500/30"
+                                    }`}
+                                >
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2 mb-5">
+                                            <span
+                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
+                                                    pkg.highlight
+                                                        ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
+                                                        : "bg-white/5 text-white/60 border-white/10"
+                                                }`}
+                                            >
+                                                {pkg.badge}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="text-2xl font-black tracking-tight text-white mb-1">
+                                            {pkg.title}
+                                        </h3>
+                                        <p className="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-4">
+                                            {pkg.subtitle}
+                                        </p>
+
+                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
+                                            {pkg.desc}
+                                        </p>
+
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
+                                            В состав пакета входят ({pkg.items.length} услуг):
+                                        </span>
+
+                                        <ul className="space-y-3 mb-8">
+                                            {pkg.items.map((service) => (
+                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
+                                                    <span className="text-amber-400 font-bold mt-0.5 shrink-0">
+                                                        ✓
+                                                    </span>
+                                                    <Link
+                                                        href={`/services/${service.categorySlug}/${service.slug}`}
+                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-amber-400 transition-colors leading-snug"
+                                                    >
+                                                        {service.title}
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="pt-4 mt-auto">
+                                        <Link
+                                            href="/contacts"
+                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
+                                                pkg.highlight
+                                                    ? "bg-amber-500 hover:bg-amber-400 text-black font-bold shadow-lg shadow-amber-500/20"
+                                                    : "bg-white/5 hover:bg-amber-500 hover:text-black text-white border border-white/10 hover:border-amber-500"
+                                            }`}
+                                        >
+                                            Заказать пакет
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                    {/* ========================================================= */}
+                    {/* БЛОК 3: ОСТАЛЬНЫЕ ОТРАСЛЕВЫЕ НАПРАВЛЕНИЯ ИЗ БД           */}
+                    {/* ========================================================= */}
                     <section>
                         <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-8">
                             Другие направления сопровождения
                         </h2>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                             {otherSegments.map((segment) => {
                                 const segmentServices = allServices.filter(
                                     (s) => s.categorySlug === segment.slug
