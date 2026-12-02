@@ -45,7 +45,7 @@ export default async function ServicesPage() {
     const marketplaceExtraServices = marketplaceServices.slice(0, 3);
     const marketplaceIncludedServices = marketplaceServices.slice(3);
 
-    // 2. ПРОИЗВОДСТВО: 3 пакета (индексы 0..13)
+    // 2. ПРОИЗВОДСТВО: 3 пакета (без плашек с номерами подпунктов)
     const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
     const pickMfg = (indices: number[]) =>
         indices.map((i) => mfg[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -55,7 +55,7 @@ export default async function ServicesPage() {
             id: "mfg-pack-1",
             title: "Пакет 1. Базовый учет и защита от ФНС",
             subtitle: "Склад, сырье, амортизация и НДС",
-            badge: "Пункты 1.4, 1.5, 3.1, 3.3, 3.4",
+            badge: "Базовый контур",
             desc: "Учет сырья по ФИФО и нормирование потерь, амортизация станков, проверка поставщиков на разрывы по НДС и сопровождение проверок ФНС.",
             highlight: false,
             items: pickMfg([3, 4, 10, 12, 13]),
@@ -64,7 +64,7 @@ export default async function ServicesPage() {
             id: "mfg-pack-2",
             title: "Пакет 2. Кадры, смены и льготный ФОТ",
             subtitle: "Весь кадровый и зарплатный контур",
-            badge: "Весь 2-й раздел (2.1 – 2.4)",
+            badge: "Кадры и зарплата",
             desc: "Расчет сменных графиков и ночных часов, применение пониженных страховых взносов 15%, синхронизация табелей с выработкой и защита от ГИТ.",
             highlight: true,
             items: pickMfg([6, 7, 8, 9]),
@@ -73,59 +73,87 @@ export default async function ServicesPage() {
             id: "mfg-pack-3",
             title: "Пакет 3. Себестоимость и финансы",
             subtitle: "Калькуляция единицы продукции и НЗП",
-            badge: "Пункты 1.1, 1.2, 1.3, 1.6, 3.2",
+            badge: "Управленческий учет",
             desc: "Распределение цеховых расходов, учет незавершенного производства (НЗП), комплексная переработка сырья и расчет реальной прибыли собственника.",
             highlight: false,
             items: pickMfg([0, 1, 2, 5, 11]),
         },
     ];
-    // 3. ИНФОБИЗНЕС: 3 возрастающих пакета (каждый следующий включает предыдущий)
+    // 3. ИНФОБИЗНЕС: 3 возрастающих пакета
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
         indices.map((i) => info[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
-
-    const infoPack1Items = pickInfo([5, 6, 7, 3, 8, 9, 11]); // Весь 2-й + 1.4, 3.1, 3.2, 3.4
-    const infoPack2Added = pickInfo([2, 4]); // + 1.3, 1.5
-    const infoPack3Added = pickInfo([10, 12]); // + 3.3, 3.5
 
     const infobusinessPackages = [
         {
             id: "info-pack-1",
             title: "Пакет 1. Кассы, возвраты и 115-ФЗ",
             subtitle: "Базовая безопасность онлайн-школы",
-            badge: "Весь 2-й пункт + 1.4, 3.1, 3.2, 3.4",
+            badge: "Старт и безопасность",
             desc: "Синхронизация GetCourse, эквайринга и онлайн-касс с 1С, чеки по подпискам, контроль лимитов УСН, учет возвратов ученикам и комплаенс по 115-ФЗ.",
             highlight: false,
             inheritedFrom: null as string | null,
-            items: infoPack1Items,
+            items: pickInfo([5, 6, 7, 3, 8, 9, 11]),
         },
         {
             id: "info-pack-2",
             title: "Пакет 2. Продюсирование и партнерство",
             subtitle: "Разделение потоков эксперта и школы",
-            badge: "Пакет 1 + пункты 1.3 и 1.5",
+            badge: "Популярный тариф",
             desc: "Полный контур первого пакета плюс безопасная договорная модель разделения выручки продюсера и эксперта и обоснование внутригрупповых переводов.",
             highlight: true,
             inheritedFrom: "Включает всё из «Пакета 1» (7 услуг)",
-            items: infoPack2Added,
+            items: pickInfo([2, 4]),
         },
         {
             id: "info-pack-3",
             title: "Пакет 3. Команда, трафик и масштаб",
             subtitle: "Защита подрядчиков и рекламных бюджетов",
-            badge: "Пакет 2 + пункты 3.3 и 3.5",
+            badge: "Максимальный контроль",
             desc: "Максимальное сопровождение: всё из Пакета 2 плюс защита договоров с самозанятыми кураторами и закрытие расходов на рекламу, трафик и блогеров.",
             highlight: false,
             inheritedFrom: "Включает всё из «Пакета 2» (9 услуг)",
-            items: infoPack3Added,
+            items: pickInfo([10, 12]),
         },
     ];
 
-    // 4. СТАРТАПЫ (пока в классическом виде до разбивки на пакеты)
-    const startupsServices = allServices.filter((s) => s.categorySlug === "startups");
-    const startupsSubCategories = Array.from(
-        new Set(startupsServices.map((s) => s.subCategory))
-    );
+    // 4. СТАРТАПЫ: 3 возрастающих пакета (индексы 0..13)
+    const startups = allServices.filter((s) => s.categorySlug === "startups");
+    const pickStartups = (indices: number[]) =>
+        indices.map((i) => startups[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+    const startupsPackages = [
+        {
+            id: "startup-pack-1",
+            title: "Пакет 1. Финмодель, юнит-экономика и ДДС",
+            subtitle: "Запуск и защита от кассовых разрывов",
+            badge: "Старт и проверка гипотез",
+            desc: "Финансовый план до запуска, расчет себестоимости продажи, точки безубыточности, CAC и LTV, платежный календарь и контроль Burn Rate.",
+            highlight: false,
+            inheritedFrom: null as string | null,
+            items: pickStartups([0, 1, 2, 3, 4, 5]),
+        },
+        {
+            id: "startup-pack-2",
+            title: "Пакет 2. Инвестиции, НМА и эквайринг",
+            subtitle: "Оформление долей, ПО и массовых оплат",
+            badge: "Рост и инвестиции",
+            desc: "Весь контур Пакета 1 плюс разделение денег фаундеров и займов, учет долей, постановка ПО и патентов на баланс (НМА), эквайринг и продажа лицензий.",
+            highlight: true,
+            inheritedFrom: "Включает всё из «Пакета 1» (6 услуг)",
+            items: pickStartups([6, 7, 8, 9, 10, 12, 13]),
+        },
+        {
+            id: "startup-pack-3",
+            title: "Пакет 3. Масштабирование и регионы",
+            subtitle: "Открытие филиалов и расширение сети",
+            badge: "Федеральный масштаб",
+            desc: "Полное сопровождение из Пакета 2 плюс налоговый структурированный учет и выбор формы собственности при открытии филиалов и подразделений в регионах.",
+            highlight: false,
+            inheritedFrom: "Включает всё из «Пакета 2» (13 услуг)",
+            items: pickStartups([11]),
+        },
+    ];
     return (
         <HydrateClient>
             <div className="min-h-screen bg-black text-white selection:bg-[#0070f3]/30 selection:text-white">
@@ -271,7 +299,7 @@ export default async function ServicesPage() {
                             </div>
                         )}
                     </section>
-                    {/* БЛОК 2: ПРОИЗВОДСТВЕННЫЕ КОМПАНИИ (3 ПАКЕТА ПО ПОДПУНКТАМ) */}
+                    {/* БЛОК 2: ПРОИЗВОДСТВЕННЫЕ КОМПАНИИ */}
                     <section className="mb-24">
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                             <div>
@@ -286,7 +314,6 @@ export default async function ServicesPage() {
                                 Модульная система: выберите отдельный контур учета (склад и налоги, кадры или себестоимость) или объедините пакеты.
                             </p>
                         </div>
-
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             {manufacturingPackages.map((pkg) => (
                                 <div
@@ -358,7 +385,7 @@ export default async function ServicesPage() {
                             ))}
                         </div>
                     </section>
-                    {/* БЛОК 3: ИНФОБИЗНЕС И ОНЛАЙН-ШКОЛЫ (3 ВОЗРАСТАЮЩИХ ПАКЕТА) */}
+                    {/* БЛОК 3: ИНФОБИЗНЕС И ОНЛАЙН-ШКОЛЫ */}
                     <section className="mb-24">
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                             <div>
@@ -373,7 +400,6 @@ export default async function ServicesPage() {
                                 Прогрессивная линейка: каждый следующий пакет полностью включает все услуги предыдущего уровня.
                             </p>
                         </div>
-
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                             {infobusinessPackages.map((pkg) => (
                                 <div
@@ -456,54 +482,97 @@ export default async function ServicesPage() {
                     </section>
                     {/* БЛОК 4: СТАРТАПЫ И СЕРИЙНЫЕ ПРЕДПРИНИМАТЕЛИ */}
                     <section>
-                        <div className="border border-white/10 bg-white/[0.015] hover:border-emerald-500/30 rounded-3xl p-8 transition-all duration-300">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-white/10">
-                                <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-emerald-950/50 text-emerald-400 border-emerald-900/50 inline-block mb-3">
-                                        Серийные предприниматели & Основатели
-                                    </span>
-                                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                                        Для стартапов и технологических проектов
-                                    </h2>
-                                </div>
-                                <Link
-                                    href="/services/startups"
-                                    className="inline-block text-center bg-white/5 hover:bg-emerald-500 hover:text-black text-white font-semibold text-sm px-6 py-3 rounded-xl border border-white/10 hover:border-emerald-500 transition-all duration-200 shrink-0"
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                            <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-emerald-950/50 text-emerald-400 border-emerald-900/50 inline-block mb-3">
+                                    Серийные предприниматели & Основатели
+                                </span>
+                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                    Сопровождение стартапов и IT-проектов
+                                </h2>
+                            </div>
+                            <p className="text-sm text-white/50 max-w-md">
+                                От проверки гипотез и юнит-экономики до привлечения инвестиций, учета НМА и выхода в регионы.
+                            </p>
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            {startupsPackages.map((pkg) => (
+                                <div
+                                    key={pkg.id}
+                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
+                                        pkg.highlight
+                                            ? "border-emerald-500/40 bg-emerald-500/[0.03] shadow-[0_0_40px_rgba(16,185,129,0.12)]"
+                                            : "border-white/10 bg-white/[0.015] hover:border-emerald-500/30"
+                                    }`}
                                 >
-                                    Подробнее о направлении
-                                </Link>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                {startupsSubCategories.map((subCat) => {
-                                    const items = startupsServices.filter(
-                                        (s) => s.subCategory === subCat
-                                    );
-
-                                    return (
-                                        <div key={subCat} className="space-y-3">
-                                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/80 block">
-                                                {subCat}:
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2 mb-5">
+                                            <span
+                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
+                                                    pkg.highlight
+                                                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                                        : "bg-white/5 text-white/60 border-white/10"
+                                                }`}
+                                            >
+                                                {pkg.badge}
                                             </span>
-                                            <div className="space-y-2.5">
-                                                {items.map((service) => (
-                                                    <Link
-                                                        key={service.id}
-                                                        href={`/services/${service.categorySlug}/${service.slug}`}
-                                                        className="flex items-start gap-2 text-sm text-white/75 hover:text-white transition-colors duration-150"
-                                                    >
-                                                        <span className="text-emerald-400 font-bold mt-0.5">
-                                                            ➔
-                                                        </span>
-                                                        <span className="underline decoration-white/10 hover:decoration-emerald-400 transition-colors leading-snug">
-                                                            {service.title}
-                                                        </span>
-                                                    </Link>
-                                                ))}
-                                            </div>
                                         </div>
-                                    );
-                                })}
-                            </div>
+
+                                        <h3 className="text-2xl font-black tracking-tight text-white mb-1">
+                                            {pkg.title}
+                                        </h3>
+                                        <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4">
+                                            {pkg.subtitle}
+                                        </p>
+
+                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
+                                            {pkg.desc}
+                                        </p>
+
+                                        {pkg.inheritedFrom && (
+                                            <div className="mb-5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 text-xs font-bold text-emerald-400 flex items-center gap-2">
+                                                <span>➕</span>
+                                                <span>{pkg.inheritedFrom}</span>
+                                            </div>
+                                        )}
+
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
+                                            {pkg.inheritedFrom
+                                                ? `Дополнительно добавляется (${pkg.items.length}):`
+                                                : `В состав пакета входят (${pkg.items.length} услуг):`}
+                                        </span>
+
+                                        <ul className="space-y-3 mb-8">
+                                            {pkg.items.map((service) => (
+                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
+                                                    <span className="text-emerald-400 font-bold mt-0.5 shrink-0">
+                                                        ✓
+                                                    </span>
+                                                    <Link
+                                                        href={`/services/${service.categorySlug}/${service.slug}`}
+                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-emerald-400 transition-colors leading-snug"
+                                                    >
+                                                        {service.title}
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="pt-4 mt-auto">
+                                        <Link
+                                            href="/contacts"
+                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
+                                                pkg.highlight
+                                                    ? "bg-emerald-500 hover:bg-emerald-400 text-black font-bold shadow-lg shadow-emerald-500/20"
+                                                    : "bg-white/5 hover:bg-emerald-500 hover:text-black text-white border border-white/10 hover:border-emerald-500"
+                                            }`}
+                                        >
+                                            Заказать пакет
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </section>
                 </div>
