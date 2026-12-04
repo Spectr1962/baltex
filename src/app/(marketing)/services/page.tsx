@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api, HydrateClient } from "~/trpc/server";
+import { ServicePackageCard } from "~/app/_components/ServicePackageCard";
 
 export const metadata: Metadata = {
     title: "Отраслевые бухгалтерские услуги",
@@ -38,14 +39,14 @@ export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
 
-    // 1. МАРКЕТПЛЕЙСЫ: первые 3 — доп. услуги, остальные — входят в пакеты кабинетов
+    // 1. МАРКЕТПЛЕЙСЫ
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
     );
     const marketplaceExtraServices = marketplaceServices.slice(0, 3);
     const marketplaceIncludedServices = marketplaceServices.slice(3);
 
-    // 2. ПРОИЗВОДСТВО: 3 пакета (без плашек с номерами подпунктов)
+    // 2. ПРОИЗВОДСТВО
     const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
     const pickMfg = (indices: number[]) =>
         indices.map((i) => mfg[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -79,7 +80,7 @@ export default async function ServicesPage() {
             items: pickMfg([0, 1, 2, 5, 11]),
         },
     ];
-    // 3. ИНФОБИЗНЕС: 3 возрастающих пакета
+    // 3. ИНФОБИЗНЕС
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
         indices.map((i) => info[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -117,7 +118,7 @@ export default async function ServicesPage() {
         },
     ];
 
-    // 4. СТАРТАПЫ: 3 возрастающих пакета (индексы 0..13)
+    // 4. СТАРТАПЫ
     const startups = allServices.filter((s) => s.categorySlug === "startups");
     const pickStartups = (indices: number[]) =>
         indices.map((i) => startups[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -156,141 +157,86 @@ export default async function ServicesPage() {
     ];
     return (
         <HydrateClient>
-            <div className="min-h-screen bg-black text-white selection:bg-[#0070f3]/30 selection:text-white">
-                <div className="container mx-auto px-6 py-20 max-w-6xl">
-                    {/* Заголовок страницы */}
-                    <div className="text-center max-w-3xl mx-auto mb-20">
-                        <span className="text-xs font-bold text-[#0070f3] uppercase tracking-widest bg-[#0070f3]/5 px-4 py-2 rounded-full border border-[#0070f3]/10 inline-block mb-4">
+            <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+                <div className="container mx-auto max-w-6xl px-6 py-20">
+                    <div className="mx-auto mb-20 max-w-3xl text-center">
+                        <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
                             Экспертный консалтинг
                         </span>
-                        <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-6 leading-[1.1] text-white">
+                        <h1 className="mb-6 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
                             Отраслевые бухгалтерские решения
                         </h1>
-                        <p className="text-lg sm:text-xl text-white/50 font-normal leading-relaxed">
-                            Пакетные решения для маркетплейсов, производственных компаний, инфобизнеса и стартапов.
+                        <p className="text-lg font-normal leading-relaxed text-slate-600 sm:text-xl">
+                            Пакетные решения для маркетплейсов, производственных компаний, инфобизнеса и стартапов. Нажмите на состав пакета, чтобы посмотреть полный список услуг.
                         </p>
                     </div>
 
-                    {/* БЛОК 1: ПРОДАВЦЫ НА МАРКЕТПЛЕЙСАХ */}
+                    {/* БЛОК 1: МАРКЕТПЛЕЙСЫ */}
                     <section className="mb-24">
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
                             <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-purple-950/50 text-purple-400 border-purple-900/50 inline-block mb-3">
+                                <span className="mb-3 inline-block rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-800">
                                     Ozon, Яндекс Маркет, Wildberries
                                 </span>
-                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                <h2 className="text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение продавцов на маркетплейсах
                                 </h2>
                             </div>
-                            <p className="text-sm text-white/50 max-w-md">
+                            <p className="max-w-md text-sm text-slate-600">
                                 Базовый перечень из {marketplaceIncludedServices.length} услуг включен в каждый пакет ведения кабинетов.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+
+                        <div className="mb-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
                             {MARKETPLACE_TIERS.map((tier) => (
-                                <div
+                                <ServicePackageCard
                                     key={tier.id}
-                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
-                                        tier.highlight
-                                            ? "border-[#0070f3]/50 bg-[#0070f3]/[0.04] shadow-[0_0_40px_rgba(0,112,243,0.15)]"
-                                            : "border-white/10 bg-white/[0.015] hover:border-purple-500/30"
-                                    }`}
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-5">
-                                            <span
-                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                                                    tier.highlight
-                                                        ? "bg-[#0070f3]/20 text-[#0070f3] border-[#0070f3]/30"
-                                                        : "bg-white/5 text-white/60 border-white/10"
-                                                }`}
-                                            >
-                                                {tier.badge}
-                                            </span>
-                                        </div>
-
-                                        <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-1">
-                                            {tier.title}
-                                        </h3>
-                                        <p className="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-4">
-                                            {tier.subtitle}
-                                        </p>
-
-                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
-                                            {tier.desc}
-                                        </p>
-
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
-                                            Что входит в ведение ({marketplaceIncludedServices.length} услуг):
-                                        </span>
-
-                                        <ul className="space-y-3 mb-8">
-                                            {marketplaceIncludedServices.map((service) => (
-                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
-                                                    <span className="text-[#0070f3] font-bold mt-0.5 shrink-0">
-                                                        ✓
-                                                    </span>
-                                                    <Link
-                                                        href={`/services/${service.categorySlug}/${service.slug}`}
-                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-[#0070f3] transition-colors leading-snug"
-                                                    >
-                                                        {service.title}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <div className="pt-4 mt-auto">
-                                        <Link
-                                            href="/contacts"
-                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
-                                                tier.highlight
-                                                    ? "bg-[#0070f3] hover:bg-[#0060df] text-white shadow-lg shadow-[#0070f3]/25"
-                                                    : "bg-white/5 hover:bg-[#0070f3] text-white border border-white/10 hover:border-[#0070f3]"
-                                            }`}
-                                        >
-                                            Выбрать «{tier.title}»
-                                        </Link>
-                                    </div>
-                                </div>
+                                    badge={tier.badge}
+                                    title={tier.title}
+                                    subtitle={tier.subtitle}
+                                    desc={tier.desc}
+                                    highlight={tier.highlight}
+                                    items={marketplaceIncludedServices}
+                                    listLabel={`Что входит в ведение (${marketplaceIncludedServices.length} услуг)`}
+                                    buttonLabel={`Выбрать «${tier.title}»`}
+                                />
                             ))}
                         </div>
                         {marketplaceExtraServices.length > 0 && (
-                            <div className="rounded-3xl border border-amber-500/20 bg-amber-500/[0.02] p-8">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-5 border-b border-white/10">
+                            <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-8 shadow-sm">
+                                <div className="mb-6 flex flex-col justify-between gap-3 border-b border-amber-200/80 pb-5 sm:flex-row sm:items-center">
                                     <div>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 inline-block mb-2">
+                                        <span className="mb-2 inline-block rounded-full bg-amber-200/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-900">
                                             Дополнительные услуги
                                         </span>
-                                        <h3 className="text-xl font-black text-white">
+                                        <h3 className="text-xl font-black text-[#1e3a8a]">
                                             Услуги, не включённые в базовые пакеты ведения кабинетов
                                         </h3>
                                     </div>
-                                    <span className="text-xs text-white/40">
+                                    <span className="text-xs font-medium text-slate-600">
                                         Подключаются отдельно по запросу
                                     </span>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                     {marketplaceExtraServices.map((service) => (
                                         <Link
                                             key={service.id}
                                             href={`/services/${service.categorySlug}/${service.slug}`}
-                                            className="group rounded-2xl border border-white/10 bg-black/40 p-5 hover:border-amber-500/40 transition-all flex flex-col justify-between"
+                                            className="group flex flex-col justify-between rounded-2xl border border-amber-200/70 bg-white p-5 shadow-sm transition-all hover:border-amber-400 hover:shadow-md"
                                         >
                                             <div>
-                                                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400/80 block mb-2">
+                                                <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-amber-700">
                                                     Доп. опция
                                                 </span>
-                                                <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors leading-snug mb-2">
+                                                <h4 className="mb-2 text-sm font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                                     {service.title}
                                                 </h4>
-                                                <p className="text-xs text-white/45 line-clamp-3 leading-relaxed">
+                                                <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
                                                     {service.description}
                                                 </p>
                                             </div>
-                                            <span className="text-xs font-semibold text-amber-400 mt-4 inline-flex items-center gap-1">
+                                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
                                                 Подробнее ➔
                                             </span>
                                         </Link>
@@ -299,279 +245,100 @@ export default async function ServicesPage() {
                             </div>
                         )}
                     </section>
-                    {/* БЛОК 2: ПРОИЗВОДСТВЕННЫЕ КОМПАНИИ */}
+                    {/* БЛОК 2: ПРОИЗВОДСТВО */}
                     <section className="mb-24">
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
                             <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-amber-950/50 text-amber-400 border-amber-900/50 inline-block mb-3">
+                                <span className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
                                     Заводы, фабрики, цеха
                                 </span>
-                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                <h2 className="text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение производственных компаний
                                 </h2>
                             </div>
-                            <p className="text-sm text-white/50 max-w-md">
+                            <p className="max-w-md text-sm text-slate-600">
                                 Модульная система: выберите отдельный контур учета (склад и налоги, кадры или себестоимость) или объедините пакеты.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
                             {manufacturingPackages.map((pkg) => (
-                                <div
+                                <ServicePackageCard
                                     key={pkg.id}
-                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
-                                        pkg.highlight
-                                            ? "border-amber-500/40 bg-amber-500/[0.03] shadow-[0_0_40px_rgba(245,158,11,0.12)]"
-                                            : "border-white/10 bg-white/[0.015] hover:border-amber-500/30"
-                                    }`}
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-5">
-                                            <span
-                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                                                    pkg.highlight
-                                                        ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
-                                                        : "bg-white/5 text-white/60 border-white/10"
-                                                }`}
-                                            >
-                                                {pkg.badge}
-                                            </span>
-                                        </div>
-
-                                        <h3 className="text-2xl font-black tracking-tight text-white mb-1">
-                                            {pkg.title}
-                                        </h3>
-                                        <p className="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-4">
-                                            {pkg.subtitle}
-                                        </p>
-
-                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
-                                            {pkg.desc}
-                                        </p>
-
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
-                                            В состав пакета входят ({pkg.items.length} услуг):
-                                        </span>
-
-                                        <ul className="space-y-3 mb-8">
-                                            {pkg.items.map((service) => (
-                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
-                                                    <span className="text-amber-400 font-bold mt-0.5 shrink-0">
-                                                        ✓
-                                                    </span>
-                                                    <Link
-                                                        href={`/services/${service.categorySlug}/${service.slug}`}
-                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-amber-400 transition-colors leading-snug"
-                                                    >
-                                                        {service.title}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <div className="pt-4 mt-auto">
-                                        <Link
-                                            href="/contacts"
-                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
-                                                pkg.highlight
-                                                    ? "bg-amber-500 hover:bg-amber-400 text-black font-bold shadow-lg shadow-amber-500/20"
-                                                    : "bg-white/5 hover:bg-amber-500 hover:text-black text-white border border-white/10 hover:border-amber-500"
-                                            }`}
-                                        >
-                                            Заказать пакет
-                                        </Link>
-                                    </div>
-                                </div>
+                                    badge={pkg.badge}
+                                    title={pkg.title}
+                                    subtitle={pkg.subtitle}
+                                    desc={pkg.desc}
+                                    highlight={pkg.highlight}
+                                    items={pkg.items}
+                                    buttonLabel="Заказать пакет"
+                                />
                             ))}
                         </div>
                     </section>
-                    {/* БЛОК 3: ИНФОБИЗНЕС И ОНЛАЙН-ШКОЛЫ */}
+                    {/* БЛОК 3: ИНФОБИЗНЕС */}
                     <section className="mb-24">
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
                             <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-blue-950/50 text-blue-400 border-blue-900/50 inline-block mb-3">
+                                <span className="mb-3 inline-block rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
                                     Онлайн-школы, продюсеры, блогеры
                                 </span>
-                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                <h2 className="text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение инфобизнеса и онлайн-школ
                                 </h2>
                             </div>
-                            <p className="text-sm text-white/50 max-w-md">
+                            <p className="max-w-md text-sm text-slate-600">
                                 Прогрессивная линейка: каждый следующий пакет полностью включает все услуги предыдущего уровня.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
                             {infobusinessPackages.map((pkg) => (
-                                <div
+                                <ServicePackageCard
                                     key={pkg.id}
-                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
-                                        pkg.highlight
-                                            ? "border-[#0070f3]/50 bg-[#0070f3]/[0.04] shadow-[0_0_40px_rgba(0,112,243,0.15)]"
-                                            : "border-white/10 bg-white/[0.015] hover:border-blue-500/30"
-                                    }`}
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-5">
-                                            <span
-                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                                                    pkg.highlight
-                                                        ? "bg-[#0070f3]/20 text-[#0070f3] border-[#0070f3]/30"
-                                                        : "bg-white/5 text-white/60 border-white/10"
-                                                }`}
-                                            >
-                                                {pkg.badge}
-                                            </span>
-                                        </div>
-
-                                        <h3 className="text-2xl font-black tracking-tight text-white mb-1">
-                                            {pkg.title}
-                                        </h3>
-                                        <p className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-4">
-                                            {pkg.subtitle}
-                                        </p>
-
-                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
-                                            {pkg.desc}
-                                        </p>
-
-                                        {pkg.inheritedFrom && (
-                                            <div className="mb-5 rounded-xl bg-[#0070f3]/10 border border-[#0070f3]/25 px-4 py-3 text-xs font-bold text-[#0070f3] flex items-center gap-2">
-                                                <span>➕</span>
-                                                <span>{pkg.inheritedFrom}</span>
-                                            </div>
-                                        )}
-
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
-                                            {pkg.inheritedFrom
-                                                ? `Дополнительно добавляется (${pkg.items.length} услуги):`
-                                                : `В состав пакета входят (${pkg.items.length} услуг):`}
-                                        </span>
-
-                                        <ul className="space-y-3 mb-8">
-                                            {pkg.items.map((service) => (
-                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
-                                                    <span className="text-[#0070f3] font-bold mt-0.5 shrink-0">
-                                                        ✓
-                                                    </span>
-                                                    <Link
-                                                        href={`/services/${service.categorySlug}/${service.slug}`}
-                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-[#0070f3] transition-colors leading-snug"
-                                                    >
-                                                        {service.title}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <div className="pt-4 mt-auto">
-                                        <Link
-                                            href="/contacts"
-                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
-                                                pkg.highlight
-                                                    ? "bg-[#0070f3] hover:bg-[#0060df] text-white shadow-lg shadow-[#0070f3]/25"
-                                                    : "bg-white/5 hover:bg-[#0070f3] text-white border border-white/10 hover:border-[#0070f3]"
-                                            }`}
-                                        >
-                                            Заказать пакет
-                                        </Link>
-                                    </div>
-                                </div>
+                                    badge={pkg.badge}
+                                    title={pkg.title}
+                                    subtitle={pkg.subtitle}
+                                    desc={pkg.desc}
+                                    highlight={pkg.highlight}
+                                    inheritedFrom={pkg.inheritedFrom}
+                                    inheritedBadgeTone="blue"
+                                    items={pkg.items}
+                                    buttonLabel="Заказать пакет"
+                                />
                             ))}
                         </div>
                     </section>
-                    {/* БЛОК 4: СТАРТАПЫ И СЕРИЙНЫЕ ПРЕДПРИНИМАТЕЛИ */}
+                    {/* БЛОК 4: СТАРТАПЫ */}
                     <section>
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
                             <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border bg-emerald-950/50 text-emerald-400 border-emerald-900/50 inline-block mb-3">
+                                <span className="mb-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                                     Серийные предприниматели & Основатели
                                 </span>
-                                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                <h2 className="text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение стартапов и IT-проектов
                                 </h2>
                             </div>
-                            <p className="text-sm text-white/50 max-w-md">
+                            <p className="max-w-md text-sm text-slate-600">
                                 От проверки гипотез и юнит-экономики до привлечения инвестиций, учета НМА и выхода в регионы.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
                             {startupsPackages.map((pkg) => (
-                                <div
+                                <ServicePackageCard
                                     key={pkg.id}
-                                    className={`rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 border ${
-                                        pkg.highlight
-                                            ? "border-emerald-500/40 bg-emerald-500/[0.03] shadow-[0_0_40px_rgba(16,185,129,0.12)]"
-                                            : "border-white/10 bg-white/[0.015] hover:border-emerald-500/30"
-                                    }`}
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-5">
-                                            <span
-                                                className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-                                                    pkg.highlight
-                                                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                                                        : "bg-white/5 text-white/60 border-white/10"
-                                                }`}
-                                            >
-                                                {pkg.badge}
-                                            </span>
-                                        </div>
-
-                                        <h3 className="text-2xl font-black tracking-tight text-white mb-1">
-                                            {pkg.title}
-                                        </h3>
-                                        <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4">
-                                            {pkg.subtitle}
-                                        </p>
-
-                                        <p className="text-sm text-white/50 leading-relaxed mb-6 pb-6 border-b border-white/10">
-                                            {pkg.desc}
-                                        </p>
-
-                                        {pkg.inheritedFrom && (
-                                            <div className="mb-5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-4 py-3 text-xs font-bold text-emerald-400 flex items-center gap-2">
-                                                <span>➕</span>
-                                                <span>{pkg.inheritedFrom}</span>
-                                            </div>
-                                        )}
-
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-white/40 block mb-4">
-                                            {pkg.inheritedFrom
-                                                ? `Дополнительно добавляется (${pkg.items.length}):`
-                                                : `В состав пакета входят (${pkg.items.length} услуг):`}
-                                        </span>
-
-                                        <ul className="space-y-3 mb-8">
-                                            {pkg.items.map((service) => (
-                                                <li key={service.id} className="flex items-start gap-2.5 text-sm">
-                                                    <span className="text-emerald-400 font-bold mt-0.5 shrink-0">
-                                                        ✓
-                                                    </span>
-                                                    <Link
-                                                        href={`/services/${service.categorySlug}/${service.slug}`}
-                                                        className="text-white/75 hover:text-white underline decoration-white/10 hover:decoration-emerald-400 transition-colors leading-snug"
-                                                    >
-                                                        {service.title}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <div className="pt-4 mt-auto">
-                                        <Link
-                                            href="/contacts"
-                                            className={`w-full block text-center font-semibold text-sm py-3.5 rounded-xl transition-all duration-200 ${
-                                                pkg.highlight
-                                                    ? "bg-emerald-500 hover:bg-emerald-400 text-black font-bold shadow-lg shadow-emerald-500/20"
-                                                    : "bg-white/5 hover:bg-emerald-500 hover:text-black text-white border border-white/10 hover:border-emerald-500"
-                                            }`}
-                                        >
-                                            Заказать пакет
-                                        </Link>
-                                    </div>
-                                </div>
+                                    badge={pkg.badge}
+                                    title={pkg.title}
+                                    subtitle={pkg.subtitle}
+                                    desc={pkg.desc}
+                                    highlight={pkg.highlight}
+                                    inheritedFrom={pkg.inheritedFrom}
+                                    inheritedBadgeTone="emerald"
+                                    items={pkg.items}
+                                    buttonLabel="Заказать пакет"
+                                />
                             ))}
                         </div>
                     </section>
