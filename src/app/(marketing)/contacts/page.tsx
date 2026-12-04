@@ -20,9 +20,10 @@ export default async function ContactsPage() {
     const email = company?.email ?? "baltex.ru@gmail.com";
     const workHours =
         company?.workHours ?? "Понедельник – пятница с 10:00 до 20:00";
-    const address =
-        company?.address ?? "г. Москва, Пресненская набережная, д. 12";
-    const telegram = company?.telegram ?? "https://t.me";
+        const address =
+        company?.actualAddress ??
+        company?.legalAddress ??
+        "г. Москва, Пресненская набережная, д. 12";
 
     const cleanPhoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
