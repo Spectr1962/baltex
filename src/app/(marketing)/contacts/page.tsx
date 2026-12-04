@@ -24,7 +24,7 @@ export default async function ContactsPage() {
         company?.actualAddress ??
         company?.legalAddress ??
         "г. Москва, Пресненская набережная, д. 12";
-    const telegram = company?.telegram ?? "https://t.me";
+        const telegram = "https://t.me/Ludmila_Kurakova";
 
     const cleanPhoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
