@@ -50,7 +50,6 @@ const NAV_ITEMS = [
         ),
     },
 ];
-
 export function MobileBottomNav() {
     const pathname = usePathname();
 
@@ -60,13 +59,12 @@ export function MobileBottomNav() {
     const activeIndex = foundIndex >= 0 ? foundIndex : 0;
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[calc(1.1rem+env(safe-area-inset-bottom))] md:hidden">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden">
             <nav
                 aria-label="Нижнее мобильное меню"
                 className="pointer-events-auto relative w-full max-w-md rounded-full border border-white/75 bg-white/80 p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl"
             >
                 <div className="relative grid grid-cols-5 items-center">
-                    {/* Скользящая овальная подложка под активным пунктом */}
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-full bg-[#1e3a8a]/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"

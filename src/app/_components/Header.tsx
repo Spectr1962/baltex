@@ -184,7 +184,7 @@ export function Header() {
     return (
         <>
             {/* 1. МОБИЛЬНАЯ ВЕРСИЯ */}
-            <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
+            <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] md:hidden">
                 <div className="pointer-events-auto relative flex h-14 w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
                     <Link
                         href="/"
@@ -231,7 +231,7 @@ export function Header() {
                 </div>
             </header>
 
-            <div className="h-[76px] md:hidden" aria-hidden="true" />
+            <div className="h-[84px] md:hidden" aria-hidden="true" />
             {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 md:flex">
                 <div
@@ -388,7 +388,6 @@ export function Header() {
                         })}
                     </nav>
 
-                    {/* Кнопка действия справа открывает модальное окно */}
                     <button
                         type="button"
                         onClick={() => setIsModalOpen(true)}
@@ -405,7 +404,6 @@ export function Header() {
 
             <div className="hidden h-28 md:block" aria-hidden="true" />
 
-            {/* Модальное окно записи на консультацию */}
             <ConsultationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
