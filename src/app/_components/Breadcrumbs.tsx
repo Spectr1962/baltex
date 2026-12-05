@@ -12,6 +12,8 @@ const ROUTE_LABELS: Record<string, string> = {
     consultation: "Консультация",
     blog: "Блог и аналитика",
     contacts: "Контакты",
+    privacy: "Политика конфиденциальности",
+    "personal-data": "Правила обработки персональных данных",
 };
 
 interface BreadcrumbsProps {

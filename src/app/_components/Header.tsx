@@ -3,6 +3,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ConsultationModal } from "./ConsultationModal";
 
 interface SubMenuLevel2Item {
     href: string;
@@ -163,6 +164,7 @@ export function Header() {
     const [isScrolled, setIsScrolled] = useState(false);
     const [openMenuHref, setOpenMenuHref] = useState<string | null>(null);
     const [activeSubIndex, setActiveSubIndex] = useState<number>(0);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -181,7 +183,7 @@ export function Header() {
 
     return (
         <>
-            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ: Парящая стеклянная капсула Liquid Glass */}
+            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
                 <div className="pointer-events-auto relative flex h-14 w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
                     <Link
@@ -194,9 +196,10 @@ export function Header() {
                         БАЛТЭКС<span className="text-[#0070f3]">.</span>
                     </Link>
 
-                    <Link
-                        href="/consultation"
-                        aria-label="Консультация"
+                    <button
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        aria-label="Записаться на консультацию"
                         className={`relative ml-auto flex items-center justify-center rounded-full bg-[#1e3a8a] font-bold text-white shadow-sm transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${isScrolled ? "h-10 w-10 px-0" : "h-10 px-4 text-xs"
                             }`}
                     >
@@ -224,18 +227,17 @@ export function Header() {
                                 Консультация
                             </span>
                         )}
-                    </Link>
+                    </button>
                 </div>
             </header>
 
             <div className="h-[76px] md:hidden" aria-hidden="true" />
-            {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ: Увеличенная парящая капсула Liquid Glass в стиле Apple HIG */}
+            {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 md:flex">
                 <div
                     onMouseLeave={() => setOpenMenuHref(null)}
                     className="pointer-events-auto relative flex h-20 w-full max-w-6xl items-center justify-between rounded-full border border-white/80 bg-white/80 px-4 shadow-[0_14px_44px_rgba(15,23,42,0.11),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl"
                 >
-                    {/* Логотип увеличенного масштаба */}
                     <Link
                         href="/"
                         className="pl-4 text-2xl font-black tracking-tight text-[#1e3a8a] transition-opacity hover:opacity-85"
@@ -243,7 +245,6 @@ export function Header() {
                         БАЛТЭКС<span className="text-[#0070f3]">.</span>
                     </Link>
 
-                    {/* 5 разделов высотой h-12 с пропорциональными отступами */}
                     <nav aria-label="Основное меню" className="flex items-center gap-1.5 lg:gap-2">
                         {NAV_ITEMS.map((item) => {
                             const isActive =
@@ -297,7 +298,6 @@ export function Header() {
                                         )}
                                     </Link>
 
-                                    {/* Выпадающее меню 1-го и 2-го уровня */}
                                     {hasDropdown && isMenuOpen && item.dropdown && (
                                         <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3">
                                             <div
@@ -388,21 +388,28 @@ export function Header() {
                         })}
                     </nav>
 
-                    {/* Кнопка действия справа: та же высота h-12 и шрифт text-sm */}
-                    <Link
-                        href="/consultation"
-                        className="relative inline-flex h-12 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554]"
+                    {/* Кнопка действия справа открывает модальное окно */}
+                    <button
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        className="relative inline-flex h-12 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554] active:scale-[0.98]"
                     >
                         <span
                             aria-hidden="true"
                             className="pointer-events-none absolute -inset-1 animate-ping rounded-full bg-[#0070f3]/25 blur-[6px] [animation-duration:3s]"
                         />
                         <span className="relative z-10 whitespace-nowrap">Консультация</span>
-                    </Link>
+                    </button>
                 </div>
             </header>
 
             <div className="hidden h-28 md:block" aria-hidden="true" />
+
+            {/* Модальное окно записи на консультацию */}
+            <ConsultationModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+            />
         </>
     );
 }
