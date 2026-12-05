@@ -7,6 +7,7 @@ import { TRPCReactProvider } from "~/trpc/react";
 import { Header } from "~/app/_components/Header";
 import { Footer } from "~/app/_components/Footer";
 import { MobileBottomNav } from "~/app/_components/MobileBottomNav";
+import { Breadcrumbs } from "~/app/_components/Breadcrumbs";
 
 const geist = Geist({
   subsets: ["latin", "cyrillic"],
@@ -56,6 +57,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-slate-50 pb-24 text-[#0f172a] antialiased selection:bg-[#1e3a8a]/15 selection:text-[#1e3a8a] md:pb-0">
         <TRPCReactProvider>
           <Header />
+          <Breadcrumbs />
           <main className="flex-1">{children}</main>
           <Footer />
           <MobileBottomNav />

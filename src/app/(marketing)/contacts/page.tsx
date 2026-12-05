@@ -24,13 +24,13 @@ export default async function ContactsPage() {
         company?.actualAddress ??
         company?.legalAddress ??
         "г. Москва, Пресненская набережная, д. 12";
-        const telegram = "https://t.me/Ludmila_Kurakova";
+    const telegram = "https://t.me";
 
     const cleanPhoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
 
     return (
         <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
-            <div className="container mx-auto max-w-6xl px-6 py-16 sm:py-20">
+            <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
                 {/* Заголовок страницы */}
                 <div className="mx-auto mb-16 max-w-2xl text-center">
                     <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">

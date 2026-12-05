@@ -184,12 +184,12 @@ export default async function ServicesPage() {
     return (
         <HydrateClient>
             <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
-                <div className="container mx-auto max-w-6xl px-6 py-20">
-                    <div className="mx-auto mb-20 max-w-3xl text-center">
+                <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
+                    <div className="mx-auto mb-16 max-w-3xl text-center">
                         <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
                             Экспертный консалтинг
                         </span>
-                        <h1 className="mb-6 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
+                        <h1 className="mb-5 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
                             Отраслевые бухгалтерские решения
                         </h1>
                         <p className="text-lg font-normal leading-relaxed text-slate-600 sm:text-xl">
@@ -327,6 +327,7 @@ export default async function ServicesPage() {
                             popularServices={infobusinessPopular}
                         />
                     </section>
+
                     {/* БЛОК 4: СТАРТАПЫ */}
                     <section>
                         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">

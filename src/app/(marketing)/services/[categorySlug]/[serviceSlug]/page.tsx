@@ -32,7 +32,7 @@ export async function generateMetadata({
 export default async function ServiceDetailPage({
     params,
 }: ServiceDetailPageProps) {
-    const { categorySlug, serviceSlug } = await params;
+    const { serviceSlug } = await params;
     const service = await api.services.getBySlug({ serviceSlug });
 
     if (!service) {
@@ -41,35 +41,7 @@ export default async function ServiceDetailPage({
 
     return (
         <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
-            <div className="container mx-auto max-w-5xl px-6 py-16 sm:py-20">
-                <nav
-                    aria-label="Хлебные крошки"
-                    className="mb-8 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500"
-                >
-                    <Link
-                        href="/"
-                        className="transition-colors hover:text-[#1e3a8a]"
-                    >
-                        Главная
-                    </Link>
-                    <span>/</span>
-                    <Link
-                        href="/services"
-                        className="transition-colors hover:text-[#1e3a8a]"
-                    >
-                        Услуги
-                    </Link>
-                    <span>/</span>
-                    <Link
-                        href={`/services/${categorySlug}`}
-                        className="transition-colors hover:text-[#1e3a8a]"
-                    >
-                        {service.categoryName}
-                    </Link>
-                    <span>/</span>
-                    <span className="text-[#1e3a8a]">{service.subCategory}</span>
-                </nav>
-
+            <div className="container mx-auto max-w-5xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
                 <article className="mb-16 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
                     <div className="mb-6 flex flex-wrap items-center gap-3">
                         <span className="rounded-full bg-[#1e3a8a]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
