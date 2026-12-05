@@ -53,12 +53,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru" className={geist.variable}>
-      <body className="flex min-h-screen flex-col bg-slate-50 text-[#0f172a] antialiased pb-20 md:pb-0 selection:bg-[#1e3a8a]/15 selection:text-[#1e3a8a]">
+      <body className="flex min-h-screen flex-col bg-slate-50 text-[#0f172a] antialiased selection:bg-[#1e3a8a]/15 selection:text-[#1e3a8a]">
         <TRPCReactProvider>
           <Header />
+          <MobileBottomNav />
           <main className="flex-1">{children}</main>
           <Footer />
-          <MobileBottomNav />
         </TRPCReactProvider>
       </body>
     </html>
