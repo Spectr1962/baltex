@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export interface PackageServiceItem {
@@ -21,6 +21,7 @@ interface ServicePackageCardProps {
     listLabel?: string;
     buttonLabel: string;
     buttonHref?: string;
+    collapseSignal?: number;
 }
 
 export function ServicePackageCard({
@@ -34,8 +35,16 @@ export function ServicePackageCard({
     listLabel,
     buttonLabel,
     buttonHref = "/consultation",
+    collapseSignal = 0,
 }: ServicePackageCardProps) {
     const [isOpen, setIsOpen] = useState(false);
+
+    // Автоматически сворачиваем аккордеон при поступлении сигнала перелистывания
+    useEffect(() => {
+        if (collapseSignal > 0) {
+            setIsOpen(false);
+        }
+    }, [collapseSignal]);
 
     return (
         <div className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition-all duration-300 hover:shadow-md sm:p-8">

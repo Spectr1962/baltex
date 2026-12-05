@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
     ServicePackageCard,
@@ -49,8 +49,9 @@ export function ServiceSectionSlider({
     const [isPaused, setIsPaused] = useState(false);
     const [progress, setProgress] = useState(0);
     const [isAnimating, setIsAnimating] = useState(true);
+    const [collapseSignal, setCollapseSignal] = useState(0);
+    const prevDotIndexRef = useRef(0);
 
-    // Собираем 7 базовых карточек и дублируем первые 3 в хвост для бесшовного круга
     const { baseSlides, extendedSlides, totalBase } = useMemo(() => {
         const base: CombinedSlide[] = [
             ...packages.map((p) => ({
@@ -91,7 +92,18 @@ export function ServiceSectionSlider({
         return () => window.removeEventListener("resize", updateVisible);
     }, []);
 
-    // Бесшовный сброс индекса в 0, когда дошли до клона первого слайда
+    // Сворачиваем открытый список услуг в карточке на мобильной версии при смене слайда
+    const normalizedDotIndex = totalBase > 0 ? activeIndex % totalBase : 0;
+
+    useEffect(() => {
+        if (prevDotIndexRef.current !== normalizedDotIndex) {
+            prevDotIndexRef.current = normalizedDotIndex;
+            if (visibleCount === 1) {
+                setCollapseSignal((prev) => prev + 1);
+            }
+        }
+    }, [normalizedDotIndex, visibleCount]);
+
     useEffect(() => {
         if (totalBase === 0 || activeIndex < totalBase) return;
 
@@ -103,7 +115,6 @@ export function ServiceSectionSlider({
         return () => clearTimeout(resetTimer);
     }, [activeIndex, totalBase]);
 
-    // Включаем плавную CSS-анимацию обратно после мгновенного сброса позиции
     useEffect(() => {
         if (isAnimating) return;
         const raf = requestAnimationFrame(() => {
@@ -170,7 +181,6 @@ export function ServiceSectionSlider({
     };
 
     const stepPercent = 100 / visibleCount;
-    const normalizedDotIndex = totalBase > 0 ? activeIndex % totalBase : 0;
     return (
         <div
             className="w-full overflow-hidden"
@@ -208,6 +218,7 @@ export function ServiceSectionSlider({
                                         inheritedNote={pkg.inheritedNote}
                                         items={pkg.items}
                                         buttonLabel={pkg.buttonLabel}
+                                        collapseSignal={collapseSignal}
                                     />
                                 </div>
                             );
