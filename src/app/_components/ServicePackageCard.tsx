@@ -38,13 +38,7 @@ export function ServicePackageCard({
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div
-            className={`flex h-full flex-col justify-between rounded-3xl bg-white p-7 sm:p-8 transition-all duration-300 ${
-                highlight
-                    ? "border-2 border-[#1e3a8a] shadow-lg shadow-[#1e3a8a]/10"
-                    : "border border-slate-200/80 shadow-sm hover:shadow-md"
-            }`}
-        >
+        <div className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition-all duration-300 hover:shadow-md sm:p-8">
             {/* Верхний блок с фиксированными зонами для строгого выравнивания в ряд */}
             <div>
                 {/* 1. Бейдж */}
