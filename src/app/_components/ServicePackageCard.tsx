@@ -16,8 +16,7 @@ interface ServicePackageCardProps {
     subtitle: string;
     desc: string;
     highlight?: boolean;
-    inheritedFrom?: string | null;
-    inheritedBadgeTone?: "blue" | "emerald";
+    inheritedNote?: string | null;
     items: PackageServiceItem[];
     listLabel?: string;
     buttonLabel: string;
@@ -30,23 +29,13 @@ export function ServicePackageCard({
     subtitle,
     desc,
     highlight = false,
-    inheritedFrom = null,
-    inheritedBadgeTone = "blue",
+    inheritedNote = null,
     items,
     listLabel,
     buttonLabel,
     buttonHref = "/consultation",
 }: ServicePackageCardProps) {
     const [isOpen, setIsOpen] = useState(false);
-
-    const inheritedClasses =
-        inheritedBadgeTone === "emerald"
-            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-            : "border-blue-200 bg-blue-50 text-[#1e3a8a]";
-
-    const defaultListTitle = inheritedFrom
-        ? `Дополнительно добавляется (${items.length})`
-        : `Что входит в пакет (${items.length})`;
 
     return (
         <div
@@ -56,7 +45,9 @@ export function ServicePackageCard({
                     : "border border-slate-200/80 shadow-sm hover:shadow-md"
             }`}
         >
+            {/* Верхний блок с фиксированными зонами для строгого выравнивания в ряд */}
             <div>
+                {/* 1. Бейдж */}
                 <div className="mb-4 flex items-center justify-between gap-2">
                     <span
                         className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
@@ -69,34 +60,32 @@ export function ServicePackageCard({
                     </span>
                 </div>
 
-                <h3 className="mb-1 text-2xl font-black tracking-tight text-[#1e3a8a]">
+                {/* 2. Заголовок */}
+                <h3 className="mb-2 text-2xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] lg:min-h-[3.6rem]">
                     {title}
                 </h3>
-                <p className="mb-4 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+
+                {/* 3. Подзаголовок */}
+                <p className="mb-4 text-xs font-bold uppercase leading-tight tracking-wider text-[#0070f3] lg:min-h-[2rem]">
                     {subtitle}
                 </p>
 
-                <p className="mb-5 text-sm leading-relaxed text-slate-600">
+                {/* 4. Описание */}
+                <p className="mb-5 text-sm leading-[1.35] text-slate-600 lg:min-h-[4.8rem]">
                     {desc}
                 </p>
+            </div>
 
-                {inheritedFrom && (
-                    <div
-                        className={`mb-4 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold ${inheritedClasses}`}
-                    >
-                        <span>➕</span>
-                        <span>{inheritedFrom}</span>
-                    </div>
-                )}
-
-                <div className="mb-6 border-t border-slate-100 pt-4">
+            {/* Нижний блок: аккордеон, кнопка действия и подпись о включённых услугах */}
+            <div className="mt-auto">
+                <div className="mb-3 border-t border-slate-100 pt-3">
                     <button
                         type="button"
                         onClick={() => setIsOpen((prev) => !prev)}
                         aria-expanded={isOpen}
                         className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-[#1e3a8a] transition-colors hover:bg-slate-100"
                     >
-                        <span>{listLabel ?? defaultListTitle}</span>
+                        <span>{listLabel ?? "Услуги пакета"}</span>
                         <span
                             className={`ml-2 text-sm text-[#0070f3] transition-transform duration-200 ${
                                 isOpen ? "rotate-180" : ""
@@ -107,7 +96,7 @@ export function ServicePackageCard({
                     </button>
 
                     {isOpen && (
-                        <ul className="mt-4 space-y-2.5 pl-1">
+                        <ul className="mt-3 space-y-2 pb-1 pl-1">
                             {items.map((service) => (
                                 <li
                                     key={service.id}
@@ -127,9 +116,8 @@ export function ServicePackageCard({
                         </ul>
                     )}
                 </div>
-            </div>
 
-            <div className="mt-auto">
+                {/* Кнопка действия */}
                 <Link
                     href={buttonHref}
                     className={`block w-full rounded-xl py-3.5 text-center text-sm font-bold transition-all duration-200 ${
@@ -140,6 +128,15 @@ export function ServicePackageCard({
                 >
                     {buttonLabel}
                 </Link>
+
+                {/* Подпись под кнопкой действия */}
+                <div className="mt-2.5 flex items-center justify-center text-center lg:min-h-[1.25rem]">
+                    {inheritedNote && (
+                        <p className="text-xs font-semibold leading-tight text-slate-500">
+                            {inheritedNote}
+                        </p>
+                    )}
+                </div>
             </div>
         </div>
     );
