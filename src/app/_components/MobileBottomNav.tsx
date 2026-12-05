@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -7,82 +8,153 @@ const NAV_ITEMS = [
     {
         href: "/",
         label: "Главная",
-        icon: (
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-        ),
+        subtitle: "Обзор агентства и гарантии",
     },
     {
         href: "/services",
         label: "Услуги",
-        icon: (
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-        ),
+        subtitle: "Пакеты и отраслевые решения",
     },
     {
         href: "/consultation",
         label: "Консультация",
-        icon: (
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-        ),
+        subtitle: "Экспресс-разбор с экспертом",
     },
     {
         href: "/blog",
         label: "Блог",
-        icon: (
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-            </svg>
-        ),
+        subtitle: "Аналитика, налоги и право",
     },
     {
         href: "/contacts",
         label: "Контакты",
-        icon: (
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-            </svg>
-        ),
+        subtitle: "Связь и реквизиты ООО «БАЛТЭКС»",
     },
 ];
 
 export function MobileBottomNav() {
     const pathname = usePathname();
+    const [isOpen, setIsOpen] = useState(false);
+
+    // Закрываем выпадающее меню при переходе на другую страницу
+    useEffect(() => {
+        setIsOpen(false);
+    }, [pathname]);
+
+    // Блокируем прокрутку фона, когда меню открыто
+    useEffect(() => {
+        if (isOpen) {
+            document.body.style.overflow = "hidden";
+        } else {
+            document.body.style.overflow = "";
+        }
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [isOpen]);
+
+    const currentItem =
+        NAV_ITEMS.find((item) =>
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+        ) ?? NAV_ITEMS[0];
 
     return (
-        <nav
-            aria-label="Нижнее мобильное меню"
-            className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-xl md:hidden"
-        >
-            <div className="flex h-16 items-center justify-around px-1">
-                {NAV_ITEMS.map((item) => {
-                    const isActive =
-                        item.href === "/"
-                            ? pathname === "/"
-                            : pathname.startsWith(item.href);
+        <div className="md:hidden">
+            {/* Липкая верхняя навигационная полоса в стиле Apple HIG */}
+            <div className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+                <button
+                    type="button"
+                    onClick={() => setIsOpen((prev) => !prev)}
+                    aria-expanded={isOpen}
+                    aria-label="Открыть навигацию по разделам"
+                    className="flex h-12 w-full items-center justify-between px-5 text-left transition-colors active:bg-slate-100/70"
+                >
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-slate-400">Раздел:</span>
+                        <span className="text-sm font-bold tracking-tight text-[#1e3a8a]">
+                            {currentItem?.label ?? "Главная"}
+                        </span>
+                    </div>
 
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={`flex h-full flex-1 flex-col items-center justify-center gap-1 transition-colors duration-150 ${isActive
-                                    ? "text-[#1e3a8a]"
-                                    : "text-slate-400 hover:text-[#1e3a8a]"
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100/90 text-[#1e3a8a] transition-colors">
+                        <svg
+                            className={`h-4 w-4 transition-transform duration-300 ease-out ${isOpen ? "rotate-180" : ""
                                 }`}
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
                         >
-                            {item.icon}
-                            <span className="text-[10px] font-bold tracking-tight">
-                                {item.label}
-                            </span>
-                        </Link>
-                    );
-                })}
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.2}
+                                d="M19 9l-7 7-7-7"
+                            />
+                        </svg>
+                    </span>
+                </button>
+
+                {/* Выпадающая шторка со списком разделов */}
+                <div
+                    className={`overflow-hidden border-t border-slate-100 bg-white/95 transition-all duration-300 ease-out ${isOpen ? "max-h-[420px] opacity-100" : "max-h-0 border-t-0 opacity-0"
+                        }`}
+                >
+                    <nav aria-label="Разделы сайта" className="divide-y divide-slate-100 px-5 py-2">
+                        {NAV_ITEMS.map((item) => {
+                            const isActive =
+                                item.href === "/"
+                                    ? pathname === "/"
+                                    : pathname.startsWith(item.href);
+
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center justify-between py-3.5 transition-colors active:opacity-70"
+                                >
+                                    <div>
+                                        <div
+                                            className={`text-[15px] tracking-tight ${isActive
+                                                    ? "font-bold text-[#0070f3]"
+                                                    : "font-semibold text-[#1e3a8a]"
+                                                }`}
+                                        >
+                                            {item.label}
+                                        </div>
+                                        <div className="text-xs text-slate-400">{item.subtitle}</div>
+                                    </div>
+
+                                    {isActive && (
+                                        <svg
+                                            className="h-4 w-4 shrink-0 text-[#0070f3]"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2.4}
+                                                d="M5 13l4 4L19 7"
+                                            />
+                                        </svg>
+                                    )}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </div>
             </div>
-        </nav>
+
+            {/* Полупрозрачное затемнение страницы под открытым меню */}
+            {isOpen && (
+                <div
+                    onClick={() => setIsOpen(false)}
+                    aria-hidden="true"
+                    className="fixed inset-0 z-40 bg-slate-900/25 backdrop-blur-[2px] transition-opacity"
+                />
+            )}
+        </div>
     );
 }
