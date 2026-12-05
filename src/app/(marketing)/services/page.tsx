@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api, HydrateClient } from "~/trpc/server";
-import { ServicePackageCard } from "~/app/_components/ServicePackageCard";
+import { ServiceSectionSlider } from "~/app/_components/ServiceSectionSlider";
 
 export const metadata: Metadata = {
     title: "Отраслевые бухгалтерские услуги",
     description:
-        "Пакетное бухгалтерское сопровождение для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
+        "Пакетное бухгалтерское сопровождение и популярные услуги для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
 };
 
 const MARKETPLACE_TIERS = [
@@ -43,14 +43,20 @@ export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
 
-    // 1. МАРКЕТПЛЕЙСЫ
+    // 1. МАРКЕТПЛЕЙСЫ (3 пакета + 4 популярные услуги)
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
     );
     const marketplaceExtraServices = marketplaceServices.slice(0, 3);
     const marketplaceIncludedServices = marketplaceServices.slice(3);
+    const marketplacePackages = MARKETPLACE_TIERS.map((tier) => ({
+        ...tier,
+        items: marketplaceIncludedServices,
+        buttonLabel: `Выбрать «${tier.title}»`,
+    }));
+    const marketplacePopular = marketplaceServices.slice(0, 4);
 
-    // 2. ПРОИЗВОДСТВО
+    // 2. ПРОИЗВОДСТВО (3 пакета + 4 популярные услуги)
     const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
     const pickMfg = (indices: number[]) =>
         indices.map((i) => mfg[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -65,6 +71,7 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: null as string | null,
             items: pickMfg([3, 4, 10, 12, 13]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "mfg-pack-2",
@@ -75,6 +82,7 @@ export default async function ServicesPage() {
             highlight: true,
             inheritedNote: "* Включает все услуги пакета «Базовый учет и защита от ФНС»",
             items: pickMfg([6, 7, 8, 9]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "mfg-pack-3",
@@ -85,10 +93,12 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: "* Включает все услуги пакета «Кадры, смены и льготный ФОТ»",
             items: pickMfg([0, 1, 2, 5, 11]),
+            buttonLabel: "Заказать пакет",
         },
     ];
+    const manufacturingPopular = pickMfg([0, 3, 7, 12]);
 
-    // 3. ИНФОБИЗНЕС
+    // 3. ИНФОБИЗНЕС (3 пакета + 4 популярные услуги)
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
         indices.map((i) => info[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -103,6 +113,7 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: null as string | null,
             items: pickInfo([5, 6, 7, 3, 8, 9, 11]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "info-pack-2",
@@ -113,6 +124,7 @@ export default async function ServicesPage() {
             highlight: true,
             inheritedNote: "* Включает все услуги пакета «Кассы, возвраты и 115-ФЗ»",
             items: pickInfo([2, 4]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "info-pack-3",
@@ -123,10 +135,12 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: "* Включает все услуги пакета «Продюсирование и партнерство»",
             items: pickInfo([10, 12]),
+            buttonLabel: "Заказать пакет",
         },
     ];
+    const infobusinessPopular = pickInfo([2, 5, 8, 10]);
 
-    // 4. СТАРТАПЫ
+    // 4. СТАРТАПЫ (3 пакета + 4 популярные услуги)
     const startups = allServices.filter((s) => s.categorySlug === "startups");
     const pickStartups = (indices: number[]) =>
         indices.map((i) => startups[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -141,6 +155,7 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: null as string | null,
             items: pickStartups([0, 1, 2, 3, 4, 5]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "startup-pack-2",
@@ -151,6 +166,7 @@ export default async function ServicesPage() {
             highlight: true,
             inheritedNote: "* Включает все услуги пакета «Финмодель, юнит-экономика и ДДС»",
             items: pickStartups([6, 7, 8, 9, 10, 12, 13]),
+            buttonLabel: "Заказать пакет",
         },
         {
             id: "startup-pack-3",
@@ -161,8 +177,10 @@ export default async function ServicesPage() {
             highlight: false,
             inheritedNote: "* Включает все услуги пакета «Инвестиции, НМА и эквайринг»",
             items: pickStartups([11]),
+            buttonLabel: "Заказать пакет",
         },
     ];
+    const startupsPopular = pickStartups([3, 4, 10, 12]);
     return (
         <HydrateClient>
             <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
@@ -175,13 +193,13 @@ export default async function ServicesPage() {
                             Отраслевые бухгалтерские решения
                         </h1>
                         <p className="text-lg font-normal leading-relaxed text-slate-600 sm:text-xl">
-                            Пакетные решения для маркетплейсов, производственных компаний, инфобизнеса и стартапов. Нажмите на состав пакета, чтобы посмотреть полный список услуг.
+                            Листайте слайдеры по направлениям: выбирайте комплексные пакеты сопровождения или отдельные популярные услуги для вашего бизнеса.
                         </p>
                     </div>
 
                     {/* БЛОК 1: МАРКЕТПЛЕЙСЫ */}
                     <section className="mb-24">
-                        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-800">
                                     Ozon, Яндекс Маркет, Wildberries
@@ -202,20 +220,11 @@ export default async function ServicesPage() {
                             </Link>
                         </div>
 
-                        <div className="mb-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
-                            {MARKETPLACE_TIERS.map((tier) => (
-                                <ServicePackageCard
-                                    key={tier.id}
-                                    badge={tier.badge}
-                                    title={tier.title}
-                                    subtitle={tier.subtitle}
-                                    desc={tier.desc}
-                                    highlight={tier.highlight}
-                                    inheritedNote={tier.inheritedNote}
-                                    items={marketplaceIncludedServices}
-                                    buttonLabel={`Выбрать «${tier.title}»`}
-                                />
-                            ))}
+                        <div className="mb-10">
+                            <ServiceSectionSlider
+                                packages={marketplacePackages}
+                                popularServices={marketplacePopular}
+                            />
                         </div>
 
                         {marketplaceExtraServices.length > 0 && (
@@ -263,7 +272,7 @@ export default async function ServicesPage() {
                     </section>
                     {/* БЛОК 2: ПРОИЗВОДСТВО */}
                     <section className="mb-24">
-                        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
                                     Заводы, фабрики, цеха
@@ -284,26 +293,15 @@ export default async function ServicesPage() {
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
-                            {manufacturingPackages.map((pkg) => (
-                                <ServicePackageCard
-                                    key={pkg.id}
-                                    badge={pkg.badge}
-                                    title={pkg.title}
-                                    subtitle={pkg.subtitle}
-                                    desc={pkg.desc}
-                                    highlight={pkg.highlight}
-                                    inheritedNote={pkg.inheritedNote}
-                                    items={pkg.items}
-                                    buttonLabel="Заказать пакет"
-                                />
-                            ))}
-                        </div>
+                        <ServiceSectionSlider
+                            packages={manufacturingPackages}
+                            popularServices={manufacturingPopular}
+                        />
                     </section>
 
                     {/* БЛОК 3: ИНФОБИЗНЕС */}
                     <section className="mb-24">
-                        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
                                     Онлайн-школы, продюсеры, блогеры
@@ -324,25 +322,14 @@ export default async function ServicesPage() {
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
-                            {infobusinessPackages.map((pkg) => (
-                                <ServicePackageCard
-                                    key={pkg.id}
-                                    badge={pkg.badge}
-                                    title={pkg.title}
-                                    subtitle={pkg.subtitle}
-                                    desc={pkg.desc}
-                                    highlight={pkg.highlight}
-                                    inheritedNote={pkg.inheritedNote}
-                                    items={pkg.items}
-                                    buttonLabel="Заказать пакет"
-                                />
-                            ))}
-                        </div>
+                        <ServiceSectionSlider
+                            packages={infobusinessPackages}
+                            popularServices={infobusinessPopular}
+                        />
                     </section>
                     {/* БЛОК 4: СТАРТАПЫ */}
                     <section>
-                        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                                     Серийные предприниматели & Основатели
@@ -363,21 +350,10 @@ export default async function ServicesPage() {
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
-                            {startupsPackages.map((pkg) => (
-                                <ServicePackageCard
-                                    key={pkg.id}
-                                    badge={pkg.badge}
-                                    title={pkg.title}
-                                    subtitle={pkg.subtitle}
-                                    desc={pkg.desc}
-                                    highlight={pkg.highlight}
-                                    inheritedNote={pkg.inheritedNote}
-                                    items={pkg.items}
-                                    buttonLabel="Заказать пакет"
-                                />
-                            ))}
-                        </div>
+                        <ServiceSectionSlider
+                            packages={startupsPackages}
+                            popularServices={startupsPopular}
+                        />
                     </section>
                 </div>
             </div>
