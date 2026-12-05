@@ -47,9 +47,11 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
     const [showCheckboxWarnings, setShowCheckboxWarnings] = useState(false);
     const [errorText, setErrorText] = useState<string | null>(null);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [visibleHeight, setVisibleHeight] = useState<number | null>(null);
 
     const nameInputRef = useRef<HTMLInputElement>(null);
     const phoneInputRef = useRef<HTMLInputElement>(null);
+    const consentSectionRef = useRef<HTMLDivElement>(null);
 
     const submitMutation = api.services.submitContactForm.useMutation({
         onSuccess: () => {
@@ -64,6 +66,35 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
         },
     });
 
+    // Отслеживаем реальную видимую высоту экрана над экранной клавиатурой (visualViewport)
+    useEffect(() => {
+        if (!isOpen) {
+            setVisibleHeight(null);
+            return;
+        }
+
+        const updateViewport = () => {
+            const vv = window.visualViewport;
+            if (vv) {
+                setVisibleHeight(vv.height);
+            } else {
+                setVisibleHeight(window.innerHeight);
+            }
+        };
+
+        updateViewport();
+
+        const vv = window.visualViewport;
+        vv?.addEventListener("resize", updateViewport);
+        vv?.addEventListener("scroll", updateViewport);
+        window.addEventListener("resize", updateViewport);
+
+        return () => {
+            vv?.removeEventListener("resize", updateViewport);
+            vv?.removeEventListener("scroll", updateViewport);
+            window.removeEventListener("resize", updateViewport);
+        };
+    }, [isOpen]);
     useEffect(() => {
         if (!isOpen) return;
 
@@ -75,7 +106,6 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
         };
         window.addEventListener("keydown", handleKeyDown);
 
-        // Автофокус включаем только на десктопе, чтобы на iPhone клавиатура не сдвигала экран при открытии
         let focusTimer: ReturnType<typeof setTimeout> | undefined;
         if (window.innerWidth >= 768) {
             focusTimer = setTimeout(() => {
@@ -92,6 +122,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
+
     const formattedPhone = formatRuPhoneMask(phoneDigits);
     const isPhoneComplete = phoneDigits.length === 10;
 
@@ -107,6 +138,16 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
         const nextDigits = extractRuMobileDigits(val);
         setPhoneDigits(nextDigits);
         setErrorText(null);
+
+        // Когда введены все 10 цифр номера — плавно подтягиваем блок с галочками и кнопкой в зону видимости над клавиатурой
+        if (nextDigits.length === 10 && phoneDigits.length < 10) {
+            setTimeout(() => {
+                consentSectionRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                });
+            }, 80);
+        }
     };
 
     const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -149,6 +190,12 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             } else {
                 setErrorText("Подтвердите согласие на обработку персональных данных.");
             }
+            setTimeout(() => {
+                consentSectionRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                });
+            }, 60);
             return;
         }
 
@@ -178,7 +225,8 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="consultation-modal-title"
-            className="fixed inset-0 z-[100] flex h-dvh w-full items-center justify-center p-4"
+            style={visibleHeight ? { height: `${visibleHeight}px` } : undefined}
+            className="fixed inset-x-0 top-0 z-[100] flex h-dvh w-full items-center justify-center p-3 sm:p-4"
         >
             <div
                 onClick={handleResetAndClose}
@@ -186,7 +234,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                 className="fixed inset-0 bg-slate-900/35 backdrop-blur-md"
             />
 
-            <div className="relative z-10 max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-8">
+            <div className="relative z-10 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-8">
                 <button
                     type="button"
                     onClick={handleResetAndClose}
@@ -222,7 +270,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                     </div>
                 ) : (
                     <>
-                        <div className="mb-5 pr-8">
+                        <div className="mb-4 pr-8 sm:mb-5">
                             <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
                                 Экспресс-связь
                             </span>
@@ -237,7 +285,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                             </p>
                         </div>
 
-                        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-3">
                             <div>
                                 <label
                                     htmlFor="consult-name"
@@ -250,6 +298,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                     id="consult-name"
                                     type="text"
                                     name="name"
+                                    enterKeyHint="next"
                                     autoComplete="given-name"
                                     placeholder="Например, Александр"
                                     value={name}
@@ -257,7 +306,13 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                         setName(e.target.value);
                                         setErrorText(null);
                                     }}
-                                    className="h-11 w-full rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 text-base sm:text-sm font-medium text-[#0f172a] placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10"
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            phoneInputRef.current?.focus();
+                                        }
+                                    }}
+                                    className="h-11 w-full rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 text-base font-medium text-[#0f172a] placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
                                 />
                             </div>
 
@@ -282,13 +337,14 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                         id="consult-phone"
                                         type="tel"
                                         inputMode="tel"
+                                        enterKeyHint="done"
                                         name="phone"
                                         autoComplete="tel"
                                         placeholder="+7 (999) 000-00-00"
                                         value={formattedPhone}
                                         onChange={handlePhoneChange}
                                         onKeyDown={handlePhoneKeyDown}
-                                        className={`h-11 w-full rounded-2xl border bg-slate-50/70 px-4 pr-11 text-base sm:text-sm font-semibold tracking-wide text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:bg-white focus:outline-none focus:ring-4 ${isPhoneComplete
+                                        className={`h-11 w-full rounded-2xl border bg-slate-50/70 px-4 pr-11 text-base font-semibold tracking-wide text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:bg-white focus:outline-none focus:ring-4 sm:text-sm ${isPhoneComplete
                                             ? "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500/10"
                                             : "border-slate-200/90 focus:border-[#0070f3] focus:ring-[#0070f3]/10"
                                             }`}
@@ -303,7 +359,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                     )}
                                 </div>
                             </div>
-                            <div className="space-y-1.5 pt-0.5">
+                            <div ref={consentSectionRef} className="space-y-1.5 pt-0.5">
                                 <div
                                     className={`rounded-xl px-2 py-1.5 transition-colors ${showCheckboxWarnings && !agreedPrivacy
                                             ? "border border-amber-300 bg-amber-50/80"
