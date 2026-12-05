@@ -1,60 +1,42 @@
 import "~/styles/globals.css";
 
-import { type Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-
 import { TRPCReactProvider } from "~/trpc/react";
 import { Header } from "~/app/_components/Header";
+import { Breadcrumbs } from "~/app/_components/Breadcrumbs";
 import { Footer } from "~/app/_components/Footer";
 import { MobileBottomNav } from "~/app/_components/MobileBottomNav";
-import { Breadcrumbs } from "~/app/_components/Breadcrumbs";
+
+export const metadata: Metadata = {
+  title: {
+    default: "БАЛТЭКС — Агентство налоговой безопасности и бухгалтерского учета",
+    template: "%s | БАЛТЭКС",
+  },
+  description:
+    "Профессиональный бухгалтерский аутсорсинг и налоговый консалтинг для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
+  icons: [{ rel: "icon", url: "/favicon.ico" }],
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+};
 
 const geist = Geist({
   subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://baltexx.ru"),
-  title: {
-    template: "%s | Baltex",
-    default: "Baltex — Профессиональный бухгалтерский учет и налоговая безопасность",
-  },
-  description:
-    "Экспертное бухгалтерское сопровождение и легальная налоговая оптимизация для маркетплейсов, производства, инфобизнеса и стартапов от компании Baltex. 100% финансовая ответственность по договору.",
-  manifest: "/manifest.json",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
-  alternates: {
-    canonical: "./",
-  },
-
-  appleWebApp: {
-    capable: true,
-    title: "Baltex",
-    statusBarStyle: "default",
-  },
-
-  openGraph: {
-    title: "Baltex — Налоговая безопасность и учет для бизнеса",
-    description:
-      "Комплексные бизнес-решения, защита от доначислений ФНС, отраслевые тарифы, база знаний и контакты компании Baltex.",
-    url: "https://baltexx.ru",
-    siteName: "Baltex",
-    locale: "ru_RU",
-    type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru" className={geist.variable}>
-      <body className="flex min-h-screen flex-col bg-slate-50 pb-24 text-[#0f172a] antialiased selection:bg-[#1e3a8a]/15 selection:text-[#1e3a8a] md:pb-0">
+      <body className="flex min-h-screen flex-col bg-slate-50 pb-28 text-[#0f172a] antialiased selection:bg-[#1e3a8a]/15 selection:text-[#1e3a8a] md:pb-0">
         <TRPCReactProvider>
           <Header />
           <Breadcrumbs />
