@@ -31,7 +31,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
         href: "/",
         label: "Главная",
         icon: (
-            <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-[19px] w-[19px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
         ),
@@ -40,7 +40,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
         href: "/services",
         label: "Услуги",
         icon: (
-            <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-[19px] w-[19px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
         ),
@@ -108,7 +108,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
         href: "/consultation",
         label: "Консультация",
         icon: (
-            <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-[19px] w-[19px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
             </svg>
         ),
@@ -134,7 +134,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
         href: "/blog",
         label: "Блог",
         icon: (
-            <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-[19px] w-[19px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
             </svg>
         ),
@@ -165,7 +165,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
         href: "/contacts",
         label: "Контакты",
         icon: (
-            <svg className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-[19px] w-[19px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
             </svg>
         ),
@@ -224,12 +224,10 @@ export function Header() {
 
     return (
         <>
-            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] md:hidden">
                 <div className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
                     <Link
                         href="/"
-                        aria-label="БАЛТЭКС — На главную"
                         className={`absolute top-1/2 -translate-y-1/2 text-[19px] font-black tracking-tight text-[#1e3a8a] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled
                             ? "left-[50%] -translate-x-1/2"
                             : "left-[5.5%] translate-x-0"
@@ -274,28 +272,19 @@ export function Header() {
             </header>
 
             <div className="h-[90px] md:hidden" aria-hidden="true" />
-            {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 md:flex">
                 <div
                     onMouseLeave={() => setOpenMenuHref(null)}
-                    className="pointer-events-auto relative flex h-20 w-full max-w-6xl items-center justify-between rounded-full border border-white/80 bg-white/85 px-4 shadow-[0_14px_44px_rgba(15,23,42,0.11),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl"
+                    className="pointer-events-auto relative flex h-20 w-full max-w-6xl items-center justify-between rounded-full border border-white/80 bg-white/80 px-4 shadow-[0_14px_44px_rgba(15,23,42,0.11),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl"
                 >
-                    {/* Бренд + индикатор онлайн-формата */}
-                    <div className="flex items-center gap-2.5 pl-3">
-                        <Link
-                            href="/"
-                            aria-label="БАЛТЭКС — На главную страницу"
-                            className="text-2xl font-black tracking-tight text-[#1e3a8a] transition-opacity hover:opacity-85"
-                        >
-                            БАЛТЭКС<span className="text-[#0070f3]">.</span>
-                        </Link>
-                        <span className="hidden rounded-full border border-[#0070f3]/20 bg-[#0070f3]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] xl:inline-block">
-                            Онлайн · РФ
-                        </span>
-                    </div>
+                    <Link
+                        href="/"
+                        className="pl-3 text-2xl font-black tracking-tight text-[#1e3a8a] transition-opacity hover:opacity-85"
+                    >
+                        БАЛТЭКС<span className="text-[#0070f3]">.</span>
+                    </Link>
 
-                    {/* Центральная навигация */}
-                    <nav aria-label="Основное меню" className="flex items-center gap-1">
+                    <nav aria-label="Основное меню" className="flex items-center gap-1 lg:gap-1.5">
                         {NAV_ITEMS.map((item) => {
                             const isActive =
                                 item.href === "/"
@@ -321,8 +310,7 @@ export function Header() {
                                 >
                                     <Link
                                         href={item.href}
-                                        aria-expanded={hasDropdown ? isMenuOpen : undefined}
-                                        className={`flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold leading-none transition-all duration-200 lg:px-3.5 lg:text-sm ${isActive || isMenuOpen
+                                        className={`flex h-12 items-center gap-2 rounded-full px-3.5 text-sm font-bold leading-none transition-all duration-200 lg:px-4 ${isActive || isMenuOpen
                                             ? "bg-[#1e3a8a]/10 text-[#1e3a8a] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]"
                                             : "text-slate-600 hover:bg-slate-100/80 hover:text-[#1e3a8a]"
                                             }`}
@@ -358,16 +346,14 @@ export function Header() {
                                                 <div className={`space-y-1 ${hasLevel2 ? "w-[265px] pr-2" : "w-full"}`}>
                                                     {item.dropdown.map((subItem, idx) => {
                                                         const isSubSelected = idx === activeSubIndex;
-                                                        const isExternal =
-                                                            subItem.href.startsWith("http") ||
-                                                            subItem.href.startsWith("tel:");
+                                                        const isExternal = subItem.href.startsWith("http");
 
                                                         return (
                                                             <Link
                                                                 key={subItem.label}
                                                                 href={subItem.href}
-                                                                target={subItem.href.startsWith("http") ? "_blank" : undefined}
-                                                                rel={subItem.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                                                                target={isExternal ? "_blank" : undefined}
+                                                                rel={isExternal ? "noopener noreferrer" : undefined}
                                                                 onMouseEnter={() => setActiveSubIndex(idx)}
                                                                 onClick={() => setOpenMenuHref(null)}
                                                                 className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 transition-all ${isSubSelected
@@ -440,33 +426,28 @@ export function Header() {
                             );
                         })}
                     </nav>
-                    {/* Правая группа действий: Глобальный поиск по сайту + Консультация */}
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={() => setIsSearchOpen(true)}
-                            aria-label="Глобальный поиск по сайту"
+                            aria-label="Поиск по сайту"
                             title="Поиск по всему сайту (⌘K)"
-                            className="flex h-11 items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 px-3.5 text-xs font-semibold text-slate-500 shadow-xs transition-all hover:border-[#0070f3]/40 hover:bg-white hover:text-[#1e3a8a] active:scale-95"
+                            className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-600 shadow-xs transition-all hover:border-[#0070f3]/40 hover:text-[#0070f3] active:scale-95"
                         >
-                            <svg className="h-4 w-4 text-[#0070f3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="h-[19px] w-[19px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
-                                    strokeWidth={2.3}
+                                    strokeWidth={2.2}
                                     d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"
                                 />
                             </svg>
-                            <span className="hidden lg:inline">Поиск</span>
-                            <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-400 xl:inline">
-                                ⌘K
-                            </kbd>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setIsModalOpen(true)}
-                            className="relative inline-flex h-11 items-center justify-center rounded-full bg-[#1e3a8a] px-5 text-xs font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554] active:scale-[0.98] lg:px-6 lg:text-sm"
+                            className="relative inline-flex h-12 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554] active:scale-[0.98]"
                         >
                             <span
                                 aria-hidden="true"
