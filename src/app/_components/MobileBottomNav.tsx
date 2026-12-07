@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -50,28 +51,79 @@ const NAV_ITEMS = [
         ),
     },
 ];
+
 export function MobileBottomNav() {
     const pathname = usePathname();
+    const trackRef = useRef<HTMLDivElement>(null);
+    const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
+    const [pillStyle, setPillStyle] = useState<{ left: number; width: number } | null>(null);
 
     const foundIndex = NAV_ITEMS.findIndex((item) =>
         item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
     );
     const activeIndex = foundIndex >= 0 ? foundIndex : 0;
 
+    const updatePillMetrics = useCallback(() => {
+        const track = trackRef.current;
+        const activeLabel = labelRefs.current[activeIndex];
+        if (!track || !activeLabel) return;
+
+        const trackRect = track.getBoundingClientRect();
+        const labelRect = activeLabel.getBoundingClientRect();
+
+        // Симметричный отступ 13px слева и справа от текста (как в iOS Tab Bar)
+        const horizontalPad = 13;
+        const minPillWidth = 68;
+        const rawWidth = Math.max(minPillWidth, labelRect.width + horizontalPad * 2);
+        const labelCenter = labelRect.left - trackRect.left + labelRect.width / 2;
+
+        let left = labelCenter - rawWidth / 2;
+        let width = rawWidth;
+
+        // Не выходим за левую и правую границы внутренней капсулы
+        if (left < 0) {
+            left = 0;
+        }
+        if (left + width > trackRect.width) {
+            left = Math.max(0, trackRect.width - width);
+            if (width > trackRect.width) {
+                width = trackRect.width;
+            }
+        }
+
+        setPillStyle({ left, width });
+    }, [activeIndex]);
+
+    useEffect(() => {
+        updatePillMetrics();
+        window.addEventListener("resize", updatePillMetrics);
+        return () => window.removeEventListener("resize", updatePillMetrics);
+    }, [updatePillMetrics]);
     return (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[18px] md:hidden">
             <nav
                 aria-label="Нижнее мобильное меню"
                 className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center rounded-full border border-white/65 bg-white/55 p-0.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
             >
-                <div className="relative grid h-full w-full grid-cols-5 items-center">
-                    {/* Пропорционально увеличенная активная «линза» */}
+                <div
+                    ref={trackRef}
+                    className="relative grid h-full w-full grid-cols-5 items-center"
+                >
+                    {/* Адаптивная активная «линза» с равными полями вокруг текста как в iOS */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-full bg-slate-900/[0.07] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={{
-                            transform: `translateX(${activeIndex * 100}%)`,
-                        }}
+                        className="pointer-events-none absolute inset-y-0 rounded-full bg-slate-900/[0.07] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={
+                            pillStyle
+                                ? {
+                                    transform: `translateX(${pillStyle.left}px)`,
+                                    width: `${pillStyle.width}px`,
+                                }
+                                : {
+                                    transform: `translateX(${activeIndex * 100}%)`,
+                                    width: "20%",
+                                }
+                        }
                     />
 
                     {NAV_ITEMS.map((item, index) => {
@@ -93,7 +145,10 @@ export function MobileBottomNav() {
                                     {item.icon}
                                 </span>
                                 <span
-                                    className={`text-[11px] leading-none tracking-tight transition-all duration-300 ${isActive ? "font-bold" : "font-medium"
+                                    ref={(el) => {
+                                        labelRefs.current[index] = el;
+                                    }}
+                                    className={`whitespace-nowrap text-[11px] leading-none tracking-tight transition-all duration-300 ${isActive ? "font-bold" : "font-medium"
                                         }`}
                                 >
                                     {item.label}
