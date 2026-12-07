@@ -4,6 +4,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConsultationModal } from "./ConsultationModal";
+import { HeaderSearchModal } from "./HeaderSearchModal";
 
 interface SubMenuLevel2Item {
     href: string;
@@ -44,6 +45,19 @@ const NAV_ITEMS: DesktopNavItem[] = [
             </svg>
         ),
         dropdown: [
+            {
+                href: "/services",
+                label: "По задачам бизнеса",
+                desc: "Налоги, отчётность, восстановление",
+                children: [
+                    { href: "/services/taxes", label: "Налоги и оптимизация", desc: "Выбор режима, УСН, НДС и льготы" },
+                    { href: "/services/accounting", label: "Ведение бухгалтерии", desc: "Учет в 1С и первичка под ключ" },
+                    { href: "/services/reporting", label: "Сдача отчётности", desc: "Квартальные, годовые и нулевые" },
+                    { href: "/services/recovery", label: "Восстановление учёта", desc: "Реанимация базы 1С и сверка ЕНС" },
+                    { href: "/services/payroll", label: "Кадры и зарплата", desc: "Штат, смены, взносы 15% и самозанятые" },
+                    { href: "/services/compliance", label: "Защита и 115-ФЗ", desc: "Комплаенс и разблокировка счетов" },
+                ],
+            },
             {
                 href: "/services/marketplaces",
                 label: "Маркетплейсы",
@@ -165,6 +179,7 @@ export function Header() {
     const [openMenuHref, setOpenMenuHref] = useState<string | null>(null);
     const [activeSubIndex, setActiveSubIndex] = useState<number>(0);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -177,13 +192,23 @@ export function Header() {
     }, []);
 
     useEffect(() => {
+        const handleGlobalKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setIsSearchOpen((prev) => !prev);
+            }
+        };
+        window.addEventListener("keydown", handleGlobalKey);
+        return () => window.removeEventListener("keydown", handleGlobalKey);
+    }, []);
+
+    useEffect(() => {
         setOpenMenuHref(null);
         setActiveSubIndex(0);
     }, [pathname]);
 
     return (
         <>
-            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ: Высота h-[62px], идентичная нижнему меню */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] md:hidden">
                 <div className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
                     <Link
@@ -232,7 +257,6 @@ export function Header() {
             </header>
 
             <div className="h-[90px] md:hidden" aria-hidden="true" />
-            {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 md:flex">
                 <div
                     onMouseLeave={() => setOpenMenuHref(null)}
@@ -240,12 +264,12 @@ export function Header() {
                 >
                     <Link
                         href="/"
-                        className="pl-4 text-2xl font-black tracking-tight text-[#1e3a8a] transition-opacity hover:opacity-85"
+                        className="pl-3 text-2xl font-black tracking-tight text-[#1e3a8a] transition-opacity hover:opacity-85"
                     >
                         БАЛТЭКС<span className="text-[#0070f3]">.</span>
                     </Link>
 
-                    <nav aria-label="Основное меню" className="flex items-center gap-1.5 lg:gap-2">
+                    <nav aria-label="Основное меню" className="flex items-center gap-1 lg:gap-1.5">
                         {NAV_ITEMS.map((item) => {
                             const isActive =
                                 item.href === "/"
@@ -271,9 +295,9 @@ export function Header() {
                                 >
                                     <Link
                                         href={item.href}
-                                        className={`flex h-12 items-center gap-2.5 rounded-full px-4 text-sm font-bold leading-none transition-all duration-200 lg:px-5 ${isActive || isMenuOpen
-                                                ? "bg-[#1e3a8a]/10 text-[#1e3a8a] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]"
-                                                : "text-slate-600 hover:bg-slate-100/80 hover:text-[#1e3a8a]"
+                                        className={`flex h-12 items-center gap-2 rounded-full px-3.5 text-sm font-bold leading-none transition-all duration-200 lg:px-4 ${isActive || isMenuOpen
+                                            ? "bg-[#1e3a8a]/10 text-[#1e3a8a] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]"
+                                            : "text-slate-600 hover:bg-slate-100/80 hover:text-[#1e3a8a]"
                                             }`}
                                     >
                                         <span className={isActive || isMenuOpen ? "text-[#0070f3]" : "text-slate-400"}>
@@ -301,10 +325,10 @@ export function Header() {
                                     {hasDropdown && isMenuOpen && item.dropdown && (
                                         <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3">
                                             <div
-                                                className={`flex overflow-hidden rounded-3xl border border-white/85 bg-white/95 p-2 shadow-[0_20px_50px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl ${hasLevel2 ? "w-[560px]" : "w-[300px]"
+                                                className={`flex overflow-hidden rounded-3xl border border-white/85 bg-white/95 p-2 shadow-[0_20px_50px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl ${hasLevel2 ? "w-[580px]" : "w-[300px]"
                                                     }`}
                                             >
-                                                <div className={`space-y-1 ${hasLevel2 ? "w-[260px] pr-2" : "w-full"}`}>
+                                                <div className={`space-y-1 ${hasLevel2 ? "w-[265px] pr-2" : "w-full"}`}>
                                                     {item.dropdown.map((subItem, idx) => {
                                                         const isSubSelected = idx === activeSubIndex;
                                                         const isExternal = subItem.href.startsWith("http");
@@ -318,8 +342,8 @@ export function Header() {
                                                                 onMouseEnter={() => setActiveSubIndex(idx)}
                                                                 onClick={() => setOpenMenuHref(null)}
                                                                 className={`flex items-center justify-between rounded-2xl px-3.5 py-2.5 transition-all ${isSubSelected
-                                                                        ? "bg-[#1e3a8a]/8 text-[#1e3a8a]"
-                                                                        : "text-slate-700 hover:bg-slate-100/70"
+                                                                    ? "bg-[#1e3a8a]/8 text-[#1e3a8a]"
+                                                                    : "text-slate-700 hover:bg-slate-100/70"
                                                                     }`}
                                                             >
                                                                 <div>
@@ -334,8 +358,8 @@ export function Header() {
                                                                 {subItem.children && subItem.children.length > 0 && (
                                                                     <svg
                                                                         className={`h-3.5 w-3.5 shrink-0 transition-transform ${isSubSelected
-                                                                                ? "translate-x-0.5 text-[#0070f3]"
-                                                                                : "text-slate-300"
+                                                                            ? "translate-x-0.5 text-[#0070f3]"
+                                                                            : "text-slate-300"
                                                                             }`}
                                                                         fill="none"
                                                                         stroke="currentColor"
@@ -387,22 +411,45 @@ export function Header() {
                             );
                         })}
                     </nav>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setIsSearchOpen(true)}
+                            aria-label="Поиск по услугам"
+                            title="Поиск по услугам (⌘K)"
+                            className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-600 shadow-xs transition-all hover:border-[#0070f3]/40 hover:text-[#0070f3] active:scale-95"
+                        >
+                            <svg className="h-[19px] w-[19px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2.2}
+                                    d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"
+                                />
+                            </svg>
+                        </button>
 
-                    <button
-                        type="button"
-                        onClick={() => setIsModalOpen(true)}
-                        className="relative inline-flex h-12 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554] active:scale-[0.98]"
-                    >
-                        <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -inset-1 animate-ping rounded-full bg-[#0070f3]/25 blur-[6px] [animation-duration:3s]"
-                        />
-                        <span className="relative z-10 whitespace-nowrap">Консультация</span>
-                    </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsModalOpen(true)}
+                            className="relative inline-flex h-12 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold leading-none text-white shadow-sm transition-all hover:bg-[#172554] active:scale-[0.98]"
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -inset-1 animate-ping rounded-full bg-[#0070f3]/25 blur-[6px] [animation-duration:3s]"
+                            />
+                            <span className="relative z-10 whitespace-nowrap">Консультация</span>
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div className="hidden h-28 md:block" aria-hidden="true" />
+
+            <HeaderSearchModal
+                isOpen={isSearchOpen}
+                onClose={() => setIsSearchOpen(false)}
+            />
 
             <ConsultationModal
                 isOpen={isModalOpen}
