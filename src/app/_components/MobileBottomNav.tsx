@@ -59,7 +59,7 @@ export function MobileBottomNav() {
     const activeIndex = foundIndex >= 0 ? foundIndex : 0;
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.15rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[18px] md:hidden">
             <nav
                 aria-label="Нижнее мобильное меню"
                 className="pointer-events-auto relative flex h-14 w-full max-w-md items-center rounded-full border border-white/65 bg-white/55 p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
