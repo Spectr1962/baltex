@@ -1,116 +1,104 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { api, HydrateClient } from "~/trpc/server";
+import {
+    BlogCatalogClient,
+    type UnifiedBlogCard,
+} from "~/app/_components/BlogCatalogClient";
+import { ContactForm } from "~/app/_components/ContactForm";
+import { EDITORIAL_POSTS } from "./_data/blog-posts";
 
 export const metadata: Metadata = {
-    title: "Блог и аналитика по налогам и учету",
+    title: "Блог, новости законодательства 2026 и акции — ООО «БАЛТЭКС»",
     description:
-        "Практические гайды по защите активов, учету маркетплейсов и легальной оптимизации налогов для собственников бизнеса.",
+        "Практические разборы по налогам, УСН и НДС, защите счетов по 115-ФЗ, учёту на маркетплейсах, свежие новости законодательства 2026 и спецпредложения для бизнеса.",
 };
 
-const ARTICLES = [
-    {
-        slug: "kompensacii-marketplejsov",
-        category: "Маркетплейсы",
-        date: "05.10.2026",
-        title: "Как учитывать компенсации маркетплейсов за утерянный и сгоревший товар",
-        excerpt:
-            "Разбираем правила налогообложения выплат от Ozon и Wildberries в 1С. Как не попасть на скрытые доначисления УСН.",
-        readTime: "6 мин",
-        featured: true,
-    },
-    {
-        slug: "nalogovaya-amnistiya-droblenie",
-        category: "Налоговые риски",
-        date: "28.09.2026",
-        title: "Налоговая амнистия: как онлайн-школе уйти от рисков дробления",
-        excerpt:
-            "Критерии взаимозависимости родственных ИП. Как легально разделить доходы и зоны ответственности между продюсером и экспертом.",
-        readTime: "8 мин",
-        featured: false,
-    },
-];
+export default async function BlogPage() {
+    void api.blog.getAll.prefetch();
+    const dbPosts = await api.blog.getAll();
 
-export default function BlogPage() {
-    const [featuredArticle, ...otherArticles] = ARTICLES;
+    const editorialCards: UnifiedBlogCard[] = EDITORIAL_POSTS.map((p) => ({
+        id: `ed-${p.slug}`,
+        slug: p.slug,
+        category: p.category,
+        categoryLabel: p.categoryLabel,
+        badgeTone: p.badgeTone,
+        title: p.title,
+        excerpt: p.excerpt,
+        publishedAt: p.publishedAt,
+        readTime: p.readTime,
+        isFeatured: p.isFeatured,
+    }));
 
+    const existingSlugs = new Set(editorialCards.map((c) => c.slug));
+
+    const dbCards: UnifiedBlogCard[] = dbPosts
+        .filter((p) => !existingSlugs.has(p.slug))
+        .map((p) => ({
+            id: p.id,
+            slug: p.slug,
+            category: "taxes",
+            categoryLabel: "Практика учёта",
+            badgeTone: "blue",
+            title: p.title,
+            excerpt: p.excerpt ?? p.content.slice(0, 180) + "...",
+            publishedAt: p.date,
+            readTime: "4 мин чтения",
+            isFeatured: false,
+        }));
+
+    const allUnifiedPosts = [...editorialCards, ...dbCards];
+
+    const blogJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        name: "Блог и база знаний ООО «БАЛТЭКС»",
+        description:
+            "Экспертные статьи, новости налогового законодательства и акции бухгалтерского агентства БАЛТЭКС.",
+        url: "https://baltexx.ru",
+        publisher: {
+            "@type": "Organization",
+            name: "ООО «БАЛТЭКС»",
+            url: "https://baltexx.ru",
+        },
+        blogPost: allUnifiedPosts.slice(0, 12).map((post) => ({
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: post.publishedAt,
+            url: `https://baltexx.ru{post.slug}`,
+        })),
+    };
     return (
-        <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
-            <div className="container mx-auto max-w-6xl px-6 py-20">
-                {/* Заголовок страницы */}
-                <div className="mb-16 max-w-3xl">
-                    <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
-                        База знаний Baltex
-                    </span>
-                    <h1 className="mb-5 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
-                        Аналитика, налоги и право
-                    </h1>
-                    <p className="text-lg leading-relaxed text-slate-600">
-                        Пишем просто о сложных изменениях в законодательстве. Практические гайды по защите активов и легальной оптимизации налогов для собственников бизнеса.
-                    </p>
-                </div>
+        <HydrateClient>
+            <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(blogJsonLd),
+                    }}
+                />
 
-                {/* Главная статья */}
-                {featuredArticle && (
-                    <Link
-                        href={`/blog/${featuredArticle.slug}`}
-                        className="group mb-12 grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all hover:shadow-md lg:grid-cols-12"
-                    >
-                        <div className="flex min-h-[240px] items-center justify-center bg-gradient-to-br from-slate-100 to-blue-50 p-8 lg:col-span-5">
-                            <span className="text-2xl font-black tracking-widest text-[#1e3a8a]/25">
-                                BALTEX INSIGHTS
-                            </span>
-                        </div>
-                        <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-7">
-                            <div>
-                                <div className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                                    <span>{featuredArticle.category}</span>
-                                    <span className="text-slate-300">•</span>
-                                    <span className="text-slate-500">{featuredArticle.date}</span>
-                                </div>
-                                <h2 className="mb-4 text-2xl font-black leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-3xl">
-                                    {featuredArticle.title}
-                                </h2>
-                                <p className="mb-6 text-sm leading-relaxed text-slate-600 sm:text-base">
-                                    {featuredArticle.excerpt}
-                                </p>
-                            </div>
-                            <div className="flex items-center justify-between text-xs font-bold text-[#1e3a8a]">
-                                <span>Читать разбор ➔</span>
-                                <span className="text-slate-400">Время чтения: {featuredArticle.readTime}</span>
-                            </div>
-                        </div>
-                    </Link>
-                )}
+                <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
+                    <div className="mx-auto mb-10 max-w-3xl text-center">
+                        <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
+                            База знаний · Новости · Акции
+                        </span>
+                        <h1 className="mb-4 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
+                            Блог и налоговая аналитика для бизнеса
+                        </h1>
+                        <p className="text-lg font-normal leading-snug text-slate-600 sm:text-xl">
+                            Разбираем сложные изменения законов простым языком, делимся кейсами защиты от ФНС и публикуем действующие акции для предпринимателей.
+                        </p>
+                    </div>
 
-                {/* Остальные статьи */}
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-                    {otherArticles.map((article) => (
-                        <Link
-                            key={article.slug}
-                            href={`/blog/${article.slug}`}
-                            className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition-all hover:shadow-md"
-                        >
-                            <div>
-                                <div className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                                    <span>{article.category}</span>
-                                    <span className="text-slate-300">•</span>
-                                    <span className="text-slate-500">{article.date}</span>
-                                </div>
-                                <h3 className="mb-3 text-xl font-black leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
-                                    {article.title}
-                                </h3>
-                                <p className="mb-6 text-sm leading-relaxed text-slate-600">
-                                    {article.excerpt}
-                                </p>
-                            </div>
-                            <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-bold text-[#1e3a8a]">
-                                <span>Читать статью ➔</span>
-                                <span className="text-slate-400">{article.readTime}</span>
-                            </div>
-                        </Link>
-                    ))}
+                    <BlogCatalogClient posts={allUnifiedPosts} />
+
+                    <section className="mt-20">
+                        <ContactForm />
+                    </section>
                 </div>
             </div>
-        </div>
+        </HydrateClient>
     );
 }
