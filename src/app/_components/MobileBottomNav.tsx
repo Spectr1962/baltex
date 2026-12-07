@@ -62,15 +62,15 @@ export function MobileBottomNav() {
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.15rem,env(safe-area-inset-bottom))] md:hidden">
             <nav
                 aria-label="Нижнее мобильное меню"
-                className="pointer-events-auto relative flex h-14 w-full max-w-md items-center overflow-hidden rounded-full border border-white/65 bg-white/50 p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
+                className="pointer-events-auto relative flex h-14 w-full max-w-md items-center rounded-full border border-white/65 bg-white/55 p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
             >
                 <div className="relative grid h-full w-full grid-cols-5 items-center">
-                    {/* Широкая стеклянная «линза» активного пункта (w-[25%]) */}
+                    {/* Активная «линза» с равными отступами сверху, снизу и по бокам */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 -ml-[2.5%] w-[25%] rounded-full bg-slate-900/[0.07] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-full bg-slate-900/[0.07] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                         style={{
-                            transform: `translateX(${activeIndex * 80}%)`,
+                            transform: `translateX(${activeIndex * 100}%)`,
                         }}
                     />
 
