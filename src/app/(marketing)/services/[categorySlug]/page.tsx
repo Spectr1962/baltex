@@ -3,6 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api } from "~/trpc/server";
 import { ContactForm } from "~/app/_components/ContactForm";
+import {
+    SERVICE_TASK_CATEGORIES,
+    buildUnifiedServicesList,
+} from "../_data/service-tasks";
 
 interface CategoryPageProps {
     params: Promise<{
@@ -44,6 +48,17 @@ export async function generateMetadata({
     params,
 }: CategoryPageProps): Promise<Metadata> {
     const { categorySlug } = await params;
+
+    const taskCategory = SERVICE_TASK_CATEGORIES.find(
+        (c) => c.slug === categorySlug
+    );
+    if (taskCategory) {
+        return {
+            title: taskCategory.title,
+            description: taskCategory.description,
+        };
+    }
+
     const allServices = await api.services.getAll();
     const categoryServices = allServices.filter(
         (s) => s.categorySlug === categorySlug
@@ -63,10 +78,93 @@ export async function generateMetadata({
             `Комплексные бухгалтерские и налоговые услуги в направлении «${firstService.categoryName}».`,
     };
 }
-
 export default async function CategoryPage({ params }: CategoryPageProps) {
     const { categorySlug } = await params;
     const allServices = await api.services.getAll();
+
+    const taskCategory = SERVICE_TASK_CATEGORIES.find(
+        (c) => c.slug === categorySlug
+    );
+
+    if (taskCategory) {
+        const allUnified = buildUnifiedServicesList(allServices);
+        const matchingServices = allUnified.filter((item) =>
+            item.taskSlugs.includes(categorySlug)
+        );
+
+        return (
+            <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+                <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
+                    <div className="mb-14 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
+                        <span className="mb-4 inline-block rounded-full bg-[#1e3a8a]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
+                            {taskCategory.badge}
+                        </span>
+                        <h1 className="mb-4 text-3xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-5xl">
+                            {taskCategory.title}
+                        </h1>
+                        <p className="mb-8 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                            {taskCategory.description}
+                        </p>
+
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                            <Link
+                                href="/consultation"
+                                className="inline-block rounded-xl bg-[#1e3a8a] px-8 py-4 text-center text-sm font-bold text-white shadow-md transition-all hover:bg-[#172554]"
+                            >
+                                Обсудить задачу с экспертом
+                            </Link>
+                            <Link
+                                href="/services"
+                                className="inline-block rounded-xl border border-slate-200 bg-white px-6 py-4 text-center text-sm font-bold text-[#1e3a8a] transition-all hover:bg-slate-50"
+                            >
+                                ← Все разделы и поиск
+                            </Link>
+                        </div>
+                    </div>
+
+                    <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <h2 className="text-xl font-black text-[#1e3a8a] sm:text-2xl">
+                                Решения и услуги в этом направлении
+                            </h2>
+                            <span className="rounded-full bg-[#0070f3]/10 px-3.5 py-1 text-xs font-bold text-[#0070f3]">
+                                Доступно услуг: {matchingServices.length}
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                            {matchingServices.map((service) => (
+                                <Link
+                                    key={service.id}
+                                    href={service.href}
+                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200/70 bg-slate-50/50 p-6 transition-all hover:border-[#0070f3]/40 hover:bg-white hover:shadow-md"
+                                >
+                                    <div>
+                                        <span className="mb-2 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+                                            {service.badge}
+                                        </span>
+                                        <h3 className="mb-2 text-base font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
+                                            {service.title}
+                                        </h3>
+                                        <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
+                                            {service.description}
+                                        </p>
+                                    </div>
+                                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
+                                        Подробнее об услуге ➔
+                                    </span>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section>
+                        <ContactForm />
+                    </section>
+                </div>
+            </div>
+        );
+    }
     const categoryServices = allServices.filter(
         (s) => s.categorySlug === categorySlug
     );

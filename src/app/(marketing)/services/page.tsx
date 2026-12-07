@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { api, HydrateClient } from "~/trpc/server";
 import { ServiceSectionSlider } from "~/app/_components/ServiceSectionSlider";
+import { ServicesSearchAndTasks } from "~/app/_components/ServicesSearchAndTasks";
+import { buildUnifiedServicesList } from "./_data/service-tasks";
 
 export const metadata: Metadata = {
-    title: "Отраслевые бухгалтерские услуги",
+    title: "Отраслевые и базовые бухгалтерские услуги",
     description:
-        "Пакетное бухгалтерское сопровождение и популярные услуги для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
+        "Умный поиск услуг, базовые решения по налогам, отчётности и восстановлению учёта, а также отраслевые пакеты для маркетплейсов, производства, инфобизнеса и стартапов.",
 };
 
 const MARKETPLACE_TIERS = [
@@ -42,7 +44,7 @@ const MARKETPLACE_TIERS = [
 export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
-
+    const allUnifiedServices = buildUnifiedServicesList(allServices);
     // 1. МАРКЕТПЛЕЙСЫ (3 пакета + 4 популярные услуги)
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
@@ -59,7 +61,9 @@ export default async function ServicesPage() {
     // 2. ПРОИЗВОДСТВО (3 пакета + 4 популярные услуги)
     const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
     const pickMfg = (indices: number[]) =>
-        indices.map((i) => mfg[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+        indices
+            .map((i) => mfg[i])
+            .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
     const manufacturingPackages = [
         {
@@ -80,7 +84,8 @@ export default async function ServicesPage() {
             badge: "Кадры и зарплата",
             desc: "Расчет сменных графиков и ночных часов, применение пониженных страховых взносов 15%, синхронизация табелей с выработкой и защита от ГИТ.",
             highlight: true,
-            inheritedNote: "* Включает все услуги пакета «Базовый учет и защита от ФНС»",
+            inheritedNote:
+                "* Включает все услуги пакета «Базовый учет и защита от ФНС»",
             items: pickMfg([6, 7, 8, 9]),
             buttonLabel: "Заказать пакет",
         },
@@ -91,7 +96,8 @@ export default async function ServicesPage() {
             badge: "Управленческий учет",
             desc: "Распределение цеховых расходов, учет незавершенного производства (НЗП), комплексная переработка сырья и расчет реальной прибыли собственника.",
             highlight: false,
-            inheritedNote: "* Включает все услуги пакета «Кадры, смены и льготный ФОТ»",
+            inheritedNote:
+                "* Включает все услуги пакета «Кадры, смены и льготный ФОТ»",
             items: pickMfg([0, 1, 2, 5, 11]),
             buttonLabel: "Заказать пакет",
         },
@@ -101,7 +107,9 @@ export default async function ServicesPage() {
     // 3. ИНФОБИЗНЕС (3 пакета + 4 популярные услуги)
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
-        indices.map((i) => info[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+        indices
+            .map((i) => info[i])
+            .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
     const infobusinessPackages = [
         {
@@ -122,7 +130,8 @@ export default async function ServicesPage() {
             badge: "Популярный тариф",
             desc: "Полный контур первого пакета плюс безопасная договорная модель разделения выручки продюсера и эксперта и обоснование внутригрупповых переводов.",
             highlight: true,
-            inheritedNote: "* Включает все услуги пакета «Кассы, возвраты и 115-ФЗ»",
+            inheritedNote:
+                "* Включает все услуги пакета «Кассы, возвраты и 115-ФЗ»",
             items: pickInfo([2, 4]),
             buttonLabel: "Заказать пакет",
         },
@@ -133,7 +142,8 @@ export default async function ServicesPage() {
             badge: "Максимальный контроль",
             desc: "Максимальное сопровождение: всё из Пакета 2 плюс защита договоров с самозанятыми кураторами и закрытие расходов на рекламу, трафик и блогеров.",
             highlight: false,
-            inheritedNote: "* Включает все услуги пакета «Продюсирование и партнерство»",
+            inheritedNote:
+                "* Включает все услуги пакета «Продюсирование и партнерство»",
             items: pickInfo([10, 12]),
             buttonLabel: "Заказать пакет",
         },
@@ -143,7 +153,9 @@ export default async function ServicesPage() {
     // 4. СТАРТАПЫ (3 пакета + 4 популярные услуги)
     const startups = allServices.filter((s) => s.categorySlug === "startups");
     const pickStartups = (indices: number[]) =>
-        indices.map((i) => startups[i]).filter((s): s is NonNullable<typeof s> => Boolean(s));
+        indices
+            .map((i) => startups[i])
+            .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
     const startupsPackages = [
         {
@@ -164,7 +176,8 @@ export default async function ServicesPage() {
             badge: "Рост и инвестиции",
             desc: "Весь контур Пакета 1 плюс разделение денег фаундеров и займов, учет долей, постановка ПО и патентов на баланс (НМА), эквайринг и продажа лицензий.",
             highlight: true,
-            inheritedNote: "* Включает все услуги пакета «Финмодель, юнит-экономика и ДДС»",
+            inheritedNote:
+                "* Включает все услуги пакета «Финмодель, юнит-экономика и ДДС»",
             items: pickStartups([6, 7, 8, 9, 10, 12, 13]),
             buttonLabel: "Заказать пакет",
         },
@@ -175,7 +188,8 @@ export default async function ServicesPage() {
             badge: "Федеральный масштаб",
             desc: "Полное сопровождение из Пакета 2 плюс налоговый структурированный учет и выбор формы собственности при открытии филиалов и подразделений в регионах.",
             highlight: false,
-            inheritedNote: "* Включает все услуги пакета «Инвестиции, НМА и эквайринг»",
+            inheritedNote:
+                "* Включает все услуги пакета «Инвестиции, НМА и эквайринг»",
             items: pickStartups([11]),
             buttonLabel: "Заказать пакет",
         },
@@ -185,17 +199,22 @@ export default async function ServicesPage() {
         <HydrateClient>
             <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
                 <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
-                    <div className="mx-auto mb-16 max-w-3xl text-center">
+                    <div className="mx-auto mb-10 max-w-3xl text-center">
                         <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
                             Экспертный консалтинг
                         </span>
                         <h1 className="mb-5 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
-                            Отраслевые бухгалтерские решения
+                            Бухгалтерские и налоговые решения для бизнеса
                         </h1>
                         <p className="text-lg font-normal leading-relaxed text-slate-600 sm:text-xl">
-                            Листайте слайдеры по направлениям: выбирайте комплексные пакеты сопровождения или отдельные популярные услуги для вашего бизнеса.
+                            Воспользуйтесь поиском по задаче, выберите базовое направление или перейдите к углублённым отраслевым пакетам сопровождения.
                         </p>
                     </div>
+
+                    {/* ЖИВОЙ ПОИСКОВИК + 6 БАЗОВЫХ БИЗНЕС-РАЗДЕЛОВ */}
+                    <ServicesSearchAndTasks
+                        allUnifiedServices={allUnifiedServices}
+                    />
 
                     {/* БЛОК 1: МАРКЕТПЛЕЙСЫ */}
                     <section className="mb-24">

@@ -5,6 +5,12 @@ import { usePathname } from "next/navigation";
 
 const ROUTE_LABELS: Record<string, string> = {
     services: "Услуги",
+    taxes: "Налоги и оптимизация",
+    accounting: "Ведение бухгалтерии",
+    reporting: "Сдача отчётности",
+    recovery: "Восстановление учёта",
+    payroll: "Кадры и зарплата",
+    compliance: "Защита и 115-ФЗ",
     marketplaces: "Продавцы на маркетплейсах",
     manufacturing: "Производственные компании",
     infobusiness: "Инфобизнес и онлайн-школы",
@@ -23,36 +29,39 @@ interface BreadcrumbsProps {
 export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
     const pathname = usePathname();
 
-    // На главной странице хлебные крошки не показываем
     if (!pathname || pathname === "/") {
         return null;
     }
 
-    const segments = pathname.split("/").filter(Boolean);
+    const rawSegments = pathname.split("/").filter(Boolean);
 
-    const crumbs = segments.map((segment, index) => {
-        const href = "/" + segments.slice(0, index + 1).join("/");
-        const isLast = index === segments.length - 1;
+    // Пропускаем промежуточный технический сегмент "tasks", чтобы путь был короче и понятнее
+    const visibleSegments = rawSegments
+        .map((segment, index) => ({
+            segment,
+            href: "/" + rawSegments.slice(0, index + 1).join("/"),
+        }))
+        .filter((item) => item.segment !== "tasks");
 
-        let label = ROUTE_LABELS[segment];
+    const crumbs = visibleSegments.map((item, index) => {
+        const isLast = index === visibleSegments.length - 1;
+        let label = ROUTE_LABELS[item.segment];
         if (!label) {
             if (isLast && currentTitle) {
                 label = currentTitle;
             } else {
-                label = decodeURIComponent(segment).replace(/-/g, " ");
+                label = decodeURIComponent(item.segment).replace(/-/g, " ");
             }
         }
-
-        return { href, label, isLast };
+        return { href: item.href, label, isLast };
     });
 
     const allItems = [{ href: "/", label: "Главная", isLast: false }, ...crumbs];
     const parentItem = allItems[allItems.length - 2] ?? allItems[0]!;
-
     return (
         <div className="w-full pt-4 pb-2 sm:pt-6">
             <div className="container mx-auto max-w-6xl px-6">
-                {/* Мобильная версия: компактная кнопка возврата на уровень выше (стиль iOS) */}
+                {/* Мобильная версия */}
                 <div className="sm:hidden">
                     <Link
                         href={parentItem.href}
@@ -71,14 +80,14 @@ export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
                                 d="M15 19l-7-7 7-7"
                             />
                         </svg>
-                        <span className="truncate max-w-[280px]">{parentItem.label}</span>
+                        <span className="max-w-[280px] truncate">{parentItem.label}</span>
                     </Link>
                 </div>
 
-                {/* Десктопная версия: полная аккуратная цепочка */}
+                {/* Десктопная версия */}
                 <nav
                     aria-label="Хлебные крошки"
-                    className="hidden sm:flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-400"
+                    className="hidden flex-wrap items-center gap-2 text-xs font-semibold text-slate-400 sm:flex"
                 >
                     {allItems.map((item, idx) => (
                         <div key={item.href} className="flex items-center gap-2">
