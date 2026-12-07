@@ -82,7 +82,7 @@ export function GlobalSiteSearch({ entries }: GlobalSiteSearchProps) {
     }, [entries, trimmed]);
     const placeholderText = isFocused
         ? "Введите любой вопрос, услугу или статью..."
-        : `Поиск по сайту: ${typed}|`;
+        : ` ${typed}|`;
 
     return (
         <div className="mx-auto w-full max-w-3xl">
