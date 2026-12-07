@@ -3,10 +3,12 @@ import Link from "next/link";
 import { api, HydrateClient } from "~/trpc/server";
 import { ServiceSectionSlider } from "~/app/_components/ServiceSectionSlider";
 import { ServicesSearchAndTasks } from "~/app/_components/ServicesSearchAndTasks";
+import { ServicesSeoFaq } from "~/app/_components/ServicesSeoFaq";
+import { ContactForm } from "~/app/_components/ContactForm";
 import { buildUnifiedServicesList } from "./_data/service-tasks";
 
 export const metadata: Metadata = {
-    title: "Отраслевые и базовые бухгалтерские услуги",
+    title: "Бухгалтерские и налоговые услуги для бизнеса под ключ",
     description:
         "Умный поиск услуг, базовые решения по налогам, отчётности и восстановлению учёта, а также отраслевые пакеты для маркетплейсов, производства, инфобизнеса и стартапов.",
 };
@@ -39,6 +41,13 @@ const MARKETPLACE_TIERS = [
         highlight: false,
         inheritedNote: "* Включает все услуги пакета «До 3-х кабинетов»",
     },
+];
+
+const INDUSTRY_ANCHORS = [
+    { id: "marketplaces", label: "Маркетплейсы (WB / Ozon)" },
+    { id: "manufacturing", label: "Производство и склад" },
+    { id: "infobusiness", label: "Инфобизнес и онлайн-школы" },
+    { id: "startups", label: "Стартапы и IT-проекты" },
 ];
 
 export default async function ServicesPage() {
@@ -195,9 +204,29 @@ export default async function ServicesPage() {
         },
     ];
     const startupsPopular = pickStartups([3, 4, 10, 12]);
+
+    const servicesCatalogJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Бухгалтерские и налоговые услуги ООО «БАЛТЭКС»",
+        numberOfItems: allUnifiedServices.length,
+        itemListElement: allUnifiedServices.slice(0, 20).map((item, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: item.title,
+            url: `https://baltexx.ru${item.href}`,
+        })),
+    };
     return (
         <HydrateClient>
             <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(servicesCatalogJsonLd),
+                    }}
+                />
+
                 <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
                     <div className="mx-auto mb-10 max-w-3xl text-center">
                         <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
@@ -215,8 +244,31 @@ export default async function ServicesPage() {
                         allUnifiedServices={allUnifiedServices}
                     />
 
+                    {/* Панель быстрого перехода к отраслевым разделам */}
+                    <nav
+                        aria-label="Быстрый переход к отраслям"
+                        className="mb-16 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5"
+                    >
+                        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                            <span className="px-2 text-xs font-black uppercase tracking-wider text-[#1e3a8a]">
+                                Быстрый переход по отраслям:
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                                {INDUSTRY_ANCHORS.map((anchor) => (
+                                    <a
+                                        key={anchor.id}
+                                        href={`#${anchor.id}`}
+                                        className="rounded-full border border-slate-200/80 bg-slate-50/80 px-4 py-2 text-xs font-bold text-[#1e3a8a] transition-all hover:border-[#0070f3]/40 hover:bg-[#0070f3]/10 hover:text-[#0070f3]"
+                                    >
+                                        {anchor.label} ↓
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    </nav>
+
                     {/* БЛОК 1: МАРКЕТПЛЕЙСЫ */}
-                    <section className="mb-24">
+                    <section id="marketplaces" className="mb-24 scroll-mt-28">
                         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-800">
@@ -289,7 +341,7 @@ export default async function ServicesPage() {
                         )}
                     </section>
                     {/* БЛОК 2: ПРОИЗВОДСТВО */}
-                    <section className="mb-24">
+                    <section id="manufacturing" className="mb-24 scroll-mt-28">
                         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
@@ -318,7 +370,7 @@ export default async function ServicesPage() {
                     </section>
 
                     {/* БЛОК 3: ИНФОБИЗНЕС */}
-                    <section className="mb-24">
+                    <section id="infobusiness" className="mb-24 scroll-mt-28">
                         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
@@ -347,7 +399,7 @@ export default async function ServicesPage() {
                     </section>
 
                     {/* БЛОК 4: СТАРТАПЫ */}
-                    <section>
+                    <section id="startups" className="scroll-mt-28">
                         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                             <div className="max-w-2xl">
                                 <span className="mb-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -373,6 +425,14 @@ export default async function ServicesPage() {
                             packages={startupsPackages}
                             popularServices={startupsPopular}
                         />
+                    </section>
+
+                    {/* БЛОК 5: ЭТАПЫ РАБОТЫ, ГАРАНТИИ (E-E-A-T) И SEO-АККОРДЕОН FAQ */}
+                    <ServicesSeoFaq />
+
+                    {/* БЛОК 6: ФИНАЛЬНАЯ ФОРМА ПОДБОРА ТАРИФА */}
+                    <section className="mt-20">
+                        <ContactForm />
                     </section>
                 </div>
             </div>
