@@ -7,6 +7,7 @@ import {
     SERVICE_TASK_CATEGORIES,
     buildUnifiedServicesList,
 } from "../_data/service-tasks";
+import { getCategorySeoBlock } from "../_data/category-seo-content";
 
 interface CategoryPageProps {
     params: Promise<{
@@ -81,6 +82,7 @@ export async function generateMetadata({
 export default async function CategoryPage({ params }: CategoryPageProps) {
     const { categorySlug } = await params;
     const allServices = await api.services.getAll();
+    const seoBlock = getCategorySeoBlock(categorySlug);
 
     const taskCategory = SERVICE_TASK_CATEGORIES.find(
         (c) => c.slug === categorySlug
@@ -91,18 +93,36 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         const matchingServices = allUnified.filter((item) =>
             item.taskSlugs.includes(categorySlug)
         );
+        const otherTasks = SERVICE_TASK_CATEGORIES.filter(
+            (c) => c.slug !== categorySlug
+        );
+
+        const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: seoBlock.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.question,
+                acceptedAnswer: { "@type": "Answer", text: f.answer },
+            })),
+        };
 
         return (
             <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+
                 <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
-                    <div className="mb-14 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
+                    <div className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
                         <span className="mb-4 inline-block rounded-full bg-[#1e3a8a]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
                             {taskCategory.badge}
                         </span>
                         <h1 className="mb-4 text-3xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-5xl">
                             {taskCategory.title}
                         </h1>
-                        <p className="mb-8 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                        <p className="mb-8 max-w-3xl text-base leading-snug text-slate-600 sm:text-lg">
                             {taskCategory.description}
                         </p>
 
@@ -122,7 +142,30 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                         </div>
                     </div>
 
-                    <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                    <section className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                        <h2 className="mb-6 text-xl font-black text-[#1e3a8a] sm:text-2xl">
+                            {seoBlock.risksTitle}
+                        </h2>
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                            {seoBlock.risks.map((item) => (
+                                <div
+                                    key={item.problem}
+                                    className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5"
+                                >
+                                    <div className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">
+                                        Риск бизнеса
+                                    </div>
+                                    <h3 className="mb-2.5 text-sm font-black leading-snug text-[#1e3a8a]">
+                                        {item.problem}
+                                    </h3>
+                                    <p className="text-xs leading-snug text-slate-600">
+                                        {item.solution}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                    <section className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
                         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <h2 className="text-xl font-black text-[#1e3a8a] sm:text-2xl">
                                 Решения и услуги в этом направлении
@@ -146,13 +189,51 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                                         <h3 className="mb-2 text-base font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                             {service.title}
                                         </h3>
-                                        <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
+                                        <p className="line-clamp-3 text-xs leading-snug text-slate-600">
                                             {service.description}
                                         </p>
                                     </div>
                                     <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
                                         Подробнее об услуге ➔
                                     </span>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                        <h2 className="mb-6 text-xl font-black text-[#1e3a8a] sm:text-2xl">
+                            Частые вопросы по теме «{taskCategory.shortTitle}»
+                        </h2>
+                        <div className="space-y-4">
+                            {seoBlock.faqs.map((faq) => (
+                                <div
+                                    key={faq.question}
+                                    className="rounded-2xl border border-slate-100 bg-slate-50/60 p-5"
+                                >
+                                    <h3 className="mb-2 text-sm font-black text-[#1e3a8a] sm:text-base">
+                                        {faq.question}
+                                    </h3>
+                                    <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                                        {faq.answer}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="mb-16 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
+                        <div className="mb-4 text-xs font-black uppercase tracking-wider text-slate-400">
+                            Другие задачи бизнеса
+                        </div>
+                        <div className="flex flex-wrap gap-2.5">
+                            {otherTasks.map((t) => (
+                                <Link
+                                    key={t.slug}
+                                    href={`/services/${t.slug}`}
+                                    className="rounded-full border border-slate-200 bg-slate-50/80 px-4 py-2 text-xs font-bold text-[#1e3a8a] transition-all hover:border-[#0070f3]/40 hover:bg-[#0070f3]/10 hover:text-[#0070f3]"
+                                >
+                                    {t.title} ➔
                                 </Link>
                             ))}
                         </div>
@@ -185,17 +266,34 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         new Set(categoryServices.map((s) => s.subCategory))
     );
 
+    const industryJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: seoBlock.faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+    };
+
     return (
         <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(industryJsonLd),
+                }}
+            />
+
             <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
-                <div className="mb-14 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
+                <div className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
                     <span className="mb-4 inline-block rounded-full bg-[#1e3a8a]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
                         {meta.badge}
                     </span>
                     <h1 className="mb-4 text-3xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-5xl">
                         {meta.title}
                     </h1>
-                    <p className="mb-8 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                    <p className="mb-8 max-w-3xl text-base leading-snug text-slate-600 sm:text-lg">
                         {meta.subtitle}
                     </p>
 
@@ -215,7 +313,30 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                     </div>
                 </div>
 
-                <div className="mb-20 space-y-10">
+                <section className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                    <h2 className="mb-6 text-xl font-black text-[#1e3a8a] sm:text-2xl">
+                        {seoBlock.risksTitle}
+                    </h2>
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                        {seoBlock.risks.map((item) => (
+                            <div
+                                key={item.problem}
+                                className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5"
+                            >
+                                <div className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">
+                                    Риск ниши
+                                </div>
+                                <h3 className="mb-2.5 text-sm font-black leading-snug text-[#1e3a8a]">
+                                    {item.problem}
+                                </h3>
+                                <p className="text-xs leading-snug text-slate-600">
+                                    {item.solution}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+                <div className="mb-12 space-y-10">
                     {subCategories.map((subCat) => {
                         const items = categoryServices.filter(
                             (s) => s.subCategory === subCat
@@ -241,7 +362,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                                                 <h3 className="mb-2 text-base font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                                     {service.title}
                                                 </h3>
-                                                <p className="line-clamp-2 text-xs leading-relaxed text-slate-600">
+                                                <p className="line-clamp-2 text-xs leading-snug text-slate-600">
                                                     {service.description}
                                                 </p>
                                             </div>
@@ -255,6 +376,27 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                         );
                     })}
                 </div>
+
+                <section className="mb-16 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                    <h2 className="mb-6 text-xl font-black text-[#1e3a8a] sm:text-2xl">
+                        Частые вопросы по направлению «{firstService.categoryName}»
+                    </h2>
+                    <div className="space-y-4">
+                        {seoBlock.faqs.map((faq) => (
+                            <div
+                                key={faq.question}
+                                className="rounded-2xl border border-slate-100 bg-slate-50/60 p-5"
+                            >
+                                <h3 className="mb-2 text-sm font-black text-[#1e3a8a] sm:text-base">
+                                    {faq.question}
+                                </h3>
+                                <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                                    {faq.answer}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
 
                 <section>
                     <ContactForm />
