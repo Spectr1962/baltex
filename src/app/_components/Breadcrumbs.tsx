@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { api } from "~/trpc/react";
 
 const ROUTE_LABELS: Record<string, string> = {
     services: "Услуги",
@@ -15,6 +17,18 @@ const ROUTE_LABELS: Record<string, string> = {
     manufacturing: "Производственные компании",
     infobusiness: "Инфобизнес и онлайн-школы",
     startups: "Стартапы и IT-проекты",
+    "vosstanovlenie-buhgalterskogo-ucheta":
+        "Восстановление бухгалтерского и налогового учёта с нуля",
+    "sverka-ens-i-otvet-na-trebovaniya-fns":
+        "Сверка с ЕНС и подготовка ответов на требования ФНС",
+    "sdacha-nulevoy-otchetnosti-ip-ooo":
+        "Подготовка и сдача нулевой отчётности для ИП и ООО",
+    "podgotovka-i-sdacha-kvartalnoy-otchetnosti":
+        "Подготовка и сдача квартальной и годовой отчётности",
+    "vybor-i-smena-sistemy-nalogooblozheniya":
+        "Выбор и безопасная смена системы налогообложения",
+    "kompleksnoe-buhgalterskoe-soprovozhdenie":
+        "Комплексное ведение бухгалтерии ИП и ООО под ключ",
     consultation: "Консультация",
     blog: "Блог и аналитика",
     contacts: "Контакты",
@@ -25,9 +39,36 @@ const ROUTE_LABELS: Record<string, string> = {
 interface BreadcrumbsProps {
     currentTitle?: string;
 }
-
 export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
     const pathname = usePathname();
+
+    const isServiceDetail =
+        Boolean(pathname?.startsWith("/services/")) &&
+        (pathname?.split("/").filter(Boolean).length ?? 0) >= 3;
+    const isBlogDetail =
+        Boolean(pathname?.startsWith("/blog/")) &&
+        (pathname?.split("/").filter(Boolean).length ?? 0) >= 2;
+
+    const { data: dbServices = [] } = api.services.getAll.useQuery(undefined, {
+        enabled: isServiceDetail,
+        staleTime: 60_000,
+    });
+
+    const { data: dbPosts = [] } = api.blog.getAll.useQuery(undefined, {
+        enabled: isBlogDetail,
+        staleTime: 60_000,
+    });
+
+    const dynamicSlugMap = useMemo(() => {
+        const map: Record<string, string> = {};
+        for (const s of dbServices) {
+            map[s.slug] = s.title;
+        }
+        for (const p of dbPosts) {
+            map[p.slug] = p.title;
+        }
+        return map;
+    }, [dbServices, dbPosts]);
 
     if (!pathname || pathname === "/") {
         return null;
@@ -35,7 +76,6 @@ export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
 
     const rawSegments = pathname.split("/").filter(Boolean);
 
-    // Пропускаем промежуточный технический сегмент "tasks", чтобы путь был короче и понятнее
     const visibleSegments = rawSegments
         .map((segment, index) => ({
             segment,
@@ -45,7 +85,7 @@ export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
 
     const crumbs = visibleSegments.map((item, index) => {
         const isLast = index === visibleSegments.length - 1;
-        let label = ROUTE_LABELS[item.segment];
+        let label = ROUTE_LABELS[item.segment] ?? dynamicSlugMap[item.segment];
         if (!label) {
             if (isLast && currentTitle) {
                 label = currentTitle;
@@ -93,7 +133,7 @@ export function Breadcrumbs({ currentTitle }: BreadcrumbsProps) {
                         <div key={item.href} className="flex items-center gap-2">
                             {idx > 0 && <span className="text-slate-300">/</span>}
                             {item.isLast ? (
-                                <span className="max-w-[340px] truncate font-bold text-[#1e3a8a]">
+                                <span className="max-w-[420px] truncate font-bold text-[#1e3a8a]">
                                     {item.label}
                                 </span>
                             ) : (
