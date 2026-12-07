@@ -71,24 +71,23 @@ export function MobileBottomNav() {
         const trackRect = track.getBoundingClientRect();
         const labelRect = activeLabel.getBoundingClientRect();
 
-        // Симметричный отступ 13px слева и справа от текста (как в iOS Tab Bar)
-        const horizontalPad = 13;
-        const minPillWidth = 68;
-        const rawWidth = Math.max(minPillWidth, labelRect.width + horizontalPad * 2);
+        const horizontalPad = 14;
+        const minPillWidth = Math.max(72, trackRect.width / NAV_ITEMS.length);
+        const width = Math.min(
+            trackRect.width,
+            Math.max(minPillWidth, labelRect.width + horizontalPad * 2)
+        );
         const labelCenter = labelRect.left - trackRect.left + labelRect.width / 2;
 
-        let left = labelCenter - rawWidth / 2;
-        let width = rawWidth;
+        let left = labelCenter - width / 2;
 
-        // Не выходим за левую и правую границы внутренней капсулы
-        if (left < 0) {
+        // У крайних пунктов прижимаем пилюлю к границе trackRef, чтобы отступ сверху, снизу и сбоку был строго 4px (p-1)
+        if (activeIndex === 0) {
             left = 0;
-        }
-        if (left + width > trackRect.width) {
-            left = Math.max(0, trackRect.width - width);
-            if (width > trackRect.width) {
-                width = trackRect.width;
-            }
+        } else if (activeIndex === NAV_ITEMS.length - 1) {
+            left = trackRect.width - width;
+        } else {
+            left = Math.max(0, Math.min(trackRect.width - width, left));
         }
 
         setPillStyle({ left, width });
@@ -103,13 +102,12 @@ export function MobileBottomNav() {
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[18px] md:hidden">
             <nav
                 aria-label="Нижнее мобильное меню"
-                className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center rounded-full border border-white/65 bg-white/55 p-0.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
+                className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center rounded-full border border-white/65 bg-white/55 p-1 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150"
             >
                 <div
                     ref={trackRef}
                     className="relative grid h-full w-full grid-cols-5 items-center"
                 >
-                    {/* Адаптивная активная «линза» с равными полями вокруг текста как в iOS */}
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-y-0 rounded-full bg-slate-900/[0.07] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
