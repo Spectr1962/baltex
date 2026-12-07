@@ -183,14 +183,14 @@ export function Header() {
 
     return (
         <>
-            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ */}
+            {/* 1. МОБИЛЬНАЯ ВЕРСИЯ: Высота h-[62px], идентичная нижнему меню */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] md:hidden">
-                <div className="pointer-events-auto relative flex h-14 w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
+                <div className="pointer-events-auto relative flex h-[62px] w-full max-w-md items-center justify-between rounded-full border border-white/75 bg-white/80 px-2.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl">
                     <Link
                         href="/"
-                        className={`absolute top-1/2 -translate-y-1/2 text-lg font-black tracking-tight text-[#1e3a8a] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled
+                        className={`absolute top-1/2 -translate-y-1/2 text-[19px] font-black tracking-tight text-[#1e3a8a] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled
                             ? "left-[50%] -translate-x-1/2"
-                            : "left-[5%] translate-x-0"
+                            : "left-[5.5%] translate-x-0"
                             }`}
                     >
                         БАЛТЭКС<span className="text-[#0070f3]">.</span>
@@ -200,7 +200,7 @@ export function Header() {
                         type="button"
                         onClick={() => setIsModalOpen(true)}
                         aria-label="Записаться на консультацию"
-                        className={`relative ml-auto flex items-center justify-center rounded-full bg-[#1e3a8a] font-bold text-white shadow-sm transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${isScrolled ? "h-10 w-10 px-0" : "h-10 px-4 text-xs"
+                        className={`relative ml-auto flex items-center justify-center rounded-full bg-[#1e3a8a] font-bold text-white shadow-sm transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${isScrolled ? "h-11 w-11 px-0" : "h-11 px-5 text-xs"
                             }`}
                     >
                         <span
@@ -210,7 +210,7 @@ export function Header() {
 
                         {isScrolled ? (
                             <svg
-                                className="relative z-10 h-4 w-4 shrink-0"
+                                className="relative z-10 h-[18px] w-[18px] shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -231,7 +231,7 @@ export function Header() {
                 </div>
             </header>
 
-            <div className="h-[84px] md:hidden" aria-hidden="true" />
+            <div className="h-[90px] md:hidden" aria-hidden="true" />
             {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ */}
             <header className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 md:flex">
                 <div
