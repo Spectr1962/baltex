@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
     SERVICE_TASK_CATEGORIES,
@@ -22,10 +22,51 @@ const QUICK_TAGS = [
     "ЕНС",
 ];
 
+const PLACEHOLDER_PHRASES = [
+    "налоги",
+    "ведение бухгалтерии",
+    "нулевая отчётность",
+    "восстановление учёта",
+    "защита по 115-ФЗ",
+    "оптимизация НДС",
+];
+
 export function ServicesSearchAndTasks({
     allUnifiedServices,
 }: ServicesSearchAndTasksProps) {
     const [query, setQuery] = useState("");
+    const [isFocused, setIsFocused] = useState(false);
+    const [phraseIndex, setPhraseIndex] = useState(0);
+    const [typedText, setTypedText] = useState("");
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    useEffect(() => {
+        if (query || isFocused) return;
+
+        const currentPhrase =
+            PLACEHOLDER_PHRASES[phraseIndex % PLACEHOLDER_PHRASES.length] ?? "";
+
+        let timeout: ReturnType<typeof setTimeout>;
+
+        if (!isDeleting && typedText.length < currentPhrase.length) {
+            timeout = setTimeout(() => {
+                setTypedText(currentPhrase.slice(0, typedText.length + 1));
+            }, 85);
+        } else if (!isDeleting && typedText.length === currentPhrase.length) {
+            timeout = setTimeout(() => {
+                setIsDeleting(true);
+            }, 1500);
+        } else if (isDeleting && typedText.length > 0) {
+            timeout = setTimeout(() => {
+                setTypedText(currentPhrase.slice(0, typedText.length - 1));
+            }, 45);
+        } else if (isDeleting && typedText.length === 0) {
+            setIsDeleting(false);
+            setPhraseIndex((prev) => (prev + 1) % PLACEHOLDER_PHRASES.length);
+        }
+
+        return () => clearTimeout(timeout);
+    }, [query, isFocused, phraseIndex, typedText, isDeleting]);
 
     const trimmedQuery = query.trim().toLowerCase();
 
@@ -39,6 +80,10 @@ export function ServicesSearchAndTasks({
             return words.every((w) => haystack.includes(w));
         });
     }, [allUnifiedServices, trimmedQuery]);
+    const dynamicPlaceholder = isFocused
+        ? "Введите запрос: например, НДС или восстановление..."
+        : `Поиск: ${typedText}|`;
+
     return (
         <section className="mb-20">
             <div className="mx-auto mb-10 max-w-3xl">
@@ -62,8 +107,10 @@ export function ServicesSearchAndTasks({
                     <input
                         type="search"
                         value={query}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setIsFocused(false)}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Поиск по услугам: например, НДС, нулевая отчётность, восстановление, 115-ФЗ..."
+                        placeholder={dynamicPlaceholder}
                         aria-label="Поиск по услугам"
                         className="h-14 w-full rounded-full border border-slate-200/90 bg-white pl-13 pr-12 text-base font-medium text-[#0f172a] shadow-sm transition-all placeholder:text-slate-400 focus:border-[#0070f3] focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
                     />
@@ -127,7 +174,7 @@ export function ServicesSearchAndTasks({
 
                     {filteredServices.length === 0 ? (
                         <div className="py-10 text-center">
-                            <p className="mb-4 text-sm font-medium text-slate-600">
+                            <p className="mb-4 text-sm font-medium leading-snug text-slate-600">
                                 По вашему запросу точных совпадений не найдено. Попробуйте изменить формулировку или опишите задачу на бесплатной консультации.
                             </p>
                             <div className="flex flex-wrap justify-center gap-3">
@@ -161,7 +208,7 @@ export function ServicesSearchAndTasks({
                                         <h3 className="mb-2 text-base font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                             {service.title}
                                         </h3>
-                                        <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
+                                        <p className="line-clamp-3 text-xs leading-snug text-slate-600">
                                             {service.description}
                                         </p>
                                     </div>
@@ -215,13 +262,13 @@ export function ServicesSearchAndTasks({
                                             {task.title}
                                         </h3>
 
-                                        <p className="mb-4 text-xs leading-relaxed text-slate-600">
+                                        <p className="mb-4 text-xs leading-snug text-slate-600">
                                             {task.description}
                                         </p>
                                     </div>
 
                                     <div>
-                                        <p className="mb-3 text-[11px] italic text-slate-400">
+                                        <p className="mb-3 text-[11px] italic leading-snug text-slate-400">
                                             «{task.problemHint}»
                                         </p>
                                         <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">

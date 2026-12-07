@@ -45,7 +45,7 @@ export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
     const allUnifiedServices = buildUnifiedServicesList(allServices);
-    // 1. МАРКЕТПЛЕЙСЫ (3 пакета + 4 популярные услуги)
+    // 1. МАРКЕТПЛЕЙСЫ
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
     );
@@ -58,7 +58,7 @@ export default async function ServicesPage() {
     }));
     const marketplacePopular = marketplaceServices.slice(0, 4);
 
-    // 2. ПРОИЗВОДСТВО (3 пакета + 4 популярные услуги)
+    // 2. ПРОИЗВОДСТВО
     const mfg = allServices.filter((s) => s.categorySlug === "manufacturing");
     const pickMfg = (indices: number[]) =>
         indices
@@ -104,7 +104,7 @@ export default async function ServicesPage() {
     ];
     const manufacturingPopular = pickMfg([0, 3, 7, 12]);
 
-    // 3. ИНФОБИЗНЕС (3 пакета + 4 популярные услуги)
+    // 3. ИНФОБИЗНЕС
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
         indices
@@ -150,7 +150,7 @@ export default async function ServicesPage() {
     ];
     const infobusinessPopular = pickInfo([2, 5, 8, 10]);
 
-    // 4. СТАРТАПЫ (3 пакета + 4 популярные услуги)
+    // 4. СТАРТАПЫ
     const startups = allServices.filter((s) => s.categorySlug === "startups");
     const pickStartups = (indices: number[]) =>
         indices
@@ -203,15 +203,14 @@ export default async function ServicesPage() {
                         <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
                             Экспертный консалтинг
                         </span>
-                        <h1 className="mb-5 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
+                        <h1 className="mb-4 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
                             Бухгалтерские и налоговые решения для бизнеса
                         </h1>
-                        <p className="text-lg font-normal leading-relaxed text-slate-600 sm:text-xl">
+                        <p className="text-lg font-normal leading-snug text-slate-600 sm:text-xl">
                             Воспользуйтесь поиском по задаче, выберите базовое направление или перейдите к углублённым отраслевым пакетам сопровождения.
                         </p>
                     </div>
 
-                    {/* ЖИВОЙ ПОИСКОВИК + 6 БАЗОВЫХ БИЗНЕС-РАЗДЕЛОВ */}
                     <ServicesSearchAndTasks
                         allUnifiedServices={allUnifiedServices}
                     />
@@ -226,7 +225,7 @@ export default async function ServicesPage() {
                                 <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение продавцов на маркетплейсах
                                 </h2>
-                                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
                                     Освободите время для масштабирования продаж и поиска новых товаров — мы возьмем на себя идеальную сверку отчетов площадок с 1С, защиту от блокировок и контроль реальной чистой прибыли.
                                 </p>
                             </div>
@@ -276,7 +275,7 @@ export default async function ServicesPage() {
                                                 <h4 className="mb-2 text-sm font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                                     {service.title}
                                                 </h4>
-                                                <p className="line-clamp-3 text-xs leading-relaxed text-slate-600">
+                                                <p className="line-clamp-3 text-xs leading-snug text-slate-600">
                                                     {service.description}
                                                 </p>
                                             </div>
@@ -299,7 +298,7 @@ export default async function ServicesPage() {
                                 <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение производственных компаний
                                 </h2>
-                                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
                                     Управляйте рентабельностью каждого цеха на основе точных цифр: наведем порядок в складских остатках, защитим вычеты по НДС и сделаем себестоимость продукции прозрачной.
                                 </p>
                             </div>
@@ -328,7 +327,7 @@ export default async function ServicesPage() {
                                 <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение инфобизнеса и онлайн-школ
                                 </h2>
-                                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
                                     Запускайте новые потоки и масштабируйте рекламные бюджеты без страха перед налоговыми проверками и блокировками счетов по 115-ФЗ — мы выстроим легальную архитектуру вашего проекта.
                                 </p>
                             </div>
@@ -357,7 +356,7 @@ export default async function ServicesPage() {
                                 <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение стартапов и IT-проектов
                                 </h2>
-                                <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
                                     Превращайте смелые идеи в устойчивый и инвестиционно привлекательный бизнес: держите под контролем Burn Rate, защищайте права на код и растите без кассовых разрывов.
                                 </p>
                             </div>
