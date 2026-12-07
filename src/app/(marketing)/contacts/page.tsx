@@ -4,19 +4,19 @@ import { ContactForm } from "~/app/_components/ContactForm";
 import { ContactsRequisitesClient } from "~/app/_components/ContactsRequisitesClient";
 
 export const metadata: Metadata = {
-    title: "Контакты, офис в Москве и реквизиты ООО «БАЛТЭКС»",
+    title: "Контакты и реквизиты онлайн-агентства ООО «БАЛТЭКС»",
     description:
-        "Контактный телефон +7 (965) 208-3-777, адрес офиса в Москва-Сити (Пресненская наб., д. 12), Telegram ведущего эксперта и реквизиты ООО «БАЛТЭКС» (ИНН 7816490602).",
+        "Онлайн-бухгалтерия и налоговый консалтинг по всей России. Контактный телефон +7 (965) 208-3-777, прямой чат в Telegram, ЭДО и реквизиты ООО «БАЛТЭКС» (ИНН 7816490602).",
 };
 
 const CONTACTS_FAQS = [
     {
-        question: "Нужно ли приезжать в офис в Москве для заключения договора?",
-        answer: "Нет, приезжать необязательно. Более 80% клиентов из Москвы, Санкт-Петербурга и регионов России подключаются полностью дистанционно: мы обмениваемся документами через ЭДО (Диадок, СБИС) и проводим встречи в Zoom или Telegram.",
+        question: "Как устроена работа с онлайн-агентством без визитов в офис?",
+        answer: "Все процессы полностью оцифрованы: мы заключаем договор и обмениваемся закрывающими документами через официальный ЭДО (Диадок, СБИС), подключаемся к вашей облачной 1С и поддерживаем связь в выделенном чате Telegram. Вам не нужно тратить время на поездки и бумажные архивы.",
     },
     {
-        question: "Как заказать пропуск в офисный центр в Москва-Сити?",
-        answer: "Если вы планируете личную встречу в офисе на Пресненской набережной, д. 12, предупредите нас за 2 часа по телефону +7 (965) 208-3-777 или в Telegram — мы заранее оформим гостевой пропуск (потребуется паспорт).",
+        question: "В каких регионах России вы сопровождаете бизнес?",
+        answer: "Мы работаем с компаниями и ИП из любого региона России — от Калининграда до Владивостока. Знаем региональные налоговые льготы по УСН и особенности работы местных инспекций ФНС.",
     },
     {
         question: "Как быстро отвечает специалист после отправки заявки или сообщения?",
@@ -35,13 +35,6 @@ export default function ContactsPage() {
             email: "baltex.ru@gmail.com",
             foundingDate: "2010",
             taxID: "7816490602",
-            address: {
-                "@type": "PostalAddress",
-                addressCountry: "RU",
-                addressLocality: "Москва",
-                streetAddress: "Пресненская набережная, д. 12",
-                postalCode: "123112",
-            },
             openingHoursSpecification: {
                 "@type": "OpeningHoursSpecification",
                 dayOfWeek: [
@@ -79,19 +72,17 @@ export default function ContactsPage() {
             />
 
             <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
-                {/* Главный блок контактов */}
                 <div className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
                     <span className="mb-4 inline-block rounded-full bg-[#1e3a8a]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
-                        Связь с экспертами
+                        Онлайн-агентство · Вся Россия
                     </span>
                     <h1 className="mb-4 text-3xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-5xl">
                         Контакты и реквизиты ООО «БАЛТЭКС»
                     </h1>
                     <p className="mb-8 max-w-3xl text-base leading-snug text-slate-600 sm:text-lg">
-                        Свяжитесь с нами удобным способом или отправьте техническое задание через форму ниже. Работаем с компаниями и ИП в Москве, Санкт-Петербурге и по всей России.
+                        Мы работаем полностью онлайн без привязки к офису: свяжитесь с нами удобным способом или отправьте техническое задание через форму ниже — ответим в течение 15 минут.
                     </p>
 
-                    {/* 4 быстрые карточки связи */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <a
                             href="tel:+79652083777"
@@ -142,72 +133,78 @@ export default function ContactsPage() {
 
                         <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5">
                             <div className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                                Офис в Москве
+                                Формат работы
                             </div>
                             <div className="mb-1 text-sm font-black leading-snug text-[#1e3a8a]">
-                                Пресненская наб., д. 12
+                                100% онлайн по всей РФ
                             </div>
                             <div className="text-xs text-slate-500">
-                                Москва-Сити, Башня Федерация
+                                ЭДО Диадок / СБИС · Облачная 1С
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Интерактивные реквизиты с копированием в 1 клик */}
                 <ContactsRequisitesClient />
-                {/* Карта проезда и информация о встречах */}
-                <section className="mb-12 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-                    <div className="grid grid-cols-1 lg:grid-cols-12">
-                        <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-5">
-                            <div>
-                                <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                                    Локация и формат работы
-                                </span>
-                                <h2 className="mb-3 text-2xl font-black tracking-tight text-[#1e3a8a]">
-                                    Как нас найти
-                                </h2>
-                                <p className="mb-5 text-sm leading-snug text-slate-600">
-                                    Наш головной офис расположен в деловом центре «Москва-Сити» по адресу: <strong>г. Москва, Пресненская набережная, д. 12</strong> (м. Деловой центр / Выставочная).
-                                </p>
-                                <ul className="space-y-2.5 text-xs leading-snug text-slate-600">
-                                    <li className="flex items-start gap-2">
-                                        <span className="font-bold text-[#0070f3]">
-                                            •
-                                        </span>
-                                        <span>
-                                            Личные встречи проводятся по предварительной записи с оформлением пропуска.
-                                        </span>
-                                    </li>
-                                    <li className="flex items-start gap-2">
-                                        <span className="font-bold text-[#0070f3]">
-                                            •
-                                        </span>
-                                        <span>
-                                            Для клиентов из других городов проводим видеовстречи и подключаем сопровождение онлайн за 1 день.
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
+                {/* Преимущества дистанционного формата */}
+                <section className="mb-12 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-10">
+                    <div className="mb-6 max-w-3xl">
+                        <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                            Удобство без лишних затрат
+                        </span>
+                        <h2 className="mb-2 text-2xl font-black tracking-tight text-[#1e3a8a]">
+                            Почему онлайн-формат выгоднее классического офиса
+                        </h2>
+                        <p className="text-sm leading-snug text-slate-600">
+                            Вы не переплачиваете за аренду дорогих квадратных метров — в стоимость входит только работа сильных бухгалтеров и налоговых юристов.
+                        </p>
+                    </div>
 
-                            <div className="mt-6 pt-4">
-                                <Link
-                                    href="/consultation"
-                                    className="inline-block rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-xs font-bold text-[#1e3a8a] transition-colors hover:bg-slate-100"
-                                >
-                                    Записаться на онлайн-встречу ➔
-                                </Link>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                                Быстрый старт
                             </div>
+                            <h3 className="mb-1.5 text-base font-black text-[#1e3a8a]">
+                                Подключение за 1 рабочий день
+                            </h3>
+                            <p className="text-xs leading-snug text-slate-600">
+                                Проводим видеовстречу, получаем доступ к 1С и настраиваем обмен документами за 24 часа из любого города.
+                            </p>
                         </div>
 
-                        <div className="min-h-[300px] bg-slate-100 lg:col-span-7">
-                            <iframe
-                                title="Карта проезда в офис ООО БАЛТЭКС — Москва, Пресненская набережная, д. 12"
-                                src="https://yandex.ru"
-                                className="h-full min-h-[320px] w-full border-0"
-                                loading="lazy"
-                            />
+                        <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                                Оперативность
+                            </div>
+                            <h3 className="mb-1.5 text-base font-black text-[#1e3a8a]">
+                                Выделенный чат в Telegram
+                            </h3>
+                            <p className="text-xs leading-snug text-slate-600">
+                                Главный бухгалтер и налоговый эксперт отвечают на вопросы за 15 минут без бюрократии и ожидания записи на приём.
+                            </p>
                         </div>
+
+                        <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                                Юридическая сила
+                            </div>
+                            <h3 className="mb-1.5 text-base font-black text-[#1e3a8a]">
+                                Официальный ЭДО и гарантии
+                            </h3>
+                            <p className="text-xs leading-snug text-slate-600">
+                                Все договоры, акты и ответственность за отсутствие штрафов подписываются квалифицированной электронной подписью.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="mt-6">
+                        <Link
+                            href="/consultation"
+                            className="inline-block rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-xs font-bold text-[#1e3a8a] transition-colors hover:bg-slate-100"
+                        >
+                            Записаться на онлайн-разбор задачи ➔
+                        </Link>
                     </div>
                 </section>
 
@@ -233,7 +230,6 @@ export default function ContactsPage() {
                     </div>
                 </section>
 
-                {/* Форма обратной связи */}
                 <section>
                     <ContactForm />
                 </section>
