@@ -8,6 +8,9 @@ import { Breadcrumbs } from "~/app/_components/Breadcrumbs";
 import { Footer } from "~/app/_components/Footer";
 import { MobileBottomNav } from "~/app/_components/MobileBottomNav";
 import { CookieConsentBanner } from "~/app/_components/CookieConsentBanner";
+import { Suspense } from "react";
+import { YandexMetrika } from "~/app/_components/YandexMetrika";
+
 
 export const metadata: Metadata = {
   title: {
@@ -58,6 +61,9 @@ export default function RootLayout({
           <CookieConsentBanner />
           <MobileBottomNav />
         </TRPCReactProvider>
+        <Suspense fallback={null}>
+          <YandexMetrika />
+        </Suspense>
       </body>
     </html>
   );

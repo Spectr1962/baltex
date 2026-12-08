@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { ConsultationModal } from "./ConsultationModal";
+import { reachYmGoal } from "./YandexMetrika";
 
 type EntityType = "ip" | "ooo";
 type TaxSystem = "usn6" | "usn15" | "usn_nds" | "osno";
@@ -62,12 +63,20 @@ export function ServicePriceCalculator() {
                             <div className="grid grid-cols-2 gap-3">
                                 <button
                                     type="button"
-                                    onClick={() => setEntity("ip")}
-                                    className={`rounded-2xl border px-4 py-3.5 text-left transition-all ${
-                                        entity === "ip"
+                                    onClick={() => {
+                                        reachYmGoal("calc_submit", {
+                                            entity,
+                                            tax,
+                                            employees,
+                                            operations,
+                                            monthlyPrice,
+                                        });
+                                        setIsModalOpen(true);
+                                    }}
+                                    className={`rounded-2xl border px-4 py-3.5 text-left transition-all ${entity === "ip"
                                             ? "border-[#0070f3] bg-[#0070f3]/8 text-[#1e3a8a] shadow-xs"
                                             : "border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-white"
-                                    }`}
+                                        }`}
                                 >
                                     <div className="text-sm font-black">ИП</div>
                                     <div className="text-[11px] text-slate-500">
@@ -78,11 +87,10 @@ export function ServicePriceCalculator() {
                                 <button
                                     type="button"
                                     onClick={() => setEntity("ooo")}
-                                    className={`rounded-2xl border px-4 py-3.5 text-left transition-all ${
-                                        entity === "ooo"
+                                    className={`rounded-2xl border px-4 py-3.5 text-left transition-all ${entity === "ooo"
                                             ? "border-[#0070f3] bg-[#0070f3]/8 text-[#1e3a8a] shadow-xs"
                                             : "border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-white"
-                                    }`}
+                                        }`}
                                 >
                                     <div className="text-sm font-black">ООО</div>
                                     <div className="text-[11px] text-slate-500">
@@ -103,11 +111,10 @@ export function ServicePriceCalculator() {
                                         key={opt.id}
                                         type="button"
                                         onClick={() => setTax(opt.id)}
-                                        className={`rounded-2xl border px-4 py-3 text-left text-xs font-bold transition-all sm:text-sm ${
-                                            tax === opt.id
+                                        className={`rounded-2xl border px-4 py-3 text-left text-xs font-bold transition-all sm:text-sm ${tax === opt.id
                                                 ? "border-[#0070f3] bg-[#0070f3]/8 text-[#1e3a8a] shadow-xs"
                                                 : "border-slate-200 bg-slate-50/70 text-slate-600 hover:bg-white"
-                                        }`}
+                                            }`}
                                     >
                                         {opt.label}
                                     </button>
