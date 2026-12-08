@@ -99,41 +99,57 @@ export function PwaInstallBanner() {
                     height={48}
                     className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-sm"
                 />
-                <div className="flex-1 pr-5">
-                    <div className="mb-1 text-sm font-black text-[#1e3a8a]">
-                        Установите приложение «БАЛТЭКС»
-                    </div>
 
+                <div className="flex-1 pr-6">
+                    {/* 1-я строка */}
+                    <div className="text-sm font-black leading-tight text-[#1e3a8a]">
+                        БАЛТЭКС
+                    </div>
+                    {/* 2-я строка */}
+                    <div className="mb-2 text-xs font-bold text-slate-800">
+                        Установите приложение
+                    </div>
                     {isIos ? (
-                        <p className="text-xs leading-snug text-slate-600">
-                            Нажмите внизу браузера кнопку{" "}
-                            <span className="inline-flex items-center gap-1 rounded-md bg-[#1e3a8a]/8 px-1.5 py-0.5 font-bold text-[#1e3a8a]">
-                                <span>Поделиться</span>
-                                <svg
-                                    className="h-3.5 w-3.5 shrink-0 text-[#1e3a8a]"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth={2.2}
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M12 3v12" />
-                                    <path d="m8 7 4-4 4 4" />
-                                    <path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
-                                </svg>
-                            </span>{" "}
-                            и выберите{" "}
-                            <span className="font-bold text-[#1e3a8a]">
-                                «На экран „Домой“»
-                            </span>{" "}
-                            — бухгалтерия и консультант будут всегда под рукой.
-                        </p>
+                        <div className="space-y-1.5 text-xs leading-snug text-slate-600">
+                            {/* 3-я строка */}
+                            <div>
+                                1. Нажмите внизу браузера кнопку{" "}
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#1e3a8a]/8 px-1.5 py-0.5 font-bold text-[#1e3a8a]">
+                                    <span>Поделиться</span>
+                                    <svg
+                                        className="h-3.5 w-3.5 shrink-0 text-[#1e3a8a]"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={2.2}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M12 3v12" />
+                                        <path d="m8 7 4-4 4 4" />
+                                        <path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
+                                    </svg>
+                                </span>
+                            </div>
+
+                            {/* 4-я строка */}
+                            <div>
+                                2. Выберите{" "}
+                                <span className="inline-flex items-center rounded-md bg-[#1e3a8a]/8 px-1.5 py-0.5 font-bold text-[#1e3a8a]">
+                                    На экран «Домой»
+                                </span>
+                            </div>
+
+                            {/* 5-я строка */}
+                            <div className="pt-0.5 text-[11px] text-slate-500">
+                                Бухгалтерия и консультант будут всегда под рукой.
+                            </div>
+                        </div>
                     ) : (
                         <>
                             <p className="mb-3 text-xs leading-snug text-slate-600">
-                                Добавьте иконку на экран «Домой» для быстрого доступа к расчёту налогов, базе знаний и чату с экспертом.
+                                Добавьте иконку на экран «Домой» — бухгалтерия и консультант будут всегда под рукой.
                             </p>
                             <button
                                 type="button"
@@ -146,14 +162,26 @@ export function PwaInstallBanner() {
                     )}
                 </div>
 
-                {/* Кнопка закрытия */}
+                {/* Кнопка закрытия в стиле Apple (iOS close button) */}
                 <button
                     type="button"
                     onClick={handleDismiss}
                     aria-label="Закрыть подсказку"
-                    className="absolute right-3.5 top-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-400 transition-colors hover:bg-slate-200 hover:text-[#1e3a8a]"
+                    className="absolute right-3.5 top-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-200/75 text-slate-500 backdrop-blur-md transition-all hover:bg-slate-200 hover:text-slate-700 active:scale-90"
                 >
-                    ✕
+                    <svg
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
                 </button>
             </div>
         </div>
