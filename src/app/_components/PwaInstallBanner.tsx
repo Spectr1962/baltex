@@ -107,8 +107,22 @@ export function PwaInstallBanner() {
                     {isIos ? (
                         <p className="text-xs leading-snug text-slate-600">
                             Нажмите внизу браузера кнопку{" "}
-                            <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 font-bold text-[#1e3a8a]">
-                                Поделиться ⍐
+                            <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-bold text-[#0070f3]">
+                                <span>Поделиться</span>
+                                <svg
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth={2.2}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 3v12" />
+                                    <path d="m8 7 4-4 4 4" />
+                                    <path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
+                                </svg>
                             </span>{" "}
                             и выберите{" "}
                             <span className="font-bold text-[#1e3a8a]">
