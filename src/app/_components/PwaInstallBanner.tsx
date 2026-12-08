@@ -19,13 +19,11 @@ export function PwaInstallBanner() {
     useEffect(() => {
         if (typeof window === "undefined") return;
 
-        // 1. Проверяем, не открыто ли уже как установленное приложение
         const isStandalone =
             window.matchMedia("(display-mode: standalone)").matches ||
             Boolean((window.navigator as { standalone?: boolean }).standalone);
         if (isStandalone) return;
 
-        // 2. Проверяем, не закрывал ли пользователь баннер недавно
         try {
             const dismissedAt = window.localStorage.getItem(DISMISS_KEY);
             if (dismissedAt) {
@@ -37,20 +35,17 @@ export function PwaInstallBanner() {
             // Игнорируем в приватном режиме
         }
 
-        // 3. Определяем iOS (iPhone / iPad)
         const ua = window.navigator.userAgent;
         const iosDevice =
             /iPad|iPhone|iPod/.test(ua) &&
             !(window as unknown as { MSStream?: unknown }).MSStream;
         setIsIos(iosDevice);
 
-        // Для iOS показываем подсказку через 6 секунд
         let iosTimer: ReturnType<typeof setTimeout> | undefined;
         if (iosDevice) {
             iosTimer = setTimeout(() => setIsVisible(true), 6000);
         }
 
-        // Для Android / Chrome ловим системное событие установки
         const handleBeforeInstall = (e: Event) => {
             e.preventDefault();
             setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -67,7 +62,6 @@ export function PwaInstallBanner() {
             );
         };
     }, []);
-
     const handleDismiss = () => {
         try {
             window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
@@ -86,20 +80,25 @@ export function PwaInstallBanner() {
         }
         setDeferredPrompt(null);
     };
+
     if (!isVisible) return null;
 
     return (
         <div
             role="region"
             aria-label="Установка приложения БАЛТЭКС"
-            className="fixed inset-x-0 bottom-24 z-40 flex justify-center px-4 md:bottom-6"
+            className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 md:top-28"
         >
             <div className="relative flex w-full max-w-md items-start gap-3.5 rounded-3xl border border-white/85 bg-white/95 p-4 shadow-[0_18px_48px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:max-w-lg sm:p-5">
-                {/* Фирменная иконка приложения */}
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1e3a8a] text-sm font-black tracking-tight text-white shadow-sm">
-                    Б<span className="text-[#0070f3]">.</span>
-                </div>
-
+                {/* Фирменная иконка приложения из папки public */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src="/icon-192x192.png?v=2"
+                    alt="Логотип приложения БАЛТЭКС"
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-sm"
+                />
                 <div className="flex-1 pr-5">
                     <div className="mb-1 text-sm font-black text-[#1e3a8a]">
                         Установите приложение «БАЛТЭКС»
