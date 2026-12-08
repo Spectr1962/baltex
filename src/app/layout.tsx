@@ -32,6 +32,9 @@ export const metadata: Metadata = {
     description:
       "Бухгалтерский аутсорсинг, оптимизация налогов, защита счетов по 115-ФЗ и сопровождение бизнеса по всей России с 100% финансовой гарантией.",
   },
+  verification: {
+    yandex: "8016276be3b9f306",
+  },
 };
 
 export const viewport: Viewport = {
