@@ -17,6 +17,18 @@ export const metadata: Metadata = {
   description:
     "Профессиональный бухгалтерский аутсорсинг и налоговый консалтинг для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
+  metadataBase: new URL("https://baltexx.ru"),
+  alternates: {
+    canonical: "./",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "ООО «БАЛТЭКС»",
+    title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса",
+    description:
+      "Бухгалтерский аутсорсинг, оптимизация налогов, защита счетов по 115-ФЗ и сопровождение бизнеса по всей России с 100% финансовой гарантией.",
+  },
 };
 
 export const viewport: Viewport = {
