@@ -10,6 +10,7 @@ import { MobileBottomNav } from "~/app/_components/MobileBottomNav";
 import { CookieConsentBanner } from "~/app/_components/CookieConsentBanner";
 import { Suspense } from "react";
 import { YandexMetrika } from "~/app/_components/YandexMetrika";
+import { PwaInstallBanner } from "~/app/_components/PwaInstallBanner";
 
 
 export const metadata: Metadata = {
@@ -70,6 +71,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
           <CookieConsentBanner />
+          <PwaInstallBanner />
           <MobileBottomNav />
         </TRPCReactProvider>
         <Suspense fallback={null}>
