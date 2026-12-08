@@ -19,7 +19,15 @@ export const metadata: Metadata = {
   },
   description:
     "Профессиональный бухгалтерский аутсорсинг и налоговый консалтинг для маркетплейсов, производственных компаний, инфобизнеса и стартапов.",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  icons: {
+    icon: [
+      { url: "/icon-192x192.png", type: "image/png" },
+      { url: "/icon-512x512.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icon-192x192.png",
+  },
+
   metadataBase: new URL("https://baltexx.ru"),
   alternates: {
     canonical: "./",
