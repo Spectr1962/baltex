@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
-        name: "Baltex — Бухгалтерское Агентство",
-        short_name: "Baltex",
+        name: "БАЛТЭКС — Бухгалтерское Агентство",
+        short_name: "БАЛТЭКС",
         description: "Экспертный бухгалтерский учет и налоговая безопасность для бизнеса",
         start_url: "/",
         display: "standalone", // Запускает сайт как нативное приложение (без шапки браузера)
