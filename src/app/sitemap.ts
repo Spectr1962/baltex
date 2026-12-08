@@ -1,50 +1,128 @@
-import { type MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { api } from "~/trpc/server";
+import {
+    SERVICE_TASK_CATEGORIES,
+    UNIVERSAL_SERVICES,
+} from "./(marketing)/services/_data/service-tasks";
+import { EDITORIAL_POSTS } from "./(marketing)/blog/_data/blog-posts";
 
-// ИСПРАВЛЕНО: Инструктируем Next.js собирать эту страницу динамически, 
-// что позволит tRPC безопасно считывать headers во время обращения робота
-export const dynamic = "force-dynamic";
+const BASE_URL = "https://baltexx.ru";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = "https://baltex.ru"; // ЗАМЕНИТЕ НА ВАШ РЕАЛЬНЫЙ ДОМЕН
+    const now = new Date();
 
-    // 1. Статические страницы сайта
-    const staticPages: MetadataRoute.Sitemap = [
-        { url: `${baseUrl}`, lastModified: new Date(), changeFrequency: "daily", priority: 1.0 },
-        { url: `${baseUrl}/services`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-        { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-        { url: `${baseUrl}/clients`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-        { url: `${baseUrl}/prices`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
-        { url: `${baseUrl}/contacts`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
+    const staticRoutes: MetadataRoute.Sitemap = [
+        {
+            url: BASE_URL,
+            lastModified: now,
+            changeFrequency: "weekly",
+            priority: 1.0,
+        },
+        {
+            url: `${BASE_URL}/services`,
+            lastModified: now,
+            changeFrequency: "weekly",
+            priority: 0.95,
+        },
+        {
+            url: `${BASE_URL}/consultation`,
+            lastModified: now,
+            changeFrequency: "monthly",
+            priority: 0.9,
+        },
+        {
+            url: `${BASE_URL}/blog`,
+            lastModified: now,
+            changeFrequency: "daily",
+            priority: 0.85,
+        },
+        {
+            url: `${BASE_URL}/contacts`,
+            lastModified: now,
+            changeFrequency: "monthly",
+            priority: 0.8,
+        },
+        {
+            url: `${BASE_URL}/privacy`,
+            lastModified: now,
+            changeFrequency: "yearly",
+            priority: 0.3,
+        },
+        {
+            url: `${BASE_URL}/personal-data`,
+            lastModified: now,
+            changeFrequency: "yearly",
+            priority: 0.3,
+        },
     ];
 
-    // 2. Динамические страницы Услуг из tRPC-роутера
-    let servicePages: MetadataRoute.Sitemap = [];
-    try {
-        const services = await api.services.getAll();
-        servicePages = services.map((service) => ({
-            url: `${baseUrl}/services/${service.categorySlug}/${service.slug}`,
-            lastModified: new Date(),
+    const taskCategoryRoutes: MetadataRoute.Sitemap =
+        SERVICE_TASK_CATEGORIES.map((task) => ({
+            url: `${BASE_URL}/services/${task.slug}`,
+            lastModified: now,
             changeFrequency: "weekly",
+            priority: 0.85,
+        }));
+
+    const universalServiceRoutes: MetadataRoute.Sitemap =
+        UNIVERSAL_SERVICES.map((srv) => ({
+            url: `${BASE_URL}/services/${srv.taskSlug}/${srv.slug}`,
+            lastModified: now,
+            changeFrequency: "monthly",
             priority: 0.8,
         }));
-    } catch (error) {
-        console.error("Ошибка при получении услуг для sitemap:", error);
-    }
+    const [dbServices, dbPosts] = await Promise.all([
+        api.services.getAll(),
+        api.blog.getAll(),
+    ]);
 
-    // 3. Динамические страницы Блога из tRPC-роутера
-    let blogPages: MetadataRoute.Sitemap = [];
-    try {
-        const posts = await api.blog.getAll();
-        blogPages = posts.map((post) => ({
-            url: `${baseUrl}/blog/${post.categorySlug}/${post.slug}`,
-            lastModified: new Date(),
+    const industrySlugs = Array.from(
+        new Set(dbServices.map((s) => s.categorySlug))
+    );
+
+    const industryCategoryRoutes: MetadataRoute.Sitemap = industrySlugs.map(
+        (slug) => ({
+            url: `${BASE_URL}/services/${slug}`,
+            lastModified: now,
+            changeFrequency: "weekly",
+            priority: 0.85,
+        })
+    );
+
+    const dbServiceRoutes: MetadataRoute.Sitemap = dbServices.map((srv) => ({
+        url: `${BASE_URL}/services/${srv.categorySlug}/${srv.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.75,
+    }));
+
+    const editorialBlogRoutes: MetadataRoute.Sitemap = EDITORIAL_POSTS.map(
+        (post) => ({
+            url: `${BASE_URL}/blog/${post.slug}`,
+            lastModified: new Date(post.publishedAt),
             changeFrequency: "monthly",
-            priority: 0.6,
-        }));
-    } catch (error) {
-        console.error("Ошибка при получении статей блога для sitemap:", error);
-    }
+            priority: 0.75,
+        })
+    );
 
-    return [...staticPages, ...servicePages, ...blogPages];
+    const editorialSlugs = new Set(EDITORIAL_POSTS.map((p) => p.slug));
+
+    const dbBlogRoutes: MetadataRoute.Sitemap = dbPosts
+        .filter((p) => !editorialSlugs.has(p.slug))
+        .map((post) => ({
+            url: `${BASE_URL}/blog/${post.slug}`,
+            lastModified: now,
+            changeFrequency: "monthly",
+            priority: 0.7,
+        }));
+
+    return [
+        ...staticRoutes,
+        ...taskCategoryRoutes,
+        ...industryCategoryRoutes,
+        ...universalServiceRoutes,
+        ...dbServiceRoutes,
+        ...editorialBlogRoutes,
+        ...dbBlogRoutes,
+    ];
 }

@@ -116,7 +116,7 @@ export function Footer() {
 
                             <div className="pt-1">
                                 <a
-                                    href="https://t.me"
+                                    href="https://t.me/Ludmila_Kurakova"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070f3]/10 px-3.5 py-2 text-xs font-bold text-[#0070f3] transition-colors hover:bg-[#0070f3] hover:text-white"

@@ -11,6 +11,7 @@ import {
     buildUnifiedServicesList,
 } from "./(marketing)/services/_data/service-tasks";
 import { EDITORIAL_POSTS } from "./(marketing)/blog/_data/blog-posts";
+import { ServicePriceCalculator } from "~/app/_components/ServicePriceCalculator";
 
 export const metadata: Metadata = {
     title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -324,6 +325,10 @@ export default async function HomePage() {
                             ))}
                         </div>
                     </section>
+                    
+                    {/* Калькулятор */}
+                    <ServicePriceCalculator />
+
                     {/* 4. РЕАЛЬНЫЕ КЕЙСЫ И РЕЗУЛЬТАТЫ КЛИЕНТОВ */}
                     <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
                         <div className="mb-8 max-w-3xl">

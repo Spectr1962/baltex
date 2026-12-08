@@ -12,15 +12,16 @@ interface BlogPostPageProps {
 }
 
 function formatDateRu(isoDate: string): string {
-    try {
-        return new Date(isoDate).toLocaleDateString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        });
-    } catch {
+    if (!isoDate?.trim()) return "2026 г.";
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) {
         return isoDate;
     }
+    return parsed.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
 }
 
 export async function generateMetadata({

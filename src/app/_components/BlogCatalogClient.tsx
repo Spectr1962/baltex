@@ -33,16 +33,18 @@ const BADGE_STYLES: Record<UnifiedBlogCard["badgeTone"], string> = {
 };
 
 function formatDateRu(isoDate: string): string {
-    try {
-        return new Date(isoDate).toLocaleDateString("ru-RU", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        });
-    } catch {
+    if (!isoDate?.trim()) return "2026 г.";
+    const parsed = new Date(isoDate);
+    if (Number.isNaN(parsed.getTime())) {
         return isoDate;
     }
+    return parsed.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
 }
+
 export function BlogCatalogClient({ posts }: BlogCatalogClientProps) {
     const [activeCategory, setActiveCategory] = useState<BlogCategoryId>("all");
     const [query, setQuery] = useState("");

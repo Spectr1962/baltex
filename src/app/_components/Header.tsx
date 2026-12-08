@@ -176,7 +176,7 @@ const NAV_ITEMS: DesktopNavItem[] = [
                 desc: "ИНН, ОГРН, ЭДО и копирование в 1 клик",
             },
             {
-                href: "https://t.me",
+                href: "https://t.me/Ludmila_Kurakova",
                 label: "Написать в Telegram",
                 desc: "Прямой чат с ведущим экспертом",
             },

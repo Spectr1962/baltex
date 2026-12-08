@@ -7,6 +7,7 @@ import { Header } from "~/app/_components/Header";
 import { Breadcrumbs } from "~/app/_components/Breadcrumbs";
 import { Footer } from "~/app/_components/Footer";
 import { MobileBottomNav } from "~/app/_components/MobileBottomNav";
+import { CookieConsentBanner } from "~/app/_components/CookieConsentBanner";
 
 export const metadata: Metadata = {
   title: {
@@ -42,6 +43,7 @@ export default function RootLayout({
           <Breadcrumbs />
           <main className="flex-1">{children}</main>
           <Footer />
+          <CookieConsentBanner />
           <MobileBottomNav />
         </TRPCReactProvider>
       </body>
