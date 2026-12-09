@@ -168,42 +168,43 @@ export default async function HomePage() {
 
         <div className="container mx-auto max-w-6xl px-6 pt-6 pb-16 sm:pt-10 sm:pb-24">
           {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК ПО ВСЕМУ ПРИЛОЖЕНИЮ */}
-          <section className="mb-20 rounded-[2rem] border border-slate-200/80 bg-white p-8 text-center shadow-sm sm:p-14">
-            <span className="mb-5 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
-              Онлайн-агентство · Работаем по всей России с 2010 года
-            </span>
-
-            <h1 className="mx-auto mb-5 max-w-4xl text-3xl font-black leading-[1.08] tracking-tight text-[#1e3a8a] sm:text-5xl lg:text-[54px]">
-              Бухгалтерский аутсорсинг и налоговая безопасность вашего бизнеса
+          <section className="mb-14 pt-1 text-center sm:mb-20 sm:pt-6">
+            <h1 className="mx-auto mb-3.5 max-w-4xl text-[26px] font-black leading-[1.14] tracking-tight text-[#1e3a8a] sm:mb-5 sm:text-5xl lg:text-[54px]">
+              Бухгалтерский{" "}
+              <span className="text-[#0070f3]">аутсорсинг</span> и
+              налоговая{" "}
+              <span className="text-[#0070f3]">безопасность</span>{" "}
+              вашего бизнеса
             </h1>
 
-            <p className="mx-auto mb-8 max-w-2xl text-base font-normal leading-snug text-slate-600 sm:text-xl">
+            <p className="mx-auto mb-6 max-w-2xl text-sm font-normal leading-snug text-slate-600 sm:mb-8 sm:text-xl">
               Берём на себя 1С, расчёт налогов, сдачу отчётности и защиту счетов по 115-ФЗ с полной финансовой гарантией по договору.
             </p>
 
             {/* Глобальный поисковик по услугам, новостям и акциям */}
-            <div className="mb-8">
+            <div className="mb-6 sm:mb-8">
               <GlobalSiteSearch entries={searchEntries} />
             </div>
 
-            <div className="mb-10 flex flex-col justify-center gap-3.5 sm:flex-row">
+            {/* Кнопки-пилюли по стандартам Apple HIG */}
+            <div className="mb-9 flex flex-wrap items-center justify-center gap-3 sm:mb-12">
               <Link
                 href="/consultation"
-                className="rounded-xl bg-[#1e3a8a] px-8 py-4 text-sm font-bold text-white shadow-md transition-all hover:bg-[#172554]"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#172554] active:scale-95"
               >
-                Получить бесплатный экспресс-разбор
+                Экспресс-разбор
               </Link>
               <Link
                 href="/services"
-                className="rounded-xl border border-slate-200 bg-slate-50/80 px-8 py-4 text-sm font-bold text-[#1e3a8a] transition-all hover:bg-slate-100"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-[#1e3a8a] shadow-2xs transition-all hover:bg-slate-50 active:scale-95"
               >
-                Смотреть все услуги и тарифы
+                Все услуги
               </Link>
             </div>
 
-            {/* 4 фактора доверия (E-E-A-T) */}
-            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-8 sm:grid-cols-4">
-              <div>
+            {/* Слайдер фактов доверия (свайп на мобильных / 4 колонки на десктопе) */}
+            <div className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
+              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
                 <div className="text-2xl font-black text-[#1e3a8a] sm:text-3xl">
                   16 лет
                 </div>
@@ -211,7 +212,8 @@ export default async function HomePage() {
                   опыта защиты бизнеса с 2010 г.
                 </div>
               </div>
-              <div>
+
+              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
                 <div className="text-2xl font-black text-[#0070f3] sm:text-3xl">
                   100%
                 </div>
@@ -219,7 +221,8 @@ export default async function HomePage() {
                   финансовая гарантия от штрафов
                 </div>
               </div>
-              <div>
+
+              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
                 <div className="text-2xl font-black text-[#1e3a8a] sm:text-3xl">
                   1 день
                 </div>
@@ -227,7 +230,8 @@ export default async function HomePage() {
                   подключение и экспресс-аудит 1С
                 </div>
               </div>
-              <div>
+
+              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
                 <div className="text-2xl font-black text-[#0070f3] sm:text-3xl">
                   15 мин
                 </div>
@@ -237,6 +241,7 @@ export default async function HomePage() {
               </div>
             </div>
           </section>
+
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ */}
           <section className="mb-20">
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
