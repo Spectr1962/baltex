@@ -73,12 +73,12 @@ function AnimatedMetricCard({
         }
 
         let rafId: number;
-        const duration = 950;
+        const duration = 1450;
         const start = performance.now();
 
         const step = (now: number) => {
             const progress = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
+            const eased = 1 - Math.pow(1 - progress, 5);
             setDisplayValue(Math.round(eased * item.target));
 
             if (progress < 1) {
@@ -118,7 +118,7 @@ export function TrustMetricsSlider() {
         if (isPaused) return;
         const timer = setInterval(() => {
             setActiveIndex((prev) => (prev + 1) % METRICS.length);
-        }, 3600);
+        }, 3800);
         return () => clearInterval(timer);
     }, [isPaused]);
 
