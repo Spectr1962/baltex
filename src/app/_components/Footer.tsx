@@ -147,6 +147,12 @@ export function Footer() {
                         >
                             Обработка персональных данных
                         </Link>
+                        <Link
+                            href="/terms"
+                            className="transition-colors hover:text-[#0070f3]"
+                        >
+                            Правила пользования сайтом
+                        </Link>
                     </div>
                 </div>
             </div>

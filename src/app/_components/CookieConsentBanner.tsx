@@ -39,12 +39,19 @@ export function CookieConsentBanner() {
         >
             <div className="flex w-full max-w-4xl flex-col items-start justify-between gap-4 rounded-3xl border border-white/85 bg-white/92 p-4 shadow-[0_16px_44px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:flex-row sm:items-center sm:px-6">
                 <p className="text-xs leading-snug text-slate-600">
-                    Мы используем файлы cookie и сервисы веб-аналитики для улучшения работы сайта. Продолжая пользоваться сайтом, вы соглашаетесь с{" "}
+                    Мы используем файлы cookie и сервис аналитики «Яндекс.Метрика» для корректной работы сайта и анализа посещаемости. Продолжая пользоваться сайтом, вы соглашаетесь с{" "}
                     <Link
                         href="/privacy"
                         className="font-bold text-[#0070f3] underline-offset-2 hover:underline"
                     >
                         Политикой конфиденциальности
+                    </Link>{" "}
+                    и{" "}
+                    <Link
+                        href="/terms"
+                        className="font-bold text-[#0070f3] underline-offset-2 hover:underline"
+                    >
+                        Правилами пользования сайтом
                     </Link>
                     .
                 </p>
