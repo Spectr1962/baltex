@@ -13,6 +13,7 @@ import {
 import { EDITORIAL_POSTS } from "./(marketing)/blog/_data/blog-posts";
 import { ServicePriceCalculator } from "~/app/_components/ServicePriceCalculator";
 import { ClientReviewsSection } from "~/app/_components/ClientReviewsSection";
+import { TrustMetricsSlider } from "~/app/_components/TrustMetricsSlider";
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -202,44 +203,8 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {/* Слайдер фактов доверия (свайп на мобильных / 4 колонки на десктопе) */}
-            <div className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
-              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
-                <div className="text-2xl font-black text-[#1e3a8a] sm:text-3xl">
-                  16 лет
-                </div>
-                <div className="mt-1 text-xs font-medium text-slate-500">
-                  опыта защиты бизнеса с 2010 г.
-                </div>
-              </div>
-
-              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
-                <div className="text-2xl font-black text-[#0070f3] sm:text-3xl">
-                  100%
-                </div>
-                <div className="mt-1 text-xs font-medium text-slate-500">
-                  финансовая гарантия от штрафов
-                </div>
-              </div>
-
-              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
-                <div className="text-2xl font-black text-[#1e3a8a] sm:text-3xl">
-                  1 день
-                </div>
-                <div className="mt-1 text-xs font-medium text-slate-500">
-                  подключение и экспресс-аудит 1С
-                </div>
-              </div>
-
-              <div className="min-w-[200px] shrink-0 snap-center rounded-2xl border border-slate-200/70 bg-white/80 px-5 py-4 text-left shadow-2xs backdrop-blur-sm sm:min-w-0 sm:text-center">
-                <div className="text-2xl font-black text-[#0070f3] sm:text-3xl">
-                  15 мин
-                </div>
-                <div className="mt-1 text-xs font-medium text-slate-500">
-                  среднее время ответа эксперта
-                </div>
-              </div>
-            </div>
+            {/* Зацикленный слайдер доверия с динамическими цифрами */}
+            <TrustMetricsSlider />
           </section>
 
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ */}

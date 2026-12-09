@@ -21,19 +21,21 @@ const QUICK_SEARCH_TAGS = [
     "115-ФЗ",
     "Wildberries",
     "Восстановление учёта",
-    "Нулевая отчётность",
+    "Сдача отчётности",
     "Акция",
     "Самозанятые",
 ];
 
 const TYPEWRITER_EXAMPLES = [
+    "получить консультацию",
+    "экспресс-аудит",
     "налоги и оптимизация УСН",
     "учёт продаж на Wildberries и Ozon",
     "разблокировка счёта по 115-ФЗ",
     "восстановление базы 1С",
-    "сдача нулевой отчётности",
     "скидка 30% на первый месяц",
 ];
+
 export function GlobalSiteSearch({ entries }: GlobalSiteSearchProps) {
     const [query, setQuery] = useState("");
     const [isFocused, setIsFocused] = useState(false);
