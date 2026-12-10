@@ -168,20 +168,20 @@ export function TaskCardsSlider() {
     const stepPercent = 100 / cardsPerView;
     const totalPositions = maxStartIndex + 1;
     return (
-        <section className="mb-20 w-full overflow-hidden">
-            <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
+        <section className="mb-16 w-full overflow-hidden sm:mb-20">
+            <div className="mb-3.5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-end">
                 <div>
-                    <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-xs">
                         Понятные решения для собственника
                     </span>
-                    <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                    <h2 className="text-[22px] font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-4xl">
                         Какую задачу нужно решить прямо сейчас?
                     </h2>
                 </div>
 
                 <Link
                     href="/services"
-                    className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
+                    className="text-xs font-bold text-[#0070f3] hover:text-[#1e3a8a] sm:text-sm"
                 >
                     Все услуги ➔
                 </Link>
@@ -293,8 +293,8 @@ export function TaskCardsSlider() {
                                 aria-label={`Перейти к позиции ${idx + 1}`}
                                 onClick={() => goToSlide(idx)}
                                 className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${isSelected
-                                        ? "w-7 bg-slate-200/90"
-                                        : "w-2 bg-slate-200/90 hover:bg-slate-300"
+                                    ? "w-7 bg-slate-200/90"
+                                    : "w-2 bg-slate-200/90 hover:bg-slate-300"
                                     }`}
                             >
                                 {isSelected && (
