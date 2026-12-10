@@ -207,7 +207,7 @@ export default async function HomePage() {
             <TrustMetricsSlider />
           </section>
 
-          {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ */}
+          {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ (С 3D-ИКОНКАМИ В СТИЛЕ Т-БАНКА) */}
           <section className="mb-20">
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
@@ -231,22 +231,32 @@ export default async function HomePage() {
                 <Link
                   key={task.slug}
                   href={`/services/${task.slug}`}
-                  className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:border-[#0070f3]/40 hover:shadow-md"
+                  className="group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:min-h-[215px] sm:p-7"
                 >
-                  <div>
-                    <span className="mb-3 inline-block rounded-full bg-[#1e3a8a]/8 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+                  <div className="relative z-10 max-w-[66%]">
+                    <span className="mb-2.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
                       {task.badge}
                     </span>
-                    <h3 className="mb-2 text-lg font-black leading-snug text-[#1e3a8a] group-hover:text-[#0070f3]">
+                    <h3 className="mb-2 text-lg font-black leading-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-xl">
                       {task.title}
                     </h3>
-                    <p className="mb-4 text-xs leading-snug text-slate-600">
+                    <p className="line-clamp-3 text-xs leading-snug text-slate-600">
                       {task.description}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-[#0070f3]">
-                    Перейти к услугам ➔
+
+                  <span className="relative z-10 mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
+                    Перейти ➔
                   </span>
+
+                  {/* 3D-иконка в правом нижнем углу */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/icons-3d/${task.slug}.png`}
+                    alt={task.title}
+                    loading="lazy"
+                    className="pointer-events-none absolute -bottom-2 -right-2 h-28 w-28 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32"
+                  />
                 </Link>
               ))}
             </div>
