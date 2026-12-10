@@ -168,7 +168,7 @@ export function TaskCardsSlider() {
     const stepPercent = 100 / cardsPerView;
     const totalPositions = maxStartIndex + 1;
     return (
-        <section className="mb-16 w-full overflow-hidden sm:mb-20">
+        <section className="mb-9 w-full overflow-hidden sm:mb-14">
             <div className="mb-3.5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-end">
                 <div>
                     <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-xs">
