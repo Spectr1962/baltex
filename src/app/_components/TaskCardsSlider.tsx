@@ -15,7 +15,7 @@ const TASK_BULLETS: Record<string, string[]> = {
     accounting: [
         "Ежедневный учёт в 1С",
         "Контроль первичных документов",
-        "Сверка с контрагентами",
+        "Сверка контрагентов",
     ],
     reporting: [
         "Декларации УСН, НДС и ОСНО",
@@ -45,7 +45,11 @@ export function TaskCardsSlider() {
     const [isPaused, setIsPaused] = useState(false);
     const [cardsPerView, setCardsPerView] = useState(1);
     const [dragOffset, setDragOffset] = useState(0);
-    const touchStartX = useRef<number | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const startXRef = useRef<number | null>(null);
+    const wasDraggedRef = useRef(false);
+    const wheelCooldownRef = useRef(false);
 
     const total = SERVICE_TASK_CATEGORIES.length;
     const maxStartIndex = Math.max(0, total - cardsPerView);
@@ -66,7 +70,7 @@ export function TaskCardsSlider() {
     }, [maxStartIndex]);
 
     useEffect(() => {
-        if (isPaused) return;
+        if (isPaused || isDragging) return;
 
         const stepMs = 50;
         const timer = setInterval(() => {
@@ -81,7 +85,7 @@ export function TaskCardsSlider() {
         }, stepMs);
 
         return () => clearInterval(timer);
-    }, [isPaused, maxStartIndex]);
+    }, [isPaused, isDragging, maxStartIndex]);
 
     const goToSlide = (index: number) => {
         const clamped = Math.min(Math.max(index, 0), maxStartIndex);
@@ -89,28 +93,76 @@ export function TaskCardsSlider() {
         setProgress(0);
     };
 
-    const handleTouchStart = (e: React.TouchEvent) => {
-        setIsPaused(true);
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-    };
-
-    const handleTouchMove = (e: React.TouchEvent) => {
-        if (touchStartX.current === null) return;
-        const currentX = e.touches[0]?.clientX ?? touchStartX.current;
-        setDragOffset(currentX - touchStartX.current);
-    };
-
-    const handleTouchEnd = () => {
-        if (Math.abs(dragOffset) > 45) {
-            if (dragOffset < 0) {
+    const finishSwipe = (offset: number) => {
+        if (Math.abs(offset) > 45) {
+            if (offset < 0) {
                 goToSlide(activeIndex >= maxStartIndex ? 0 : activeIndex + 1);
             } else {
                 goToSlide(activeIndex <= 0 ? maxStartIndex : activeIndex - 1);
             }
         }
         setDragOffset(0);
-        touchStartX.current = null;
+        setIsDragging(false);
+        startXRef.current = null;
+    };
+
+    // Сенсорный свайп (телефон / планшет)
+    const handleTouchStart = (e: React.TouchEvent) => {
+        setIsPaused(true);
+        wasDraggedRef.current = false;
+        startXRef.current = e.touches[0]?.clientX ?? null;
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (startXRef.current === null) return;
+        const currentX = e.touches[0]?.clientX ?? startXRef.current;
+        const diff = currentX - startXRef.current;
+        if (Math.abs(diff) > 8) wasDraggedRef.current = true;
+        setDragOffset(diff);
+    };
+
+    const handleTouchEnd = () => {
+        finishSwipe(dragOffset);
         setIsPaused(false);
+    };
+
+    // Перетаскивание мышью на десктопе
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if (e.button !== 0) return;
+        setIsDragging(true);
+        wasDraggedRef.current = false;
+        startXRef.current = e.clientX;
+    };
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+        if (!isDragging || startXRef.current === null) return;
+        const diff = e.clientX - startXRef.current;
+        if (Math.abs(diff) > 8) wasDraggedRef.current = true;
+        setDragOffset(diff);
+    };
+
+    const handleMouseUpOrLeave = () => {
+        if (!isDragging) return;
+        finishSwipe(dragOffset);
+    };
+
+    // Горизонтальный свайп двумя пальцами по трекпаду MacBook
+    const handleWheel = (e: React.WheelEvent) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) {
+            return;
+        }
+        e.preventDefault();
+        if (wheelCooldownRef.current) return;
+
+        wheelCooldownRef.current = true;
+        if (e.deltaX > 0) {
+            goToSlide(activeIndex >= maxStartIndex ? 0 : activeIndex + 1);
+        } else {
+            goToSlide(activeIndex <= 0 ? maxStartIndex : activeIndex - 1);
+        }
+        setTimeout(() => {
+            wheelCooldownRef.current = false;
+        }, 450);
     };
 
     const stepPercent = 100 / cardsPerView;
@@ -137,13 +189,20 @@ export function TaskCardsSlider() {
 
             <div
                 onMouseEnter={() => setIsPaused(true)}
-                onMouseLeave={() => setIsPaused(false)}
+                onMouseLeave={() => {
+                    setIsPaused(false);
+                    handleMouseUpOrLeave();
+                }}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUpOrLeave}
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
-                className="relative"
+                onWheel={handleWheel}
+                className={`relative select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"
+                    }`}
             >
-                {/* Строгое обрезание по краям контейнера на всех экранах */}
                 <div className="overflow-hidden rounded-[32px] py-1">
                     <div
                         className="flex will-change-transform sm:-mx-2"
@@ -167,6 +226,11 @@ export function TaskCardsSlider() {
                                     <Link
                                         href={`/services/${task.slug}`}
                                         draggable={false}
+                                        onClick={(e) => {
+                                            if (wasDraggedRef.current) {
+                                                e.preventDefault();
+                                            }
+                                        }}
                                         className="group relative flex h-[235px] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[265px] sm:p-7"
                                     >
                                         <div className="relative z-10 max-w-[68%]">
@@ -203,14 +267,13 @@ export function TaskCardsSlider() {
                                             Подробнее ➔
                                         </span>
 
-                                        {/* 3D-иконка в правом нижнем углу */}
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={`/icons-3d/${task.slug}.png`}
                                             alt={task.title}
                                             loading="lazy"
                                             draggable={false}
-                                            className="pointer-events-none absolute -bottom-3 -right-3 h-36 w-36 object-contain transition-transform duration-300 group-hover:scale-105 sm:-bottom-2 sm:-right-2 sm:h-40 sm:w-40"
+                                            className="pointer-events-none absolute -bottom-3 -right-3 h-36 w-36 object-contain transition-transform duration-300 group-hover:scale-105 sm:-bottom-2 sm:-right-2 sm:h-36 sm:w-36"
                                         />
                                     </Link>
                                 </div>
