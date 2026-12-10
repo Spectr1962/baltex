@@ -150,27 +150,25 @@ export function ServicePriceCalculator() {
                 </div>
 
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-12">
-                    {/* ЗАКРЕПЛЁННАЯ ВИТРИНА: на мобильном sticky сверху только 3D-офис, на десктопе sticky вся карточка */}
                     <div className="sticky top-20 z-30 lg:top-28 lg:z-10 lg:col-span-6">
-                        <div className="relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/95 p-4 shadow-md backdrop-blur-xl sm:rounded-[32px] sm:p-8 lg:bg-white lg:shadow-xs">
-                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+                        <div className="relative bg-slate-50/95 pt-2 pb-3 backdrop-blur-xl lg:rounded-[32px] lg:border lg:border-slate-200/80 lg:bg-white lg:p-8 lg:shadow-xs">
+                            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
                                 <span className="rounded-full bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] sm:px-3.5 sm:py-1 sm:text-[11px]">
                                     {currentOffice.badge} · Выгода −30%
                                 </span>
-                                <span className="text-[11px] font-bold text-slate-400 sm:text-xs">
+                                <span className="text-[11px] font-bold text-slate-500 sm:text-xs">
                                     {entity === "ip" ? "ИП" : "ООО"} · {selectedTaxObj.label}
                                 </span>
                             </div>
 
-                            {/* Интерактивная 3D-сцена офиса */}
                             <div
                                 onMouseMove={handleShowcaseMouseMove}
                                 onMouseLeave={handleShowcaseMouseLeave}
-                                className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-slate-50/90 px-3 pt-2 pb-3 sm:my-3 sm:rounded-3xl sm:px-4 sm:pb-4"
+                                className="relative flex flex-col items-center justify-center overflow-hidden"
                                 style={{ perspective: "900px" }}
                             >
                                 <div
-                                    className="relative h-44 w-44 transition-transform duration-200 ease-out sm:h-72 sm:w-72 lg:h-84 lg:w-84"
+                                    className="relative h-[330px] w-full max-w-[350px] transition-transform duration-200 ease-out sm:h-96 sm:max-w-[420px]"
                                     style={{
                                         transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                                     }}
@@ -192,7 +190,7 @@ export function ServicePriceCalculator() {
                                     })}
                                 </div>
 
-                                <div className="mt-1 text-center text-[11px] font-medium text-slate-500 sm:text-xs">
+                                <div className="mt-1 text-center text-xs font-medium text-slate-500">
                                     Штат:{" "}
                                     <span className="font-bold text-[#1e3a8a]">
                                         {employees} чел.
@@ -204,8 +202,7 @@ export function ServicePriceCalculator() {
                                 </div>
                             </div>
 
-                            {/* Итоговая цена внутри витрины (показывается только на десктопе lg:, на мобильном вынесена в конец) */}
-                            <div className="mt-5 hidden flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end lg:flex">
+                            <div className="mt-4 hidden flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end lg:flex">
                                 <div>
                                     <div className="text-xs font-semibold text-slate-400">
                                         Первый месяц обслуживания:
@@ -399,7 +396,6 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
 
-                        {/* МОБИЛЬНЫЙ ИТОГ В САМОМ КОНЦЕ ПОСЛЕ ЗАПОЛНЕНИЯ ВСЕХ ШАГОВ */}
                         <div className="rounded-[28px] border border-[#0070f3]/30 bg-white p-6 shadow-md lg:hidden">
                             <div className="mb-3 flex items-center justify-between">
                                 <span className="rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
