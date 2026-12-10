@@ -169,10 +169,10 @@ export default async function HomePage() {
           }}
         />
 
-        <div className="container mx-auto max-w-6xl px-6 pt-6 pb-16 sm:pt-10 sm:pb-24">
+        <div className="container mx-auto max-w-6xl px-6 pt-1 pb-16 sm:pt-1 sm:pb-24">
           {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК */}
-          <section className="mb-10 pt-2 text-center sm:mb-14 sm:pt-6">
-            <h1 className="mx-auto mb-3.5 max-w-3xl text-[26px] font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:mb-4 sm:text-4xl lg:text-[46px]">
+          <section className="mb-8 text-center sm:mb-10">
+            <h1 className="mx-auto mb-3 max-w-3xl text-[26px] font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:mb-3.5 sm:text-4xl lg:text-[44px]">
               Бухгалтерский{" "}
               <span className="text-[#0070f3]">аутсорсинг</span> и
               налоговая{" "}
@@ -180,13 +180,14 @@ export default async function HomePage() {
               вашего бизнеса
             </h1>
 
-            <p className="mx-auto mb-6 max-w-2xl text-sm font-normal leading-snug text-slate-600 sm:mb-8 sm:text-lg">
+            <p className="mx-auto mb-5 max-w-2xl text-sm font-normal leading-snug text-slate-600 sm:mb-6 sm:text-lg">
               Берём на себя 1С, расчёт налогов, сдачу отчётности и защиту счетов по 115-ФЗ с полной финансовой гарантией по договору.
             </p>
 
             {/* Глобальный поисковик по услугам, новостям и акциям */}
             <GlobalSiteSearch entries={searchEntries} />
           </section>
+
 
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ (С 3D-ИКОНКАМИ В СТИЛЕ Т-БАНКА) */}
           <TaskCardsSlider />
