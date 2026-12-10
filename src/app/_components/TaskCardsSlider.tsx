@@ -116,7 +116,7 @@ export function TaskCardsSlider() {
     const stepPercent = 100 / cardsPerView;
     const totalPositions = maxStartIndex + 1;
     return (
-        <section className="mb-20">
+        <section className="mb-20 w-full overflow-hidden">
             <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
                 <div>
                     <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
@@ -143,9 +143,10 @@ export function TaskCardsSlider() {
                 onTouchEnd={handleTouchEnd}
                 className="relative"
             >
-                <div className="overflow-hidden rounded-[32px] sm:overflow-visible">
+                {/* Строгое обрезание по краям контейнера на всех экранах */}
+                <div className="overflow-hidden rounded-[32px] py-1">
                     <div
-                        className="flex will-change-transform"
+                        className="flex will-change-transform sm:-mx-2"
                         style={{
                             transform: `translate3d(calc(-${activeIndex * stepPercent}% + ${dragOffset}px), 0, 0)`,
                             transition:
@@ -166,14 +167,13 @@ export function TaskCardsSlider() {
                                     <Link
                                         href={`/services/${task.slug}`}
                                         draggable={false}
-                                        className="group relative flex h-[295px] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[285px] sm:p-8"
+                                        className="group relative flex h-[235px] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[265px] sm:p-7"
                                     >
                                         <div className="relative z-10 max-w-[68%]">
-                                            <h3 className="mb-3 text-[21px] font-black leading-[1.16] tracking-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-[22px]">
+                                            <h3 className="mb-3 text-[20px] font-black leading-[1.16] tracking-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-[22px]">
                                                 {task.title}
                                             </h3>
 
-                                            {/* Тезисы со стрелочкой Apple */}
                                             <ul className="space-y-1.5 text-xs font-medium leading-snug text-slate-600">
                                                 {bullets.map((line) => (
                                                     <li
@@ -203,14 +203,14 @@ export function TaskCardsSlider() {
                                             Подробнее ➔
                                         </span>
 
-                                        {/* Крупная 3D-иконка в правом нижнем углу */}
+                                        {/* 3D-иконка в правом нижнем углу */}
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={`/icons-3d/${task.slug}.png`}
                                             alt={task.title}
                                             loading="lazy"
                                             draggable={false}
-                                            className="pointer-events-none absolute -bottom-3 -right-3 h-40 w-40 object-contain transition-transform duration-300 group-hover:scale-105 sm:-bottom-2 sm:-right-2 sm:h-40 sm:w-40"
+                                            className="pointer-events-none absolute -bottom-3 -right-3 h-36 w-36 object-contain transition-transform duration-300 group-hover:scale-105 sm:-bottom-2 sm:-right-2 sm:h-40 sm:w-40"
                                         />
                                     </Link>
                                 </div>
@@ -220,7 +220,7 @@ export function TaskCardsSlider() {
                 </div>
 
                 {/* Индикаторы с прогресс-пилюлей */}
-                <div className="absolute bottom-7 left-7 z-20 flex items-center gap-1.5 sm:static sm:mt-6 sm:justify-center">
+                <div className="absolute bottom-6 left-6 z-20 flex items-center gap-1.5 sm:static sm:mt-6 sm:justify-center">
                     {Array.from({ length: totalPositions }).map((_, idx) => {
                         const isSelected = idx === activeIndex;
                         return (
