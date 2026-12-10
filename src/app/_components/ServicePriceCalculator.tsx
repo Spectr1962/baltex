@@ -150,14 +150,14 @@ export function ServicePriceCalculator() {
                 </div>
 
                 <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-                    {/* ЛЕВАЯ КОЛОНКА: Стеклянная витрина Liquid Glass с 3D-офисом */}
+                    {/* ЛЕВАЯ КОЛОНКА: Витрина с 3D-офисом без Safari-артефактов */}
                     <div className="sticky top-20 z-30 lg:static lg:z-10 lg:col-span-5 lg:flex">
-                        <div className="relative flex w-full flex-col justify-between rounded-[28px] border border-white/85 bg-white/70 p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:rounded-[32px] lg:p-7">
-                            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                                <span className="rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] backdrop-blur-md sm:text-[11px]">
-                                    {currentOffice.badge} · Выгода −30%
+                        <div className="relative flex w-full flex-col justify-between rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] lg:rounded-[32px] lg:p-7">
+                            <div className="mb-1 flex items-center justify-between gap-2">
+                                <span className="shrink-0 rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-[11px]">
+                                    {currentOffice.badge}
                                 </span>
-                                <span className="text-[11px] font-bold text-slate-500">
+                                <span className="truncate text-[11px] font-bold text-slate-500">
                                     {entity === "ip" ? "ИП" : "ООО"} · {selectedTaxObj.label}
                                 </span>
                             </div>
@@ -188,7 +188,7 @@ export function ServicePriceCalculator() {
                                                     muted
                                                     playsInline
                                                     preload="metadata"
-                                                    className={`absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-all duration-500 ${isCurrent
+                                                    className={`absolute inset-0 h-full w-full object-contain transition-all duration-500 ${isCurrent
                                                             ? "scale-100 opacity-100"
                                                             : "pointer-events-none scale-95 opacity-0"
                                                         }`}
@@ -211,7 +211,7 @@ export function ServicePriceCalculator() {
                                     })}
                                 </div>
 
-                                <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/60 px-3.5 py-1 text-center text-xs font-medium text-slate-600 shadow-2xs backdrop-blur-md">
+                                <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-slate-50/80 px-3.5 py-1 text-center text-xs font-medium text-slate-600">
                                     <span>
                                         Штат:{" "}
                                         <strong className="font-bold text-[#1e3a8a]">
@@ -263,6 +263,7 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
                     </div>
+
                     {/* ПРАВАЯ КОЛОНКА: Стеклянные карточки параметров */}
                     <div className="flex flex-col justify-between space-y-6 lg:col-span-7 lg:space-y-5">
                         <div>
@@ -278,8 +279,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ip"
-                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -299,8 +300,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ooo"
-                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -335,8 +336,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${selected
-                                                    ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                                    : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                                ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                                : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
