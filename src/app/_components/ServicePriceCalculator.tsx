@@ -119,7 +119,6 @@ export function ServicePriceCalculator() {
     return (
         <>
             <section className="relative mb-14 sm:mb-20">
-                {/* Декоративные световые ауры для глубины эффекта Glassmorphism */}
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-10 -left-16 -z-10 h-72 w-72 rounded-full bg-[#0070f3]/12 blur-3xl sm:h-96 sm:w-96"
@@ -150,9 +149,8 @@ export function ServicePriceCalculator() {
                 </div>
 
                 <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-                    {/* ЛЕВАЯ КОЛОНКА: Витрина с 3D-офисом без Safari-артефактов */}
                     <div className="sticky top-20 z-30 lg:static lg:z-10 lg:col-span-5 lg:flex">
-                        <div className="relative flex w-full flex-col justify-between rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] lg:rounded-[32px] lg:p-7">
+                        <div className="relative flex w-full flex-col justify-between rounded-[28px] border border-slate-200/80 bg-white p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08)] lg:rounded-[32px] lg:p-7">
                             <div className="mb-1 flex items-center justify-between gap-2">
                                 <span className="shrink-0 rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-[11px]">
                                     {currentOffice.badge}
@@ -165,11 +163,11 @@ export function ServicePriceCalculator() {
                             <div
                                 onMouseMove={handleShowcaseMouseMove}
                                 onMouseLeave={handleShowcaseMouseLeave}
-                                className="relative my-auto flex flex-col items-center justify-center overflow-hidden py-1"
+                                className="relative my-auto flex flex-col items-center justify-center overflow-hidden px-3 py-1"
                                 style={{ perspective: "900px" }}
                             >
                                 <div
-                                    className="relative h-[300px] w-full max-w-[320px] transition-transform duration-200 ease-out sm:h-80 sm:max-w-[360px]"
+                                    className="relative h-[280px] w-full max-w-[285px] transition-transform duration-200 ease-out sm:h-80 sm:max-w-[360px]"
                                     style={{
                                         transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                                     }}
@@ -263,8 +261,6 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
                     </div>
-
-                    {/* ПРАВАЯ КОЛОНКА: Стеклянные карточки параметров */}
                     <div className="flex flex-col justify-between space-y-6 lg:col-span-7 lg:space-y-5">
                         <div>
                             <h3 className="mb-2.5 text-lg font-black tracking-tight text-[#1e3a8a] sm:text-xl">
@@ -279,8 +275,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ip"
-                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -300,8 +296,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ooo"
-                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -336,8 +332,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${selected
-                                                ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                                : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                                    ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                                    : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
@@ -424,7 +420,6 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
 
-                        {/* Стеклянный мобильный итог в конце после всех шагов */}
                         <div className="rounded-[28px] border border-[#0070f3]/35 bg-white/80 p-6 shadow-[0_18px_42px_rgba(0,112,243,0.12),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:hidden">
                             <div className="mb-3 flex items-center justify-between">
                                 <span className="rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
