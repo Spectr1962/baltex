@@ -39,28 +39,34 @@ const TAX_OPTIONS: {
         },
     ];
 
-const OFFICE_STAGES = [
-    {
-        src: "/icons-3d/office/office-1.png",
-        stageTitle: "Кабинет основателя · Без штата",
-        badge: "Соло-бизнес",
-    },
-    {
-        src: "/icons-3d/office/office-2.png",
-        stageTitle: "Офис на 5 мест · Переговорная и зона печати",
-        badge: "Малая команда",
-    },
-    {
-        src: "/icons-3d/office/office-3.png",
-        stageTitle: "Кабинет руководителя + опенспейс",
-        badge: "Растущий штат",
-    },
-    {
-        src: "/icons-3d/office/office-4.png",
-        stageTitle: "Директор, зам, переговорная и большой штат",
-        badge: "Системная компания",
-    },
-];
+const OFFICE_STAGES: {
+    src: string;
+    video?: string;
+    stageTitle: string;
+    badge: string;
+}[] = [
+        {
+            src: "/icons-3d/office/office-1.png",
+            video: "/icons-3d/office/office-1.mp4",
+            stageTitle: "Кабинет основателя · Без штата",
+            badge: "Соло-бизнес",
+        },
+        {
+            src: "/icons-3d/office/office-2.png",
+            stageTitle: "Офис на 5 мест · Переговорная и зона печати",
+            badge: "Малая команда",
+        },
+        {
+            src: "/icons-3d/office/office-3.png",
+            stageTitle: "Кабинет руководителя + опенспейс",
+            badge: "Растущий штат",
+        },
+        {
+            src: "/icons-3d/office/office-4.png",
+            stageTitle: "Директор, зам, переговорная и большой штат",
+            badge: "Системная компания",
+        },
+    ];
 
 export function ServicePriceCalculator() {
     const [entity, setEntity] = useState<EntityType>("ip");
@@ -175,6 +181,26 @@ export function ServicePriceCalculator() {
                                 >
                                     {OFFICE_STAGES.map((stage, idx) => {
                                         const isCurrent = idx === officeStageIndex;
+
+                                        if (stage.video) {
+                                            return (
+                                                <video
+                                                    key={stage.video}
+                                                    src={stage.video}
+                                                    poster={stage.src}
+                                                    autoPlay
+                                                    loop
+                                                    muted
+                                                    playsInline
+                                                    preload="metadata"
+                                                    className={`absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-all duration-500 ${isCurrent
+                                                            ? "scale-100 opacity-100"
+                                                            : "pointer-events-none scale-95 opacity-0"
+                                                        }`}
+                                                />
+                                            );
+                                        }
+
                                         return (
                                             /* eslint-disable-next-line @next/next/no-img-element */
                                             <img
