@@ -169,7 +169,7 @@ export default async function HomePage() {
           }}
         />
 
-        <div className="container mx-auto max-w-6xl px-6 pt-0 pb-16 sm:pt-1 sm:pb-24">
+        <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-2 sm:pb-24">
           {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК */}
           <section className="mb-4 text-center sm:mb-8">
             <h1 className="mx-auto mb-2.5 max-w-3xl text-[25px] font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:mb-3.5 sm:text-4xl lg:text-[44px]">
