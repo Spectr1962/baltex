@@ -12,37 +12,55 @@ const TAX_OPTIONS: {
     label: string;
     subtitle: string;
     baseAdd: number;
-    icon: string;
 }[] = [
         {
             id: "usn6",
             label: "УСН «Доходы» (6%)",
             subtitle: "Учёт поступлений, книга КУДиР и декларация раз в год",
             baseAdd: 0,
-            icon: "/icons-3d/taxes.png",
         },
         {
             id: "usn15",
             label: "УСН «Доходы − Расходы» (15%)",
             subtitle: "Проверка закрывающих документов и оптимизация налоговой базы",
             baseAdd: 4000,
-            icon: "/icons-3d/accounting.png",
         },
         {
             id: "usn_nds",
             label: "УСН с НДС (5% / 7%)",
             subtitle: "Книги покупок и продаж, ежеквартальные декларации по НДС",
             baseAdd: 8000,
-            icon: "/icons-3d/reporting.png",
         },
         {
             id: "osno",
             label: "ОСНО (с НДС 22%)",
             subtitle: "Полный бухгалтерский и налоговый учёт с проверкой контрагентов",
             baseAdd: 12000,
-            icon: "/icons-3d/compliance.png",
         },
     ];
+
+const OFFICE_STAGES = [
+    {
+        src: "/icons-3d/office/office-1.png",
+        stageTitle: "Кабинет основателя · Без штата",
+        badge: "Соло-бизнес",
+    },
+    {
+        src: "/icons-3d/office/office-2.png",
+        stageTitle: "Офис на 5 мест · Переговорная и зона печати",
+        badge: "Малая команда",
+    },
+    {
+        src: "/icons-3d/office/office-3.png",
+        stageTitle: "Кабинет руководителя + опенспейс",
+        badge: "Растущий штат",
+    },
+    {
+        src: "/icons-3d/office/office-4.png",
+        stageTitle: "Директор, зам, переговорная и большой штат",
+        badge: "Системная компания",
+    },
+];
 
 export function ServicePriceCalculator() {
     const [entity, setEntity] = useState<EntityType>("ip");
@@ -50,16 +68,26 @@ export function ServicePriceCalculator() {
     const [employees, setEmployees] = useState<number>(2);
     const [operations, setOperations] = useState<number>(40);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
     const selectedTaxObj =
         TAX_OPTIONS.find((t) => t.id === tax) ?? TAX_OPTIONS[0]!;
+
+    const officeStageIndex = useMemo(() => {
+        if (employees === 0) return 0;
+        if (employees <= 5) return 1;
+        if (employees <= 15) return 2;
+        return 3;
+    }, [employees]);
+
+    const currentOffice = OFFICE_STAGES[officeStageIndex] ?? OFFICE_STAGES[1]!;
 
     const { monthlyPrice, firstMonthPromoPrice } = useMemo(() => {
         const entityBase = entity === "ip" ? 9000 : 15000;
         const taxAdd = selectedTaxObj.baseAdd;
         const employeesAdd = employees * 1200;
-        const operationsAdd =
-            operations <= 30 ? 0 : Math.ceil((operations - 30) / 25) * 2500;
+        const extraOps = Math.max(0, operations - 30);
+        const operationsAdd = Math.ceil(extraOps / 25) * 2500;
 
         const total = entityBase + taxAdd + employeesAdd + operationsAdd;
         const discounted = Math.round((total * 0.7) / 100) * 100;
@@ -69,6 +97,23 @@ export function ServicePriceCalculator() {
             firstMonthPromoPrice: discounted,
         };
     }, [entity, selectedTaxObj.baseAdd, employees, operations]);
+
+    const handleShowcaseMouseMove: React.MouseEventHandler<HTMLDivElement> = (
+        e
+    ) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width - 0.5;
+        const relY = (e.clientY - rect.top) / rect.height - 0.5;
+        setTilt({
+            rotateX: Number((-relY * 8).toFixed(2)),
+            rotateY: Number((relX * 10).toFixed(2)),
+        });
+    };
+
+    const handleShowcaseMouseLeave = () => {
+        setTilt({ rotateX: 0, rotateY: 0 });
+    };
+
     return (
         <>
             <section className="mb-14 sm:mb-20">
@@ -109,24 +154,52 @@ export function ServicePriceCalculator() {
 
                 <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
                     <div className="lg:sticky lg:top-28 lg:col-span-6">
-                        <div className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs sm:p-10">
-                            <div className="mb-6 flex items-center justify-between">
+                        <div className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs sm:p-9">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                 <span className="rounded-full bg-[#0070f3]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
-                                    Выгода −30% на старт
+                                    {currentOffice.badge} · Выгода −30%
                                 </span>
                                 <span className="text-xs font-bold text-slate-400">
                                     {entity === "ip" ? "ИП" : "ООО"} · {selectedTaxObj.label}
                                 </span>
                             </div>
 
-                            <div className="my-4 flex flex-col items-center justify-center rounded-3xl bg-slate-50/90 py-7">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    src={selectedTaxObj.icon}
-                                    alt={selectedTaxObj.label}
-                                    className="mb-3 h-32 w-32 object-contain transition-all duration-300 sm:h-36 sm:w-36"
-                                />
-                                <div className="text-center text-xs font-semibold text-slate-500">
+                            {/* Интерактивная 3D-сцена офиса с параллаксом и плавной сменой стадий */}
+                            <div
+                                onMouseMove={handleShowcaseMouseMove}
+                                onMouseLeave={handleShowcaseMouseLeave}
+                                className="relative my-3 flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-slate-50/90 px-4 pt-4 pb-5"
+                                style={{ perspective: "900px" }}
+                            >
+                                <div
+                                    className="relative h-56 w-56 transition-transform duration-200 ease-out sm:h-68 sm:w-68"
+                                    style={{
+                                        transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+                                    }}
+                                >
+                                    {OFFICE_STAGES.map((stage, idx) => {
+                                        const isCurrent = idx === officeStageIndex;
+                                        return (
+                                            /* eslint-disable-next-line @next/next/no-img-element */
+                                            <img
+                                                key={stage.src}
+                                                src={stage.src}
+                                                alt={stage.stageTitle}
+                                                className={`absolute inset-0 h-full w-full object-contain transition-all duration-500 ${isCurrent
+                                                    ? "scale-100 opacity-100"
+                                                    : "pointer-events-none scale-95 opacity-0"
+                                                    }`}
+                                            />
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 px-3.5 py-1 text-[11px] font-bold text-[#1e3a8a] shadow-2xs">
+                                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#0070f3]" />
+                                    <span>{currentOffice.stageTitle}</span>
+                                </div>
+
+                                <div className="mt-2 text-center text-xs font-medium text-slate-500">
                                     Штат:{" "}
                                     <span className="font-bold text-[#1e3a8a]">
                                         {employees} чел.
@@ -138,7 +211,7 @@ export function ServicePriceCalculator() {
                                 </div>
                             </div>
 
-                            <div className="mt-6 flex flex-col justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-end">
+                            <div className="mt-5 flex flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end">
                                 <div>
                                     <div className="text-xs font-semibold text-slate-400">
                                         Первый месяц обслуживания:
@@ -187,8 +260,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border bg-white p-5 text-left transition-all ${entity === "ip"
-                                            ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                            : "border-slate-300/80 hover:border-slate-400"
+                                        ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                        : "border-slate-300/80 hover:border-slate-400"
                                         }`}
                                 >
                                     <div>
@@ -208,8 +281,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border bg-white p-5 text-left transition-all ${entity === "ooo"
-                                            ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                            : "border-slate-300/80 hover:border-slate-400"
+                                        ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                        : "border-slate-300/80 hover:border-slate-400"
                                         }`}
                                 >
                                     <div>
@@ -244,8 +317,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex w-full items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left transition-all ${selected
-                                                    ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                                    : "border-slate-300/80 hover:border-slate-400"
+                                                ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                                : "border-slate-300/80 hover:border-slate-400"
                                                 }`}
                                         >
                                             <div>
