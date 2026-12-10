@@ -163,16 +163,16 @@ export function ServicePriceCalculator() {
                                     {entity === "ip" ? "ИП" : "ООО"} · {selectedTaxObj.label}
                                 </span>
                             </div>
-
-                            {/* Интерактивная 3D-сцена офиса с параллаксом и плавной сменой стадий */}
+                            
+                            {/* Интерактивная 3D-сцена офиса на всю высоту витрины */}
                             <div
                                 onMouseMove={handleShowcaseMouseMove}
                                 onMouseLeave={handleShowcaseMouseLeave}
-                                className="relative my-3 flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-slate-50/90 px-4 pt-4 pb-5"
+                                className="relative my-3 flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-slate-50/90 px-4 pt-2 pb-4"
                                 style={{ perspective: "900px" }}
                             >
                                 <div
-                                    className="relative h-56 w-56 transition-transform duration-200 ease-out sm:h-68 sm:w-68"
+                                    className="relative h-72 w-72 transition-transform duration-200 ease-out sm:h-84 sm:w-84"
                                     style={{
                                         transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                                     }}
@@ -186,20 +186,15 @@ export function ServicePriceCalculator() {
                                                 src={stage.src}
                                                 alt={stage.stageTitle}
                                                 className={`absolute inset-0 h-full w-full object-contain transition-all duration-500 ${isCurrent
-                                                    ? "scale-100 opacity-100"
-                                                    : "pointer-events-none scale-95 opacity-0"
+                                                        ? "scale-100 opacity-100"
+                                                        : "pointer-events-none scale-95 opacity-0"
                                                     }`}
                                             />
                                         );
                                     })}
                                 </div>
 
-                                <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 px-3.5 py-1 text-[11px] font-bold text-[#1e3a8a] shadow-2xs">
-                                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#0070f3]" />
-                                    <span>{currentOffice.stageTitle}</span>
-                                </div>
-
-                                <div className="mt-2 text-center text-xs font-medium text-slate-500">
+                                <div className="mt-1 text-center text-xs font-medium text-slate-500">
                                     Штат:{" "}
                                     <span className="font-bold text-[#1e3a8a]">
                                         {employees} чел.
