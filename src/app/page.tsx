@@ -172,7 +172,7 @@ export default async function HomePage() {
         <div className="container mx-auto max-w-6xl px-6 pt-6 pb-16 sm:pt-10 sm:pb-24">
           {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК ПО ВСЕМУ ПРИЛОЖЕНИЮ */}
           <section className="mb-14 pt-1 text-center sm:mb-20 sm:pt-6">
-            <h1 className="mx-auto mb-3.5 max-w-4xl text-[26px] font-black leading-[1.14] tracking-tight text-[#1e3a8a] sm:mb-5 sm:text-5xl lg:text-[54px]">
+            <h1 className="mx-auto mb-3.5 max-w-3xl text-[26px] font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:mb-4 sm:text-4xl lg:text-[46px]">
               Бухгалтерский{" "}
               <span className="text-[#0070f3]">аутсорсинг</span> и
               налоговая{" "}
@@ -260,9 +260,6 @@ export default async function HomePage() {
           {/* Калькулятор */}
           <ServicePriceCalculator />
 
-          {/* Отзывы */}
-          <ClientReviewsSection />
-
           {/* 4. РЕАЛЬНЫЕ КЕЙСЫ И РЕЗУЛЬТАТЫ КЛИЕНТОВ */}
           <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
             <div className="mb-8 max-w-3xl">
@@ -293,6 +290,9 @@ export default async function HomePage() {
               ))}
             </div>
           </section>
+
+          {/* Отзывы */}
+          <ClientReviewsSection />
 
           {/* 5. АКТУАЛЬНЫЕ СТАТЬИ, НОВОСТИ 2026 И АКЦИИ */}
           <section className="mb-20">

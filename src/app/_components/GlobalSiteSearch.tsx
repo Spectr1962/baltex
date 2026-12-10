@@ -21,9 +21,7 @@ const QUICK_SEARCH_TAGS = [
     "115-ФЗ",
     "Wildberries",
     "Восстановление учёта",
-    "Сдача отчётности",
     "Акция",
-    "Самозанятые",
 ];
 
 const TYPEWRITER_EXAMPLES = [
