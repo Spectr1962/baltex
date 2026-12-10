@@ -14,6 +14,8 @@ import { EDITORIAL_POSTS } from "./(marketing)/blog/_data/blog-posts";
 import { ServicePriceCalculator } from "~/app/_components/ServicePriceCalculator";
 import { ClientReviewsSection } from "~/app/_components/ClientReviewsSection";
 import { TrustMetricsSlider } from "~/app/_components/TrustMetricsSlider";
+import { TaskCardsSlider } from "~/app/_components/TaskCardsSlider";
+
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -208,59 +210,7 @@ export default async function HomePage() {
           </section>
 
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ (С 3D-ИКОНКАМИ В СТИЛЕ Т-БАНКА) */}
-          <section className="mb-20">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                  Понятные решения для собственника
-                </span>
-                <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
-                  Какую задачу нужно решить прямо сейчас?
-                </h2>
-              </div>
-              <Link
-                href="/services"
-                className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
-              >
-                Все услуги и поиск ➔
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICE_TASK_CATEGORIES.map((task) => (
-                <Link
-                  key={task.slug}
-                  href={`/services/${task.slug}`}
-                  className="group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:min-h-[215px] sm:p-7"
-                >
-                  <div className="relative z-10 max-w-[66%]">
-                    <span className="mb-2.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
-                      {task.badge}
-                    </span>
-                    <h3 className="mb-2 text-lg font-black leading-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-xl">
-                      {task.title}
-                    </h3>
-                    <p className="line-clamp-3 text-xs leading-snug text-slate-600">
-                      {task.description}
-                    </p>
-                  </div>
-
-                  <span className="relative z-10 mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
-                    Перейти ➔
-                  </span>
-
-                  {/* 3D-иконка в правом нижнем углу */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`/icons-3d/${task.slug}.png`}
-                    alt={task.title}
-                    loading="lazy"
-                    className="pointer-events-none absolute -bottom-2 -right-2 h-28 w-28 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32"
-                  />
-                </Link>
-              ))}
-            </div>
-          </section>
+          <TaskCardsSlider />
 
           {/* 3. ОТРАСЛЕВАЯ СПЕЦИАЛИЗАЦИЯ */}
           <section className="mb-20">
