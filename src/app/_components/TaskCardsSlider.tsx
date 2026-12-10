@@ -44,6 +44,7 @@ export function TaskCardsSlider() {
             el.scrollTo({ left: card.offsetLeft - 24, behavior: "smooth" });
         }
     };
+
     return (
         <section className="mb-20">
             <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
@@ -64,7 +65,6 @@ export function TaskCardsSlider() {
                         Все услуги ➔
                     </Link>
 
-                    {/* Стрелки прокрутки слайдера для десктопа */}
                     <div className="hidden items-center gap-2 sm:flex">
                         <button
                             type="button"
@@ -87,64 +87,60 @@ export function TaskCardsSlider() {
                     </div>
                 </div>
             </div>
-            {/* Горизонтальный свайп-слайдер карточек */}
-            <div
-                ref={trackRef}
-                onScroll={updateScrollState}
-                className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0"
-            >
-                {SERVICE_TASK_CATEGORIES.map((task) => (
-                    <Link
-                        key={task.slug}
-                        href={`/services/${task.slug}`}
-                        className="group relative flex min-h-[205px] w-[82vw] max-w-[340px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:min-h-[225px] sm:w-[360px] sm:max-w-none sm:p-7"
-                    >
-                        <div className="relative z-10 max-w-[66%]">
-                            <span className="mb-2.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
-                                {task.badge}
-                            </span>
-                            <h3 className="mb-2 text-lg font-black leading-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-xl">
-                                {task.title}
-                            </h3>
-                            <p className="line-clamp-3 text-xs leading-snug text-slate-600">
-                                {task.description}
-                            </p>
-                        </div>
 
-                        <span className="relative z-10 mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
-                            Перейти ➔
-                        </span>
-
-                        {/* 3D-иконка в правом нижнем углу */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={`/icons-3d/${task.slug}.png`}
-                            alt={task.title}
-                            loading="lazy"
-                            className="pointer-events-none absolute -bottom-2 -right-2 h-28 w-28 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-32 sm:w-32"
-                        />
-                    </Link>
-                ))}
-            </div>
-
-            {/* Точки-индикаторы для мобильных устройств */}
-            <div className="mt-2 flex items-center justify-center gap-1.5 sm:hidden">
-                {SERVICE_TASK_CATEGORIES.map((task, idx) => {
-                    const isSelected = idx === activeSlide;
-                    return (
-                        <button
+            {/* Контейнер слайдера со встроенными точками в левом нижнем углу */}
+            <div className="relative">
+                <div
+                    ref={trackRef}
+                    onScroll={updateScrollState}
+                    className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:scroll-px-0 sm:px-0"
+                >
+                    {SERVICE_TASK_CATEGORIES.map((task) => (
+                        <Link
                             key={task.slug}
-                            type="button"
-                            aria-label={`Перейти к карточке: ${task.title}`}
-                            onClick={() => scrollToIndex(idx)}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${
-                                isSelected
-                                    ? "w-5 bg-[#0070f3]"
-                                    : "w-1.5 bg-slate-300"
-                            }`}
-                        />
-                    );
-                })}
+                            href={`/services/${task.slug}`}
+                            className="group relative flex h-[270px] w-[calc(100vw-48px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[260px] sm:w-[360px] sm:p-8"
+                        >
+                            <div className="relative z-10 max-w-[78%]">
+                                <h3 className="text-[22px] font-black leading-[1.18] tracking-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-2xl">
+                                    {task.title}
+                                </h3>
+                            </div>
+
+                            <span className="relative z-10 hidden items-center gap-1 text-xs font-bold text-[#0070f3] sm:inline-flex">
+                                Перейти ➔
+                            </span>
+
+                            {/* Крупная 3D-иконка в правом нижнем углу */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={`/icons-3d/${task.slug}.png`}
+                                alt={task.title}
+                                loading="lazy"
+                                className="pointer-events-none absolute -bottom-3 -right-3 h-44 w-44 object-contain transition-transform duration-300 group-hover:scale-105 sm:-bottom-2 sm:-right-2 sm:h-44 sm:w-44"
+                            />
+                        </Link>
+                    ))}
+                </div>
+
+                {/* Точки-индикаторы в левом нижнем углу карточки на мобильных */}
+                <div className="pointer-events-auto absolute bottom-8 left-7 z-20 flex items-center gap-1.5 sm:hidden">
+                    {SERVICE_TASK_CATEGORIES.map((task, idx) => {
+                        const isSelected = idx === activeSlide;
+                        return (
+                            <button
+                                key={task.slug}
+                                type="button"
+                                aria-label={`Перейти к карточке: ${task.title}`}
+                                onClick={() => scrollToIndex(idx)}
+                                className={`h-2 rounded-full transition-all duration-300 ${isSelected
+                                        ? "w-6 bg-[#1e3a8a]"
+                                        : "w-2 bg-slate-300/90"
+                                    }`}
+                            />
+                        );
+                    })}
+                </div>
             </div>
         </section>
     );
