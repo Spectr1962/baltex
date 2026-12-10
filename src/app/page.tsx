@@ -191,20 +191,21 @@ export default async function HomePage() {
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ (С 3D-ИКОНКАМИ В СТИЛЕ Т-БАНКА) */}
           <TaskCardsSlider />
 
-          {/* 3. ОТРАСЛЕВАЯ СПЕЦИАЛИЗАЦИЯ */}
-          <section className="mb-20">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          {/* 3. ОТРАСЛЕВЫЕ ПАКЕТЫ СОПРОВОЖДЕНИЯ */}
+          <section className="mb-12 sm:mb-16">
+            <div className="mb-3.5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-end">
               <div>
-                <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-xs">
                   Углублённая экспертиза в нишах
                 </span>
-                <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                <h2 className="text-[22px] font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-4xl">
                   Отраслевые пакеты сопровождения
                 </h2>
               </div>
+
               <Link
-                href="/services#marketplaces"
-                className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
+                href="/services"
+                className="text-xs font-bold text-[#0070f3] hover:text-[#1e3a8a] sm:text-sm"
               >
                 Сравнить тарифы ➔
               </Link>
