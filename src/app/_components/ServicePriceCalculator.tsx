@@ -98,9 +98,7 @@ export function ServicePriceCalculator() {
         };
     }, [entity, selectedTaxObj.baseAdd, employees, operations]);
 
-    const handleShowcaseMouseMove: React.MouseEventHandler<HTMLDivElement> = (
-        e
-    ) => {
+    const handleShowcaseMouseMove = (e: React.MouseEvent) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width - 0.5;
         const relY = (e.clientY - rect.top) / rect.height - 0.5;
@@ -113,11 +111,10 @@ export function ServicePriceCalculator() {
     const handleShowcaseMouseLeave = () => {
         setTilt({ rotateX: 0, rotateY: 0 });
     };
-
     return (
         <>
             <section className="mb-14 sm:mb-20">
-                <div className="mb-6 flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-5 sm:mb-8 lg:flex-row lg:items-end">
+                <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-4 sm:mb-8 lg:flex-row lg:items-end">
                     <div>
                         <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
                             Конфигуратор тарифа
@@ -127,8 +124,8 @@ export function ServicePriceCalculator() {
                         </h2>
                     </div>
 
-                    <div className="lg:text-right">
-                        <div className="text-sm font-black text-[#1e3a8a] sm:text-base">
+                    <div className="hidden lg:block lg:text-right">
+                        <div className="text-base font-black text-[#1e3a8a]">
                             От {firstMonthPromoPrice.toLocaleString("ru-RU")} ₽ за 1-й месяц со скидкой 30%
                         </div>
                         <div className="text-xs text-slate-500">
@@ -152,27 +149,28 @@ export function ServicePriceCalculator() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-                    <div className="lg:sticky lg:top-28 lg:col-span-6">
-                        <div className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs sm:p-9">
-                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                                <span className="rounded-full bg-[#0070f3]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-12">
+                    {/* ЗАКРЕПЛЁННАЯ ВИТРИНА: на мобильном sticky сверху только 3D-офис, на десктопе sticky вся карточка */}
+                    <div className="sticky top-20 z-30 lg:top-28 lg:z-10 lg:col-span-6">
+                        <div className="relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/95 p-4 shadow-md backdrop-blur-xl sm:rounded-[32px] sm:p-8 lg:bg-white lg:shadow-xs">
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+                                <span className="rounded-full bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] sm:px-3.5 sm:py-1 sm:text-[11px]">
                                     {currentOffice.badge} · Выгода −30%
                                 </span>
-                                <span className="text-xs font-bold text-slate-400">
+                                <span className="text-[11px] font-bold text-slate-400 sm:text-xs">
                                     {entity === "ip" ? "ИП" : "ООО"} · {selectedTaxObj.label}
                                 </span>
                             </div>
-                            
-                            {/* Интерактивная 3D-сцена офиса на всю высоту витрины */}
+
+                            {/* Интерактивная 3D-сцена офиса */}
                             <div
                                 onMouseMove={handleShowcaseMouseMove}
                                 onMouseLeave={handleShowcaseMouseLeave}
-                                className="relative my-3 flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-slate-50/90 px-4 pt-2 pb-4"
+                                className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-slate-50/90 px-3 pt-2 pb-3 sm:my-3 sm:rounded-3xl sm:px-4 sm:pb-4"
                                 style={{ perspective: "900px" }}
                             >
                                 <div
-                                    className="relative h-72 w-72 transition-transform duration-200 ease-out sm:h-84 sm:w-84"
+                                    className="relative h-44 w-44 transition-transform duration-200 ease-out sm:h-72 sm:w-72 lg:h-84 lg:w-84"
                                     style={{
                                         transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                                     }}
@@ -194,7 +192,7 @@ export function ServicePriceCalculator() {
                                     })}
                                 </div>
 
-                                <div className="mt-1 text-center text-xs font-medium text-slate-500">
+                                <div className="mt-1 text-center text-[11px] font-medium text-slate-500 sm:text-xs">
                                     Штат:{" "}
                                     <span className="font-bold text-[#1e3a8a]">
                                         {employees} чел.
@@ -206,12 +204,13 @@ export function ServicePriceCalculator() {
                                 </div>
                             </div>
 
-                            <div className="mt-5 flex flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end">
+                            {/* Итоговая цена внутри витрины (показывается только на десктопе lg:, на мобильном вынесена в конец) */}
+                            <div className="mt-5 hidden flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end lg:flex">
                                 <div>
                                     <div className="text-xs font-semibold text-slate-400">
                                         Первый месяц обслуживания:
                                     </div>
-                                    <div className="text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                                    <div className="text-4xl font-black tracking-tight text-[#1e3a8a]">
                                         {firstMonthPromoPrice.toLocaleString("ru-RU")} ₽
                                     </div>
                                     <div className="mt-0.5 text-xs text-slate-500">
@@ -241,7 +240,7 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
                     </div>
-                    <div className="space-y-9 lg:col-span-6">
+                    <div className="space-y-8 lg:col-span-6 lg:space-y-9">
                         <div>
                             <h3 className="mb-3.5 text-xl font-black tracking-tight text-[#1e3a8a] sm:text-2xl">
                                 Форма бизнеса.{" "}
@@ -255,8 +254,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border bg-white p-5 text-left transition-all ${entity === "ip"
-                                        ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                        : "border-slate-300/80 hover:border-slate-400"
+                                            ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                            : "border-slate-300/80 hover:border-slate-400"
                                         }`}
                                 >
                                     <div>
@@ -276,8 +275,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border bg-white p-5 text-left transition-all ${entity === "ooo"
-                                        ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                        : "border-slate-300/80 hover:border-slate-400"
+                                            ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                            : "border-slate-300/80 hover:border-slate-400"
                                         }`}
                                 >
                                     <div>
@@ -312,8 +311,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex w-full items-center justify-between gap-4 rounded-2xl border bg-white p-5 text-left transition-all ${selected
-                                                ? "border-[#0070f3] ring-2 ring-[#0070f3]"
-                                                : "border-slate-300/80 hover:border-slate-400"
+                                                    ? "border-[#0070f3] ring-2 ring-[#0070f3]"
+                                                    : "border-slate-300/80 hover:border-slate-400"
                                                 }`}
                                         >
                                             <div>
@@ -398,6 +397,48 @@ export function ServicePriceCalculator() {
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        {/* МОБИЛЬНЫЙ ИТОГ В САМОМ КОНЦЕ ПОСЛЕ ЗАПОЛНЕНИЯ ВСЕХ ШАГОВ */}
+                        <div className="rounded-[28px] border border-[#0070f3]/30 bg-white p-6 shadow-md lg:hidden">
+                            <div className="mb-3 flex items-center justify-between">
+                                <span className="rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
+                                    Итоговый расчёт · −30%
+                                </span>
+                                <span className="text-xs font-bold text-slate-400">
+                                    {entity === "ip" ? "ИП" : "ООО"} · {employees} чел.
+                                </span>
+                            </div>
+
+                            <div className="text-xs font-semibold text-slate-400">
+                                Первый месяц обслуживания:
+                            </div>
+                            <div className="text-3xl font-black tracking-tight text-[#1e3a8a]">
+                                {firstMonthPromoPrice.toLocaleString("ru-RU")} ₽
+                            </div>
+                            <div className="mt-0.5 mb-5 text-xs text-slate-500">
+                                Со 2-го месяца:{" "}
+                                <span className="font-bold text-slate-700">
+                                    {monthlyPrice.toLocaleString("ru-RU")} ₽ / мес
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    reachYmGoal("calc_submit", {
+                                        entity,
+                                        tax,
+                                        employees,
+                                        operations,
+                                        monthlyPrice,
+                                    });
+                                    setIsModalOpen(true);
+                                }}
+                                className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[#0070f3] px-7 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#005bb5] active:scale-95"
+                            >
+                                Закрепить тариф
+                            </button>
                         </div>
                     </div>
                 </div>
