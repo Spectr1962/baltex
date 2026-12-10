@@ -7,15 +7,13 @@ import {
 } from "~/app/_components/GlobalSiteSearch";
 import { ContactForm } from "~/app/_components/ContactForm";
 import {
-  SERVICE_TASK_CATEGORIES,
   buildUnifiedServicesList,
 } from "./(marketing)/services/_data/service-tasks";
 import { EDITORIAL_POSTS } from "./(marketing)/blog/_data/blog-posts";
 import { ServicePriceCalculator } from "~/app/_components/ServicePriceCalculator";
 import { ClientReviewsSection } from "~/app/_components/ClientReviewsSection";
-import { TrustMetricsSlider } from "~/app/_components/TrustMetricsSlider";
 import { TaskCardsSlider } from "~/app/_components/TaskCardsSlider";
-
+import { IndustryCardsSlider } from "~/app/_components/IndustryCardsSlider";
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -192,50 +190,7 @@ export default async function HomePage() {
           <TaskCardsSlider />
 
           {/* 3. ОТРАСЛЕВЫЕ ПАКЕТЫ СОПРОВОЖДЕНИЯ */}
-          <section className="mb-12 sm:mb-16">
-            <div className="mb-3.5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-end">
-              <div>
-                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-xs">
-                  Углублённая экспертиза в нишах
-                </span>
-                <h2 className="text-[22px] font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-4xl">
-                  Отраслевые пакеты сопровождения
-                </h2>
-              </div>
-
-              <Link
-                href="/services"
-                className="text-xs font-bold text-[#0070f3] hover:text-[#1e3a8a] sm:text-sm"
-              >
-                Сравнить тарифы ➔
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {INDUSTRY_CARDS.map((ind) => (
-                <Link
-                  key={ind.slug}
-                  href={`/services/${ind.slug}`}
-                  className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition-all hover:border-[#0070f3]/40 hover:shadow-md"
-                >
-                  <div>
-                    <span className="mb-3 inline-block rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
-                      {ind.badge}
-                    </span>
-                    <h3 className="mb-2.5 text-xl font-black text-[#1e3a8a] group-hover:text-[#0070f3]">
-                      {ind.title}
-                    </h3>
-                    <p className="mb-5 text-sm leading-snug text-slate-600">
-                      {ind.desc}
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-[#0070f3]">
-                    Открыть отраслевые решения ➔
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <IndustryCardsSlider />
 
           {/* Калькулятор */}
           <ServicePriceCalculator />
