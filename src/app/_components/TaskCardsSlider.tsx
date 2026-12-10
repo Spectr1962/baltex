@@ -1,50 +1,80 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { SERVICE_TASK_CATEGORIES } from "../(marketing)/services/_data/service-tasks";
 
+const AUTO_INTERVAL_MS = 4500;
+
 export function TaskCardsSlider() {
-    const trackRef = useRef<HTMLDivElement>(null);
-    const [canScrollLeft, setCanScrollLeft] = useState(false);
-    const [canScrollRight, setCanScrollRight] = useState(true);
-    const [activeSlide, setActiveSlide] = useState(0);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [progress, setProgress] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
+    const [cardsPerView, setCardsPerView] = useState(1);
+    const touchStartX = useRef<number | null>(null);
 
-    const updateScrollState = () => {
-        const el = trackRef.current;
-        if (!el) return;
-        setCanScrollLeft(el.scrollLeft > 12);
-        setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 12);
+    const total = SERVICE_TASK_CATEGORIES.length;
 
-        const cardWidth = el.firstElementChild?.clientWidth ?? 300;
-        const currentIndex = Math.round(el.scrollLeft / (cardWidth + 16));
-        setActiveSlide(
-            Math.min(Math.max(currentIndex, 0), SERVICE_TASK_CATEGORIES.length - 1)
-        );
-    };
-
+    // Определяем число карточек на экране (1 на телефоне, 2 на планшете, 3 на десктопе)
     useEffect(() => {
-        updateScrollState();
-        window.addEventListener("resize", updateScrollState);
-        return () => window.removeEventListener("resize", updateScrollState);
+        const updatePerView = () => {
+            if (window.innerWidth >= 1024) setCardsPerView(3);
+            else if (window.innerWidth >= 640) setCardsPerView(2);
+            else setCardsPerView(1);
+        };
+        updatePerView();
+        window.addEventListener("resize", updatePerView);
+        return () => window.removeEventListener("resize", updatePerView);
     }, []);
 
-    const scrollByStep = (direction: -1 | 1) => {
-        const el = trackRef.current;
-        if (!el) return;
-        const step = Math.max(el.clientWidth * 0.75, 300);
-        el.scrollBy({ left: direction * step, behavior: "smooth" });
+    // Зацикленная автопрокрутка с плавным заполнением пилюли
+    useEffect(() => {
+        if (isPaused) return;
+
+        const stepMs = 50;
+        const timer = setInterval(() => {
+            setProgress((prev) => {
+                const next = prev + (stepMs / AUTO_INTERVAL_MS) * 100;
+                if (next >= 100) {
+                    setActiveIndex((idx) => (idx + 1) % total);
+                    return 0;
+                }
+                return next;
+            });
+        }, stepMs);
+
+        return () => clearInterval(timer);
+    }, [isPaused, total]);
+
+    const goToSlide = (index: number) => {
+        setActiveIndex((index + total) % total);
+        setProgress(0);
     };
 
-    const scrollToIndex = (index: number) => {
-        const el = trackRef.current;
-        if (!el) return;
-        const card = el.children[index] as HTMLElement | undefined;
-        if (card) {
-            el.scrollTo({ left: card.offsetLeft - 24, behavior: "smooth" });
+    const handleTouchStart = (e: React.TouchEvent) => {
+        setIsPaused(true);
+        touchStartX.current = e.touches[0]?.clientX ?? null;
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        const startX = touchStartX.current;
+        const endX = e.changedTouches[0]?.clientX ?? null;
+        if (startX !== null && endX !== null) {
+            const diff = startX - endX;
+            if (Math.abs(diff) > 36) {
+                if (diff > 0) goToSlide(activeIndex + 1);
+                else goToSlide(activeIndex - 1);
+            }
         }
+        touchStartX.current = null;
+        setIsPaused(false);
     };
 
+    // Формируем видимые карточки с учётом зацикливания
+    const visibleTasks = Array.from({ length: cardsPerView }, (_, offset) => {
+        const idx = (activeIndex + offset) % total;
+        return SERVICE_TASK_CATEGORIES[idx]!;
+    });
     return (
         <section className="mb-20">
             <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
@@ -57,49 +87,28 @@ export function TaskCardsSlider() {
                     </h2>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <Link
-                        href="/services"
-                        className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
-                    >
-                        Все услуги ➔
-                    </Link>
-
-                    <div className="hidden items-center gap-2 sm:flex">
-                        <button
-                            type="button"
-                            onClick={() => scrollByStep(-1)}
-                            disabled={!canScrollLeft}
-                            aria-label="Предыдущие услуги"
-                            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e3a8a] shadow-2xs transition-all hover:border-[#0070f3]/40 hover:text-[#0070f3] disabled:cursor-not-allowed disabled:opacity-35"
-                        >
-                            ←
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => scrollByStep(1)}
-                            disabled={!canScrollRight}
-                            aria-label="Следующие услуги"
-                            className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#1e3a8a] shadow-2xs transition-all hover:border-[#0070f3]/40 hover:text-[#0070f3] disabled:cursor-not-allowed disabled:opacity-35"
-                        >
-                            →
-                        </button>
-                    </div>
-                </div>
+                <Link
+                    href="/services"
+                    className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
+                >
+                    Все услуги ➔
+                </Link>
             </div>
 
-            {/* Контейнер слайдера со встроенными точками в левом нижнем углу */}
-            <div className="relative">
-                <div
-                    ref={trackRef}
-                    onScroll={updateScrollState}
-                    className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:scroll-px-0 sm:px-0"
-                >
-                    {SERVICE_TASK_CATEGORIES.map((task) => (
+            {/* Зацикленный контейнер карточек */}
+            <div
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                className="relative"
+            >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {visibleTasks.map((task) => (
                         <Link
-                            key={task.slug}
+                            key={`${task.slug}-${activeIndex}`}
                             href={`/services/${task.slug}`}
-                            className="group relative flex h-[270px] w-[calc(100vw-48px)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[260px] sm:w-[360px] sm:p-8"
+                            className="group relative flex h-[270px] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0070f3]/40 hover:shadow-md sm:h-[260px] sm:p-8"
                         >
                             <div className="relative z-10 max-w-[78%]">
                                 <h3 className="text-[22px] font-black leading-[1.18] tracking-tight text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] sm:text-2xl">
@@ -123,21 +132,29 @@ export function TaskCardsSlider() {
                     ))}
                 </div>
 
-                {/* Точки-индикаторы в левом нижнем углу карточки на мобильных */}
-                <div className="pointer-events-auto absolute bottom-8 left-7 z-20 flex items-center gap-1.5 sm:hidden">
+                {/* Индикаторы с прогресс-пилюлей (внутри слева внизу на мобильном, по центру внизу на десктопе) */}
+                <div className="absolute bottom-7 left-7 z-20 flex items-center gap-1.5 sm:static sm:mt-6 sm:justify-center">
                     {SERVICE_TASK_CATEGORIES.map((task, idx) => {
-                        const isSelected = idx === activeSlide;
+                        const isSelected = idx === activeIndex;
                         return (
                             <button
                                 key={task.slug}
                                 type="button"
-                                aria-label={`Перейти к карточке: ${task.title}`}
-                                onClick={() => scrollToIndex(idx)}
-                                className={`h-2 rounded-full transition-all duration-300 ${isSelected
-                                        ? "w-6 bg-[#1e3a8a]"
-                                        : "w-2 bg-slate-300/90"
-                                    }`}
-                            />
+                                aria-label={`Перейти к слайду: ${task.title}`}
+                                onClick={() => goToSlide(idx)}
+                                className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${
+                                    isSelected
+                                        ? "w-7 bg-slate-200/90"
+                                        : "w-2 bg-slate-200/90 hover:bg-slate-300"
+                                }`}
+                            >
+                                {isSelected && (
+                                    <span
+                                        className="absolute inset-y-0 left-0 rounded-full bg-slate-500 transition-[width] duration-75 ease-linear"
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                )}
+                            </button>
                         );
                     })}
                 </div>
