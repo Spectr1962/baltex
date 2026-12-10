@@ -170,8 +170,8 @@ export default async function HomePage() {
         />
 
         <div className="container mx-auto max-w-6xl px-6 pt-6 pb-16 sm:pt-10 sm:pb-24">
-          {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК ПО ВСЕМУ ПРИЛОЖЕНИЮ */}
-          <section className="mb-14 pt-1 text-center sm:mb-20 sm:pt-6">
+          {/* 1. HERO + ГЛОБАЛЬНЫЙ ПОИСК */}
+          <section className="mb-10 pt-2 text-center sm:mb-14 sm:pt-6">
             <h1 className="mx-auto mb-3.5 max-w-3xl text-[26px] font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:mb-4 sm:text-4xl lg:text-[46px]">
               Бухгалтерский{" "}
               <span className="text-[#0070f3]">аутсорсинг</span> и
@@ -180,33 +180,12 @@ export default async function HomePage() {
               вашего бизнеса
             </h1>
 
-            <p className="mx-auto mb-6 max-w-2xl text-sm font-normal leading-snug text-slate-600 sm:mb-8 sm:text-xl">
+            <p className="mx-auto mb-6 max-w-2xl text-sm font-normal leading-snug text-slate-600 sm:mb-8 sm:text-lg">
               Берём на себя 1С, расчёт налогов, сдачу отчётности и защиту счетов по 115-ФЗ с полной финансовой гарантией по договору.
             </p>
 
             {/* Глобальный поисковик по услугам, новостям и акциям */}
-            <div className="mb-6 sm:mb-8">
-              <GlobalSiteSearch entries={searchEntries} />
-            </div>
-
-            {/* Кнопки-пилюли по стандартам Apple HIG */}
-            <div className="mb-9 flex flex-wrap items-center justify-center gap-3 sm:mb-12">
-              <Link
-                href="/consultation"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#172554] active:scale-95"
-              >
-                Экспресс-разбор
-              </Link>
-              <Link
-                href="/services"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-[#1e3a8a] shadow-2xs transition-all hover:bg-slate-50 active:scale-95"
-              >
-                Все услуги
-              </Link>
-            </div>
-
-            {/* Зацикленный слайдер доверия с динамическими цифрами */}
-            <TrustMetricsSlider />
+            <GlobalSiteSearch entries={searchEntries} />
           </section>
 
           {/* 2. БАЗОВЫЕ БИЗНЕС-РАЗДЕЛЫ ПО ЗАДАЧАМ (С 3D-ИКОНКАМИ В СТИЛЕ Т-БАНКА) */}

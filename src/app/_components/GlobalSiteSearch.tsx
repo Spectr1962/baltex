@@ -20,7 +20,6 @@ const QUICK_SEARCH_TAGS = [
     "НДС на УСН",
     "115-ФЗ",
     "Wildberries",
-    "Восстановление учёта",
     "Акция",
 ];
 
@@ -137,11 +136,10 @@ export function GlobalSiteSearch({ entries }: GlobalSiteSearchProps) {
                             key={tag}
                             type="button"
                             onClick={() => setQuery(active ? "" : tag)}
-                            className={`rounded-full px-3 py-1 text-xs font-bold transition-all ${
-                                active
+                            className={`rounded-full px-3 py-1 text-xs font-bold transition-all ${active
                                     ? "bg-[#1e3a8a] text-white shadow-xs"
                                     : "border border-slate-200/80 bg-white/90 text-slate-600 hover:border-[#0070f3]/40 hover:text-[#0070f3]"
-                            }`}
+                                }`}
                         >
                             {tag}
                         </button>
