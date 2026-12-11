@@ -41,6 +41,7 @@ const TAX_OPTIONS: {
 
 const OFFICE_STAGES: {
     src: string;
+    video?: string;
     stageTitle: string;
     badge: string;
 }[] = [
@@ -51,16 +52,19 @@ const OFFICE_STAGES: {
         },
         {
             src: "/icons-3d/office/office-2.png",
+            video: "/icons-3d/office/office-2.mp4",
             stageTitle: "Офис на 5 мест · Переговорная и зона печати",
             badge: "Малая команда",
         },
         {
             src: "/icons-3d/office/office-3.png",
+            video: "/icons-3d/office/office-3.mp4",
             stageTitle: "Кабинет руководителя + опенспейс",
             badge: "Растущий штат",
         },
         {
             src: "/icons-3d/office/office-4.png",
+            video: "/icons-3d/office/office-4.mp4",
             stageTitle: "Директор, зам, переговорная и большой штат",
             badge: "Системная компания",
         },
@@ -271,6 +275,25 @@ export function ServicePriceCalculator() {
                                         OFFICE_STAGES.map((stage, idx) => {
                                             if (idx === 0) return null;
                                             const isCurrent = idx === officeStageIndex;
+
+                                            if (stage.video) {
+                                                return (
+                                                    <video
+                                                        key={stage.video}
+                                                        src={stage.video}
+                                                        autoPlay
+                                                        loop
+                                                        muted
+                                                        playsInline
+                                                        preload="metadata"
+                                                        className={`absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)] transition-all duration-500 ${isCurrent
+                                                                ? "scale-100 opacity-100"
+                                                                : "pointer-events-none scale-95 opacity-0"
+                                                            }`}
+                                                    />
+                                                );
+                                            }
+
                                             return (
                                                 /* eslint-disable-next-line @next/next/no-img-element */
                                                 <img
