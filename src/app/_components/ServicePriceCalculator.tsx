@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { ConsultationModal } from "./ConsultationModal";
 import { reachYmGoal } from "./YandexMetrika";
 
@@ -12,42 +12,33 @@ const TAX_OPTIONS: {
     label: string;
     subtitle: string;
     baseAdd: number;
-    icon: string;
-    sceneBadge: string;
 }[] = [
         {
             id: "usn6",
             label: "УСН «Доходы» (6%)",
             subtitle: "КУДиР и декларация раз в год",
             baseAdd: 0,
-            icon: "/icons-3d/taxes.png",
-            sceneBadge: "Авторасчёт 6% и КУДиР",
         },
         {
             id: "usn15",
             label: "УСН «Доходы − Расходы» (15%)",
             subtitle: "Учёт расходов и оптимизация базы",
             baseAdd: 4000,
-            icon: "/icons-3d/accounting.png",
-            sceneBadge: "Проверка закрывающих",
         },
         {
             id: "usn_nds",
             label: "УСН с НДС (5% / 7%)",
             subtitle: "Книги покупок, продаж и НДС",
             baseAdd: 8000,
-            icon: "/icons-3d/reporting.png",
-            sceneBadge: "Книга покупок и продаж",
         },
         {
             id: "osno",
             label: "ОСНО (с НДС 22%)",
             subtitle: "Полный учёт и проверка контрагентов",
             baseAdd: 12000,
-            icon: "/icons-3d/compliance.png",
-            sceneBadge: "Главбух + защита НДС",
         },
     ];
+
 const OFFICE_STAGES: {
     src: string;
     stageTitle: string;
@@ -75,6 +66,7 @@ const OFFICE_STAGES: {
         },
     ];
 
+const IDLE_SOLO_VIDEO = "/icons-3d/office/idle-low.mp4";
 export function ServicePriceCalculator() {
     const [entity, setEntity] = useState<EntityType>("ip");
     const [tax, setTax] = useState<TaxSystem>("usn6");
@@ -82,6 +74,14 @@ export function ServicePriceCalculator() {
     const [operations, setOperations] = useState<number>(40);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+
+    const [activeClip, setActiveClip] = useState<string | null>(null);
+    const [clipQueue, setClipQueue] = useState<string[]>([]);
+    const videoRef = useRef<HTMLVideoElement>(null);
+
+    const prevEntityRef = useRef<EntityType>("ip");
+    const prevTaxRef = useRef<TaxSystem>("usn6");
+    const prevDocLevelRef = useRef<"low" | "mid">("low");
 
     const selectedTaxObj =
         TAX_OPTIONS.find((t) => t.id === tax) ?? TAX_OPTIONS[0]!;
@@ -95,13 +95,76 @@ export function ServicePriceCalculator() {
 
     const currentOffice = OFFICE_STAGES[officeStageIndex] ?? OFFICE_STAGES[0]!;
 
-    const docStackLayers = useMemo(() => {
-        if (operations <= 40) return 1;
-        if (operations <= 90) return 2;
-        if (operations <= 150) return 3;
-        if (operations <= 200) return 4;
-        return 5;
-    }, [operations]);
+    const enqueueClip = (clipPath: string) => {
+        setClipQueue((prev) => {
+            if (prev[prev.length - 1] === clipPath) return prev;
+            return [...prev, clipPath];
+        });
+    };
+
+    // Реакция на смену ИП <-> ООО
+    useEffect(() => {
+        if (prevEntityRef.current === entity) return;
+        prevEntityRef.current = entity;
+
+        if (employees === 0) {
+            if (entity === "ooo") {
+                enqueueClip("/icons-3d/office/entity-ip-to-ooo.mp4");
+            } else {
+                enqueueClip("/icons-3d/office/entity-ooo-to-ip.mp4");
+            }
+        }
+    }, [entity, employees]);
+
+    // Реакция на выбор УСН 15%
+    useEffect(() => {
+        if (prevTaxRef.current === tax) return;
+        prevTaxRef.current = tax;
+
+        if (employees === 0 && tax === "usn15") {
+            enqueueClip("/icons-3d/office/tax-usn15.mp4");
+        }
+    }, [tax, employees]);
+    // Реакция на изменение высоты стопки документов (порог 80 шт.)
+    useEffect(() => {
+        const nextLevel: "low" | "mid" = operations > 80 ? "mid" : "low";
+        if (prevDocLevelRef.current === nextLevel) return;
+        prevDocLevelRef.current = nextLevel;
+
+        if (employees === 0) {
+            if (nextLevel === "mid") {
+                enqueueClip("/icons-3d/office/docs-low-to-mid.mp4");
+            } else {
+                enqueueClip("/icons-3d/office/docs-mid-to-low.mp4");
+            }
+        }
+    }, [operations, employees]);
+
+    // Запуск следующего клипа из очереди, когда текущий свободен
+    useEffect(() => {
+        if (!activeClip && clipQueue.length > 0) {
+            const [nextClip, ...rest] = clipQueue;
+            setActiveClip(nextClip ?? null);
+            setClipQueue(rest);
+        }
+    }, [activeClip, clipQueue]);
+
+    const currentVideoSrc = activeClip ?? IDLE_SOLO_VIDEO;
+    const isActionPlaying = activeClip !== null;
+
+    useEffect(() => {
+        const el = videoRef.current;
+        if (!el || employees !== 0) return;
+        el.load();
+        void el.play();
+    }, [currentVideoSrc, employees]);
+
+    const handleVideoEnded = () => {
+        if (activeClip) {
+            setActiveClip(null);
+        }
+    };
+
     const { monthlyPrice, firstMonthPromoPrice } = useMemo(() => {
         const entityBase = entity === "ip" ? 9000 : 15000;
         const taxAdd = selectedTaxObj.baseAdd;
@@ -131,7 +194,6 @@ export function ServicePriceCalculator() {
     const handleShowcaseMouseLeave = () => {
         setTilt({ rotateX: 0, rotateY: 0 });
     };
-
     return (
         <>
             <section className="relative mb-14 sm:mb-20">
@@ -163,6 +225,7 @@ export function ServicePriceCalculator() {
                         </div>
                     </div>
                 </div>
+
                 <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
                     <div className="sticky top-20 z-30 lg:static lg:z-10 lg:col-span-5 lg:flex">
                         <div className="relative -mx-[3px] flex w-[calc(100%+6px)] flex-col justify-between rounded-[28px] border border-slate-200/80 bg-white p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08)] lg:mx-0 lg:w-full lg:rounded-[32px] lg:p-7">
@@ -181,69 +244,42 @@ export function ServicePriceCalculator() {
                                 className="relative my-auto flex flex-col items-center justify-center px-2 py-1"
                                 style={{ perspective: "900px" }}
                             >
-                                <div className="pointer-events-none absolute top-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#1e3a8a] shadow-xs">
-                                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#0070f3]" />
-                                    <span>{selectedTaxObj.sceneBadge}</span>
-                                </div>
-
-                                {entity === "ooo" && (
-                                    <div className="pointer-events-none absolute top-2 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#1e3a8a]/20 bg-[#1e3a8a] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
-                                        <span>Печать ООО</span>
-                                    </div>
-                                )}
-
                                 <div
-                                    className="relative h-[280px] w-full max-w-[295px] transition-transform duration-200 ease-out sm:h-[330px] sm:max-w-[365px]"
+                                    className="relative h-[285px] w-full max-w-[300px] transition-transform duration-200 ease-out sm:h-[340px] sm:max-w-[375px]"
                                     style={{
                                         transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
                                     }}
                                 >
-                                    {OFFICE_STAGES.map((stage, idx) => {
-                                        const isCurrent = idx === officeStageIndex;
-                                        return (
-                                            /* eslint-disable-next-line @next/next/no-img-element */
-                                            <img
-                                                key={stage.src}
-                                                src={stage.src}
-                                                alt={stage.stageTitle}
-                                                className={`absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)] transition-all duration-500 ${isCurrent
-                                                        ? "scale-100 opacity-100"
-                                                        : "pointer-events-none scale-95 opacity-0"
-                                                    }`}
-                                            />
-                                        );
-                                    })}
-
-                                    <div
-                                        key={selectedTaxObj.id}
-                                        className="pointer-events-none absolute right-1 bottom-2 z-20 flex h-16 w-16 items-center justify-center rounded-2xl border border-white bg-white/95 p-1.5 shadow-[0_10px_25px_rgba(30,58,138,0.14)] transition-all duration-300 sm:h-20 sm:w-20"
-                                    >
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
-                                            src={selectedTaxObj.icon}
-                                            alt={selectedTaxObj.label}
-                                            className="h-full w-full object-contain"
+                                    {employees === 0 ? (
+                                        <video
+                                            ref={videoRef}
+                                            src={currentVideoSrc}
+                                            autoPlay
+                                            loop={!isActionPlaying}
+                                            muted
+                                            playsInline
+                                            preload="auto"
+                                            onEnded={handleVideoEnded}
+                                            className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
                                         />
-                                    </div>
-
-                                    <div className="pointer-events-none absolute bottom-2 left-1 z-20 flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white/95 px-2.5 py-2 shadow-[0_10px_25px_rgba(30,58,138,0.12)]">
-                                        <div className="flex flex-col-reverse gap-1">
-                                            {Array.from({ length: docStackLayers }).map(
-                                                (_, layerIdx) => (
-                                                    <span
-                                                        key={layerIdx}
-                                                        className={`block h-1.5 w-9 rounded-full transition-all duration-300 ${layerIdx % 2 === 0
-                                                                ? "bg-[#0070f3]"
-                                                                : "bg-[#1e3a8a]"
-                                                            }`}
-                                                    />
-                                                )
-                                            )}
-                                        </div>
-                                        <span className="mt-1.5 text-[9px] font-black uppercase tracking-wider text-slate-500">
-                                            {operations} док.
-                                        </span>
-                                    </div>
+                                    ) : (
+                                        OFFICE_STAGES.map((stage, idx) => {
+                                            if (idx === 0) return null;
+                                            const isCurrent = idx === officeStageIndex;
+                                            return (
+                                                /* eslint-disable-next-line @next/next/no-img-element */
+                                                <img
+                                                    key={stage.src}
+                                                    src={stage.src}
+                                                    alt={stage.stageTitle}
+                                                    className={`absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)] transition-all duration-500 ${isCurrent
+                                                            ? "scale-100 opacity-100"
+                                                            : "pointer-events-none scale-95 opacity-0"
+                                                        }`}
+                                                />
+                                            );
+                                        })
+                                    )}
                                 </div>
                                 <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-slate-50/80 px-3.5 py-1 text-center text-xs font-medium text-slate-600">
                                     <span>
