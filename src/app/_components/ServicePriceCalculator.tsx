@@ -65,8 +65,17 @@ const OFFICE_STAGES: {
             badge: "Системная компания",
         },
     ];
+type SceneKey = "idle" | "ooo" | "usn15" | "nds5" | "osno22" | "docs";
 
-const IDLE_SOLO_VIDEO = "/icons-3d/office/idle-low.mp4";
+const SCENE_RANGES: Record<SceneKey, { start: number; end: number }> = {
+    idle: { start: 0.0, end: 4.9 },
+    ooo: { start: 5.0, end: 9.9 },
+    usn15: { start: 10.0, end: 14.9 },
+    nds5: { start: 15.0, end: 19.9 },
+    osno22: { start: 20.0, end: 24.9 },
+    docs: { start: 25.0, end: 29.9 },
+};
+
 export function ServicePriceCalculator() {
     const [entity, setEntity] = useState<EntityType>("ip");
     const [tax, setTax] = useState<TaxSystem>("usn6");
@@ -75,9 +84,9 @@ export function ServicePriceCalculator() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
-    const [activeClip, setActiveClip] = useState<string | null>(null);
-    const [clipQueue, setClipQueue] = useState<string[]>([]);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const activeSceneRef = useRef<SceneKey>("idle");
+    const sceneQueueRef = useRef<SceneKey[]>([]);
 
     const prevEntityRef = useRef<EntityType>("ip");
     const prevTaxRef = useRef<TaxSystem>("usn6");
@@ -94,77 +103,73 @@ export function ServicePriceCalculator() {
     }, [employees]);
 
     const currentOffice = OFFICE_STAGES[officeStageIndex] ?? OFFICE_STAGES[0]!;
-
-    const enqueueClip = (clipPath: string) => {
-        setClipQueue((prev) => {
-            if (prev[prev.length - 1] === clipPath) return prev;
-            return [...prev, clipPath];
-        });
+    const playSceneNow = (scene: SceneKey) => {
+        activeSceneRef.current = scene;
+        const el = videoRef.current;
+        if (!el) return;
+        const range = SCENE_RANGES[scene];
+        el.currentTime = range.start;
+        void el.play();
     };
 
-    // Реакция на смену ИП <-> ООО
+    const enqueueScene = (scene: SceneKey) => {
+        if (employees !== 0) return;
+        if (activeSceneRef.current === "idle") {
+            playSceneNow(scene);
+        } else {
+            const q = sceneQueueRef.current;
+            if (q[q.length - 1] !== scene) {
+                q.push(scene);
+            }
+        }
+    };
+
     useEffect(() => {
         if (prevEntityRef.current === entity) return;
         prevEntityRef.current = entity;
-
-        if (employees === 0) {
-            if (entity === "ooo") {
-                enqueueClip("/icons-3d/office/entity-ip-to-ooo.mp4");
-            } else {
-                enqueueClip("/icons-3d/office/entity-ooo-to-ip.mp4");
-            }
+        if (entity === "ooo") {
+            enqueueScene("ooo");
+        } else {
+            enqueueScene("idle");
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [entity, employees]);
 
-    // Реакция на выбор УСН 15%
     useEffect(() => {
         if (prevTaxRef.current === tax) return;
         prevTaxRef.current = tax;
-
-        if (employees === 0 && tax === "usn15") {
-            enqueueClip("/icons-3d/office/tax-usn15.mp4");
-        }
+        if (tax === "usn15") enqueueScene("usn15");
+        else if (tax === "usn_nds") enqueueScene("nds5");
+        else if (tax === "osno") enqueueScene("osno22");
+        else enqueueScene("idle");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tax, employees]);
-    // Реакция на изменение высоты стопки документов (порог 80 шт.)
+
     useEffect(() => {
         const nextLevel: "low" | "mid" = operations > 80 ? "mid" : "low";
         if (prevDocLevelRef.current === nextLevel) return;
         prevDocLevelRef.current = nextLevel;
-
-        if (employees === 0) {
-            if (nextLevel === "mid") {
-                enqueueClip("/icons-3d/office/docs-low-to-mid.mp4");
-            } else {
-                enqueueClip("/icons-3d/office/docs-mid-to-low.mp4");
-            }
+        if (nextLevel === "mid") {
+            enqueueScene("docs");
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [operations, employees]);
 
-    // Запуск следующего клипа из очереди, когда текущий свободен
-    useEffect(() => {
-        if (!activeClip && clipQueue.length > 0) {
-            const [nextClip, ...rest] = clipQueue;
-            setActiveClip(nextClip ?? null);
-            setClipQueue(rest);
-        }
-    }, [activeClip, clipQueue]);
-
-    const currentVideoSrc = activeClip ?? IDLE_SOLO_VIDEO;
-    const isActionPlaying = activeClip !== null;
-
-    useEffect(() => {
+    const handleTimeUpdate = () => {
         const el = videoRef.current;
-        if (!el || employees !== 0) return;
-        el.load();
-        void el.play();
-    }, [currentVideoSrc, employees]);
+        if (!el) return;
+        const current = activeSceneRef.current;
+        const range = SCENE_RANGES[current];
 
-    const handleVideoEnded = () => {
-        if (activeClip) {
-            setActiveClip(null);
+        if (el.currentTime >= range.end) {
+            const nextFromQueue = sceneQueueRef.current.shift();
+            if (nextFromQueue) {
+                playSceneNow(nextFromQueue);
+            } else {
+                playSceneNow("idle");
+            }
         }
     };
-
     const { monthlyPrice, firstMonthPromoPrice } = useMemo(() => {
         const entityBase = entity === "ip" ? 9000 : 15000;
         const taxAdd = selectedTaxObj.baseAdd;
@@ -194,6 +199,7 @@ export function ServicePriceCalculator() {
     const handleShowcaseMouseLeave = () => {
         setTilt({ rotateX: 0, rotateY: 0 });
     };
+
     return (
         <>
             <section className="relative mb-14 sm:mb-20">
@@ -253,13 +259,12 @@ export function ServicePriceCalculator() {
                                     {employees === 0 ? (
                                         <video
                                             ref={videoRef}
-                                            src={currentVideoSrc}
+                                            src="/icons-3d/office/master-solo.mp4"
                                             autoPlay
-                                            loop={!isActionPlaying}
                                             muted
                                             playsInline
                                             preload="auto"
-                                            onEnded={handleVideoEnded}
+                                            onTimeUpdate={handleTimeUpdate}
                                             className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
                                         />
                                     ) : (
