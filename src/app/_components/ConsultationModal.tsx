@@ -30,6 +30,14 @@ interface ConsultationModalProps {
     radarSummary?: RadarSummary;
 }
 
+function getRiskPillStyle(score: number): string {
+    if (score < 20) return "bg-emerald-500/15 text-emerald-700 border border-emerald-500/25";
+    if (score < 40) return "bg-amber-500/15 text-amber-700 border border-amber-500/25";
+    if (score < 60) return "bg-orange-500/15 text-orange-700 border border-orange-500/25";
+    if (score < 80) return "bg-red-500/15 text-red-700 border border-red-500/25";
+    return "bg-rose-900/15 text-rose-900 border border-rose-900/30";
+}
+
 function extractRuMobileDigits(rawInput: string): string {
     let digits = rawInput.replace(/\D/g, "");
 
@@ -291,7 +299,7 @@ export function ConsultationModal({
                 className="fixed inset-0 bg-slate-900/35 backdrop-blur-md"
             />
 
-            <div className="relative z-10 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-8">
+            <div className="relative z-10 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7">
                 <button
                     type="button"
                     onClick={handleResetAndClose}
@@ -342,17 +350,17 @@ export function ConsultationModal({
                     </div>
                 ) : (
                     <>
-                        <div className="mb-4 pr-8 sm:mb-5">
-                            <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
+                        <div className="mb-3.5 pr-8">
+                            <span className="mb-1.5 inline-block rounded-full bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
                                 {radarSummary
-                                    ? "PDF-рекомендации 115-ФЗ"
+                                    ? "Комплаенс-аудит 115-ФЗ · PDF"
                                     : calculatorSummary
                                         ? "Скидка −30% на 1-й месяц"
                                         : "Экспресс-связь"}
                             </span>
                             <h2
                                 id="consultation-modal-title"
-                                className="mb-1 text-2xl font-black leading-tight tracking-tight text-[#1e3a8a]"
+                                className="mb-1 text-2xl font-black leading-none tracking-tight text-[#1e3a8a]"
                             >
                                 {radarSummary
                                     ? "Получить план защиты счёта"
@@ -360,7 +368,7 @@ export function ConsultationModal({
                                         ? "Закрепление тарифа"
                                         : "Запись на консультацию"}
                             </h2>
-                            <p className="text-xs leading-relaxed text-slate-500 sm:text-sm">
+                            <p className="text-xs leading-[1.25] text-slate-500">
                                 {radarSummary
                                     ? "Укажите телефон и почту — направим персональный PDF-чек-лист для вашей отрасли и разберём риски."
                                     : calculatorSummary
@@ -369,12 +377,16 @@ export function ConsultationModal({
                             </p>
                         </div>
                         {radarSummary && (
-                            <div className="mb-4 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
+                            <div className="mb-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
                                 <div className="mb-1 flex items-center justify-between gap-2">
                                     <span className="font-black text-[#1e3a8a]">
                                         {radarSummary.nicheLabel}
                                     </span>
-                                    <span className="rounded-full bg-[#0070f3]/10 px-2.5 py-0.5 text-[11px] font-black text-[#0070f3]">
+                                    <span
+                                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-black ${getRiskPillStyle(
+                                            radarSummary.riskScore
+                                        )}`}
+                                    >
                                         Риск {radarSummary.riskScore}%
                                     </span>
                                 </div>
@@ -384,11 +396,16 @@ export function ConsultationModal({
                                         {radarSummary.activeTriggersCount} из {radarSummary.totalParamsCount}
                                     </strong>
                                 </div>
+                                <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-200/70 pt-2 text-[10px] font-semibold text-slate-500">
+                                    <span>• Методички ЦБ № 18-МР и ЗСК</span>
+                                    <span>• Опыт в 14 банках</span>
+                                    <span>• Конфиденциально (NDA)</span>
+                                </div>
                             </div>
                         )}
 
                         {calculatorSummary && !radarSummary && (
-                            <div className="mb-4 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
+                            <div className="mb-3.5 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
                                 <div className="mb-1.5 flex items-center justify-between gap-2">
                                     <span className="font-black text-[#1e3a8a]">
                                         {calculatorSummary.entityLabel} · {calculatorSummary.taxLabel}
@@ -414,7 +431,7 @@ export function ConsultationModal({
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit} noValidate className="space-y-3">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
                             <div>
                                 <label
                                     htmlFor="consult-name"
@@ -496,9 +513,10 @@ export function ConsultationModal({
                                     />
                                 </div>
                             )}
-                            <div ref={consentSectionRef} className="space-y-1.5 pt-0.5">
+
+                            <div ref={consentSectionRef} className="space-y-1 pt-0.5">
                                 <div
-                                    className={`rounded-xl px-2 py-1.5 transition-colors ${showCheckboxWarnings && !agreedPrivacy
+                                    className={`rounded-xl px-2 py-1 transition-colors ${showCheckboxWarnings && !agreedPrivacy
                                             ? "border border-amber-300 bg-amber-50/80"
                                             : "border border-transparent"
                                         }`}
@@ -538,7 +556,7 @@ export function ConsultationModal({
                                 </div>
 
                                 <div
-                                    className={`rounded-xl px-2 py-1.5 transition-colors ${showCheckboxWarnings && !agreedPersonalData
+                                    className={`rounded-xl px-2 py-1 transition-colors ${showCheckboxWarnings && !agreedPersonalData
                                             ? "border border-amber-300 bg-amber-50/80"
                                             : "border border-transparent"
                                         }`}
