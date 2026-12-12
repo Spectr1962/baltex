@@ -38,7 +38,6 @@ const TAX_OPTIONS: {
             baseAdd: 12000,
         },
     ];
-
 const OFFICE_STAGES: {
     src: string;
     video?: string;
@@ -69,6 +68,7 @@ const OFFICE_STAGES: {
             badge: "Системная компания",
         },
     ];
+
 type SceneKey = "idle" | "ooo" | "usn15" | "nds5" | "osno22" | "docs";
 
 const SCENE_RANGES: Record<SceneKey, { start: number; end: number }> = {
@@ -88,6 +88,10 @@ export function ServicePriceCalculator() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
+    const [isCalibrating, setIsCalibrating] = useState(false);
+    const [debugTime, setDebugTime] = useState(0);
+    const [ranges, setRanges] = useState(SCENE_RANGES);
+
     const videoRef = useRef<HTMLVideoElement>(null);
     const activeSceneRef = useRef<SceneKey>("idle");
     const sceneQueueRef = useRef<SceneKey[]>([]);
@@ -96,6 +100,14 @@ export function ServicePriceCalculator() {
     const prevEntityRef = useRef<EntityType>("ip");
     const prevTaxRef = useRef<TaxSystem>("usn6");
     const prevDocLevelRef = useRef<"low" | "mid">("low");
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("calibrate") === "1") {
+                setIsCalibrating(true);
+            }
+        }
+    }, []);
 
     const selectedTaxObj =
         TAX_OPTIONS.find((t) => t.id === tax) ?? TAX_OPTIONS[0]!;
@@ -108,11 +120,12 @@ export function ServicePriceCalculator() {
     }, [employees]);
 
     const currentOffice = OFFICE_STAGES[officeStageIndex] ?? OFFICE_STAGES[0]!;
+
     const playSceneNow = (scene: SceneKey) => {
         activeSceneRef.current = scene;
         const el = videoRef.current;
         if (!el) return;
-        const range = SCENE_RANGES[scene];
+        const range = ranges[scene];
         isSeekingRef.current = true;
         el.currentTime = range.start;
         void el.play();
@@ -161,21 +174,36 @@ export function ServicePriceCalculator() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [operations, employees]);
 
-    const handleTimeUpdate = () => {
-        const el = videoRef.current;
-        if (!el || isSeekingRef.current) return;
-        const current = activeSceneRef.current;
-        const range = SCENE_RANGES[current];
+    useEffect(() => {
+        if (employees !== 0) return;
+        let rafId: number;
 
-        if (el.currentTime >= range.end) {
-            const nextFromQueue = sceneQueueRef.current.shift();
-            if (nextFromQueue) {
-                playSceneNow(nextFromQueue);
-            } else {
-                playSceneNow("idle");
+        const tick = () => {
+            const el = videoRef.current;
+            if (el) {
+                if (isCalibrating) {
+                    setDebugTime(Number(el.currentTime.toFixed(2)));
+                }
+                if (!isSeekingRef.current) {
+                    const current = activeSceneRef.current;
+                    const range = ranges[current];
+                    if (el.currentTime >= range.end) {
+                        const nextFromQueue = sceneQueueRef.current.shift();
+                        if (nextFromQueue) {
+                            playSceneNow(nextFromQueue);
+                        } else {
+                            playSceneNow("idle");
+                        }
+                    }
+                }
             }
-        }
-    };
+            rafId = requestAnimationFrame(tick);
+        };
+
+        rafId = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(rafId);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [employees, isCalibrating, ranges]);
     const { monthlyPrice, firstMonthPromoPrice } = useMemo(() => {
         const entityBase = entity === "ip" ? 9000 : 15000;
         const taxAdd = selectedTaxObj.baseAdd;
@@ -269,11 +297,10 @@ export function ServicePriceCalculator() {
                                             autoPlay
                                             muted
                                             playsInline
-                                            preload="metadata"
+                                            preload="auto"
                                             onSeeked={() => {
                                                 isSeekingRef.current = false;
                                             }}
-                                            onTimeUpdate={handleTimeUpdate}
                                             className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
                                         />
                                     ) : currentOffice.video ? (
@@ -297,6 +324,70 @@ export function ServicePriceCalculator() {
                                         />
                                     )}
                                 </div>
+                                {isCalibrating && employees === 0 && (
+                                    <div className="mt-2 w-full rounded-2xl border border-[#0070f3]/30 bg-slate-50 p-3 text-[11px]">
+                                        <div className="mb-2 flex items-center justify-between font-mono font-bold text-[#1e3a8a]">
+                                            <span>Таймкод: {debugTime.toFixed(2)}s</span>
+                                            <span>Сцена: {activeSceneRef.current}</span>
+                                        </div>
+                                        <div className="mb-2 flex flex-wrap gap-1">
+                                            {(Object.keys(ranges) as SceneKey[]).map((key) => (
+                                                <button
+                                                    key={key}
+                                                    type="button"
+                                                    onClick={() => playSceneNow(key)}
+                                                    className="rounded-lg bg-[#0070f3] px-2 py-1 font-bold text-white"
+                                                >
+                                                    {key}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
+                                            {(Object.keys(ranges) as SceneKey[]).map((key) => (
+                                                <div
+                                                    key={key}
+                                                    className="flex items-center justify-between rounded bg-white px-1.5 py-1"
+                                                >
+                                                    <span className="font-bold">{key}:</span>
+                                                    <span>
+                                                        <input
+                                                            type="number"
+                                                            step="0.1"
+                                                            value={ranges[key].start}
+                                                            onChange={(e) =>
+                                                                setRanges((prev) => ({
+                                                                    ...prev,
+                                                                    [key]: {
+                                                                        ...prev[key],
+                                                                        start: Number(e.target.value),
+                                                                    },
+                                                                }))
+                                                            }
+                                                            className="w-11 border-b border-slate-300 text-center"
+                                                        />
+                                                        –
+                                                        <input
+                                                            type="number"
+                                                            step="0.1"
+                                                            value={ranges[key].end}
+                                                            onChange={(e) =>
+                                                                setRanges((prev) => ({
+                                                                    ...prev,
+                                                                    [key]: {
+                                                                        ...prev[key],
+                                                                        end: Number(e.target.value),
+                                                                    },
+                                                                }))
+                                                            }
+                                                            className="w-11 border-b border-slate-300 text-center"
+                                                        />
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
                                 <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-slate-50/80 px-3.5 py-1 text-center text-xs font-medium text-slate-600">
                                     <span>
                                         Штат:{" "}
@@ -363,8 +454,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ip"
-                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -384,8 +475,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ooo"
-                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -420,8 +511,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${selected
-                                                ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                                : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                                    ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                                    : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
@@ -507,7 +598,6 @@ export function ServicePriceCalculator() {
                                 </div>
                             </div>
                         </div>
-
                         <div className="rounded-[28px] border border-[#0070f3]/35 bg-white/80 p-6 shadow-[0_18px_42px_rgba(0,112,243,0.12),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:hidden">
                             <div className="mb-3 flex items-center justify-between">
                                 <span className="rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
