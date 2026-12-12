@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVER="root@5.63.158.177"
+SERVER="root@212.193.164.230"
 REMOTE_DIR="/root/baltex"
 ARCHIVE="build.tar.gz"
 
