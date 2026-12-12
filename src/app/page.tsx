@@ -14,6 +14,7 @@ import { ServicePriceCalculator } from "~/app/_components/ServicePriceCalculator
 import { ClientReviewsSection } from "~/app/_components/ClientReviewsSection";
 import { TaskCardsSlider } from "~/app/_components/TaskCardsSlider";
 import { IndustryCardsSlider } from "~/app/_components/IndustryCardsSlider";
+import { RiskRadarWidget } from "./_components/RiskRadarWidget";
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -357,6 +358,8 @@ export default async function HomePage() {
               </div>
             </div>
           </section>
+          {/* Радар рисков */}
+          <RiskRadarWidget />
 
           {/* Отзывы */}
           <ClientReviewsSection />
