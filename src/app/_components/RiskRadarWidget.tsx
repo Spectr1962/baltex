@@ -40,12 +40,14 @@ interface NicheConfig {
 
 interface RiskZone {
     name: string;
+    shortScaleLabel: string;
     textColor: string;
     barColor: string;
     badgeBg: string;
     borderColor: string;
     description: string;
 }
+
 const NICHES: NicheConfig[] = [
     {
         id: "sellers",
@@ -72,7 +74,7 @@ const NICHES: NicheConfig[] = [
                 kind: "slider",
                 title: "Налоговая нагрузка по расчётному счёту",
                 subtitle: "По методичке ЦБ № 18-МР нагрузка ниже 0,9% от оборота включает автоконтроль",
-                min: 0.2,
+                min: 0,
                 max: 3.0,
                 step: 0.1,
                 unit: "%",
@@ -112,11 +114,11 @@ const NICHES: NicheConfig[] = [
                 kind: "slider",
                 title: "Доля налоговых вычетов по НДС",
                 subtitle: "Безопасный порог ФНС по большинству регионов составляет до 88–89%",
-                min: 60,
+                min: 0,
                 max: 98,
                 step: 1,
                 unit: "%",
-                defaultValue: 91,
+                defaultValue: 88,
                 calculateRisk: (v) => (v <= 85 ? 0 : v <= 89 ? 12 : v <= 93 ? 25 : 38),
                 getRecommendation: (v) =>
                     v > 89
@@ -128,7 +130,7 @@ const NICHES: NicheConfig[] = [
                 kind: "slider",
                 title: "Налоговая нагрузка от дебетового оборота",
                 subtitle: "Соотношение уплаченных налогов ко всем списаниям со счёта",
-                min: 0.2,
+                min: 0,
                 max: 3.5,
                 step: 0.1,
                 unit: "%",
@@ -184,7 +186,7 @@ const NICHES: NicheConfig[] = [
                 kind: "slider",
                 title: "Налоговая нагрузка по счёту",
                 subtitle: "Для строительных и транспортных компаний банки контролируют порог от 1,0%",
-                min: 0.2,
+                min: 0,
                 max: 3.0,
                 step: 0.1,
                 unit: "%",
@@ -296,7 +298,7 @@ const NICHES: NicheConfig[] = [
                 kind: "slider",
                 title: "Налоговая нагрузка по безналичному обороту",
                 subtitle: "Для розницы и общепита банки отслеживают соотношение эквайринга и налогов",
-                min: 0.2,
+                min: 0,
                 max: 3.0,
                 step: 0.1,
                 unit: "%",
@@ -332,7 +334,8 @@ const NICHES: NicheConfig[] = [
 function getRiskZone(score: number): RiskZone {
     if (score < 20) {
         return {
-            name: "Зелёная зона · Низкий базовый риск",
+            name: "Минимальная степень риска",
+            shortScaleLabel: "Минимум",
             textColor: "text-emerald-600",
             barColor: "bg-emerald-500",
             badgeBg: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
@@ -343,7 +346,8 @@ function getRiskZone(score: number): RiskZone {
     }
     if (score < 40) {
         return {
-            name: "Жёлтая зона · Умеренный риск",
+            name: "Умеренная степень риска",
+            shortScaleLabel: "Умеренный",
             textColor: "text-amber-500",
             barColor: "bg-amber-400",
             badgeBg: "bg-amber-500/10 text-amber-700 border-amber-500/20",
@@ -354,7 +358,8 @@ function getRiskZone(score: number): RiskZone {
     }
     if (score < 60) {
         return {
-            name: "Оранжевая зона · Повышенный риск",
+            name: "Повышенная степень риска",
+            shortScaleLabel: "Повышенный",
             textColor: "text-orange-600",
             barColor: "bg-orange-500",
             badgeBg: "bg-orange-500/10 text-orange-700 border-orange-500/20",
@@ -365,7 +370,8 @@ function getRiskZone(score: number): RiskZone {
     }
     if (score < 80) {
         return {
-            name: "Красная зона · Высокий риск блокировки",
+            name: "Высокая степень риска",
+            shortScaleLabel: "Высокий",
             textColor: "text-red-600",
             barColor: "bg-red-600",
             badgeBg: "bg-red-500/10 text-red-700 border-red-500/20",
@@ -375,7 +381,8 @@ function getRiskZone(score: number): RiskZone {
         };
     }
     return {
-        name: "Бордовая зона · Критический риск",
+        name: "Критическая степень риска",
+        shortScaleLabel: "Критический",
         textColor: "text-rose-900",
         barColor: "bg-rose-900",
         badgeBg: "bg-rose-900/10 text-rose-900 border-rose-900/25",
@@ -409,46 +416,52 @@ export function RiskRadarWidget() {
     const activeNiche =
         NICHES.find((n) => n.id === selectedNicheId) ?? NICHES[0]!;
 
-    const { riskScore, activeTriggersCount, recommendations } = useMemo(() => {
-        let total = 0;
-        let triggers = 0;
-        const recs: string[] = [];
+    const { riskScore, activeTriggersCount, recommendations, paramDetails } =
+        useMemo(() => {
+            let total = 0;
+            let triggers = 0;
+            const recs: string[] = [];
+            const details: string[] = [];
 
-        activeNiche.params.forEach((param) => {
-            if (param.kind === "slider") {
-                const val = sliderValues[param.id] ?? param.defaultValue;
-                const pts = param.calculateRisk(val);
-                total += pts;
-                if (pts > 0) triggers += 1;
-                const rec = param.getRecommendation(val);
-                if (rec) recs.push(rec);
-            } else {
-                const checked = toggleValues[param.id] ?? param.defaultChecked;
-                if (checked) {
-                    total += param.riskWeight;
-                    triggers += 1;
-                    recs.push(param.recommendation);
+            activeNiche.params.forEach((param) => {
+                if (param.kind === "slider") {
+                    const val = sliderValues[param.id] ?? param.defaultValue;
+                    const pts = param.calculateRisk(val);
+                    total += pts;
+                    if (pts > 0) triggers += 1;
+                    const formattedVal = param.step < 1 ? val.toFixed(1) : String(val);
+                    details.push(`${param.title}: ${formattedVal}${param.unit}`);
+                    const rec = param.getRecommendation(val);
+                    if (rec) recs.push(rec);
+                } else {
+                    const checked = toggleValues[param.id] ?? param.defaultChecked;
+                    details.push(`${param.title}: ${checked ? "Да (включено)" : "Нет"}`);
+                    if (checked) {
+                        total += param.riskWeight;
+                        triggers += 1;
+                        recs.push(param.recommendation);
+                    }
                 }
+            });
+
+            const cappedScore = Math.min(100, Math.max(4, Math.round(total)));
+
+            if (recs.length === 0) {
+                recs.push(
+                    "Провести индивидуальную проверку договоров с контрагентами и статуса компании в базе ЗСК ЦБ РФ."
+                );
+                recs.push(
+                    "Закрепить безопасный график налоговых и хозяйственных платежей под специфику вашей ниши."
+                );
             }
-        });
 
-        const cappedScore = Math.min(100, Math.max(4, Math.round(total)));
-
-        if (recs.length === 0) {
-            recs.push(
-                "Провести индивидуальную проверку договоров с контрагентами и статуса компании в базе ЗСК ЦБ РФ."
-            );
-            recs.push(
-                "Закрепить безопасный график налоговых и хозяйственных платежей под специфику вашей ниши."
-            );
-        }
-
-        return {
-            riskScore: cappedScore,
-            activeTriggersCount: triggers,
-            recommendations: recs,
-        };
-    }, [activeNiche, sliderValues, toggleValues]);
+            return {
+                riskScore: cappedScore,
+                activeTriggersCount: triggers,
+                recommendations: recs,
+                paramDetails: details,
+            };
+        }, [activeNiche, sliderValues, toggleValues]);
 
     const zone = getRiskZone(riskScore);
     return (
@@ -469,7 +482,6 @@ export function RiskRadarWidget() {
                     </div>
                 </div>
 
-                {/* Шаг 1. Ориентация по отраслям */}
                 <div className="mb-6 flex flex-wrap gap-2">
                     {NICHES.map((niche) => {
                         const selected = niche.id === selectedNicheId;
@@ -490,16 +502,18 @@ export function RiskRadarWidget() {
                 </div>
 
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-                    {/* Левая колонка: Ползунки и переключатели выбранной ниши */}
                     <div className="space-y-3 lg:col-span-7">
                         {activeNiche.params.map((param) => {
                             if (param.kind === "slider") {
                                 const val = sliderValues[param.id] ?? param.defaultValue;
-                                const isElevated = param.calculateRisk(val) > 0;
+                                const isActive = val > 0;
                                 return (
                                     <div
                                         key={param.id}
-                                        className="rounded-[24px] border border-white/90 bg-white/80 p-5 shadow-[0_8px_28px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl"
+                                        className={`rounded-[24px] border p-5 backdrop-blur-xl transition-all ${isActive
+                                                ? "border-[#0070f3]/45 bg-white/95 shadow-[0_10px_28px_rgba(0,112,243,0.1)]"
+                                                : "border-white/90 bg-white/75 shadow-[0_6px_20px_rgba(30,58,138,0.04)]"
+                                            }`}
                                     >
                                         <div className="mb-1.5 flex items-start justify-between gap-3">
                                             <div>
@@ -511,7 +525,7 @@ export function RiskRadarWidget() {
                                                 </div>
                                             </div>
                                             <span
-                                                className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${isElevated
+                                                className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${isActive
                                                         ? "bg-[#0070f3]/12 text-[#0070f3]"
                                                         : "bg-slate-100 text-slate-700"
                                                     }`}
@@ -589,7 +603,6 @@ export function RiskRadarWidget() {
                             );
                         })}
                     </div>
-                    {/* Правая колонка: 5-зонный индикатор риска, линия прогресса, советы и юридический дисклеймер */}
                     <div className="lg:sticky lg:top-24 lg:col-span-5">
                         <div
                             className={`rounded-[32px] border ${zone.borderColor} bg-white/90 p-6 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7`}
@@ -603,21 +616,21 @@ export function RiskRadarWidget() {
                                 </span>
                             </div>
 
-                            {/* Крупный процент и название одной из 5 зон в едином цвете */}
-                            <div className="mb-3 flex flex-wrap items-baseline gap-3">
-                                <span
-                                    className={`text-4xl font-black tracking-tight sm:text-5xl ${zone.textColor}`}
+                            <div className="mb-4">
+                                <div
+                                    className={`text-4xl font-black leading-none tracking-tight sm:text-5xl ${zone.textColor}`}
                                 >
                                     {riskScore}%
-                                </span>
-                                <span
-                                    className={`rounded-full border px-3 py-1 text-xs font-black ${zone.badgeBg}`}
-                                >
-                                    {zone.name}
-                                </span>
+                                </div>
+                                <div className="mt-2">
+                                    <span
+                                        className={`inline-block rounded-full border px-3 py-1 text-xs font-black ${zone.badgeBg}`}
+                                    >
+                                        {zone.name}
+                                    </span>
+                                </div>
                             </div>
 
-                            {/* Линия рисков в цвет цифр с разметкой 5 зон */}
                             <div className="mb-4">
                                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                                     <div
@@ -626,11 +639,11 @@ export function RiskRadarWidget() {
                                     />
                                 </div>
                                 <div className="mt-1.5 flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                                    <span className="text-emerald-600">Зелёная</span>
-                                    <span className="text-amber-500">Жёлтая</span>
-                                    <span className="text-orange-600">Оранжевая</span>
-                                    <span className="text-red-600">Красная</span>
-                                    <span className="text-rose-900">Бордовая</span>
+                                    <span className="text-emerald-600">Минимум</span>
+                                    <span className="text-amber-500">Умеренный</span>
+                                    <span className="text-orange-600">Повышенный</span>
+                                    <span className="text-red-600">Высокий</span>
+                                    <span className="text-rose-900">Критический</span>
                                 </div>
                             </div>
 
@@ -638,7 +651,6 @@ export function RiskRadarWidget() {
                                 {zone.description}
                             </p>
 
-                            {/* Персональные рекомендации эксперта (включая зелёную зону) */}
                             <div className="mb-5 rounded-2xl border border-slate-200/70 bg-slate-50/90 p-4">
                                 <div className="mb-2 text-xs font-black text-[#1e3a8a]">
                                     Рекомендации эксперта БАЛТЭКС:
@@ -665,13 +677,10 @@ export function RiskRadarWidget() {
                                 }}
                                 className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[#0070f3] px-6 text-sm font-bold text-white shadow-[0_8px_22px_rgba(0,112,243,0.28)] transition-all hover:bg-[#005bb5] active:scale-95"
                             >
-                                {riskScore < 20
-                                    ? "Заказать глубокий аудит счёта"
-                                    : "Получить план защиты счёта"}
+                                Получить план защиты счёта
                             </button>
 
-                            {/* Обязательный юридический дисклеймер и снятие ответственности */}
-                            <p className="mt-4 border-t border-slate-200/60 pt-3 text-[10px] leading-relaxed text-slate-400">
+                            <p className="mt-3.5 border-t border-slate-200/60 pt-2.5 text-[9.5px] leading-[1.2] text-slate-400">
                                 <strong>Правовая оговорка:</strong> экспресс-радар носит исключительно информационно-справочный характер, основан на открытых критериях ЦБ РФ (№ 18-МР, 16-МР, 375-П) и ФНС и не является аудиторским заключением, юридической консультацией или публичной офертой (ст. 437 ГК РФ). Алгоритмы банковского комплаенса и платформы ЗСК ЦБ индивидуальны; ООО «БАЛТЭКС» не несёт ответственности за решения кредитных организаций и налоговых органов, принятые без проведения комплексного аудита первичной документации. Вводимые показатели не сохраняются как персональные данные до отправки заявки.
                             </p>
                         </div>
@@ -682,6 +691,15 @@ export function RiskRadarWidget() {
             <ConsultationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
+                radarSummary={{
+                    nicheLabel: activeNiche.label,
+                    riskScore,
+                    zoneName: zone.name,
+                    activeTriggersCount,
+                    totalParamsCount: activeNiche.params.length,
+                    details: paramDetails,
+                    recommendations,
+                }}
             />
         </>
     );
