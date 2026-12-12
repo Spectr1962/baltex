@@ -363,8 +363,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ip")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ip"
-                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -384,8 +384,8 @@ export function ServicePriceCalculator() {
                                     type="button"
                                     onClick={() => setEntity("ooo")}
                                     className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ooo"
-                                            ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                            : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                        ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                        : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
@@ -420,8 +420,8 @@ export function ServicePriceCalculator() {
                                             type="button"
                                             onClick={() => setTax(opt.id)}
                                             className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${selected
-                                                    ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
-                                                    : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
+                                                ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
+                                                : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
@@ -555,6 +555,14 @@ export function ServicePriceCalculator() {
             <ConsultationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
+                calculatorSummary={{
+                    entityLabel: entity === "ip" ? "ИП" : "ООО",
+                    taxLabel: selectedTaxObj.label,
+                    employees,
+                    operations,
+                    firstMonthPromoPrice,
+                    monthlyPrice,
+                }}
             />
         </>
     );

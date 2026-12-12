@@ -4,9 +4,19 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { api } from "~/trpc/react";
 
+export interface CalculatorSummary {
+    entityLabel: string;
+    taxLabel: string;
+    employees: number;
+    operations: number;
+    firstMonthPromoPrice: number;
+    monthlyPrice: number;
+}
+
 interface ConsultationModalProps {
     isOpen: boolean;
     onClose: () => void;
+    calculatorSummary?: CalculatorSummary;
 }
 
 function extractRuMobileDigits(rawInput: string): string {
@@ -38,8 +48,11 @@ function formatRuPhoneMask(digits: string): string {
 
     return result;
 }
-
-export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
+export function ConsultationModal({
+    isOpen,
+    onClose,
+    calculatorSummary,
+}: ConsultationModalProps) {
     const [name, setName] = useState("");
     const [phoneDigits, setPhoneDigits] = useState("");
     const [agreedPrivacy, setAgreedPrivacy] = useState(false);
@@ -66,7 +79,6 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
         },
     });
 
-    // Отслеживаем реальную видимую высоту экрана над экранной клавиатурой (visualViewport)
     useEffect(() => {
         if (!isOpen) {
             setVisibleHeight(null);
@@ -95,6 +107,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             window.removeEventListener("resize", updateViewport);
         };
     }, [isOpen]);
+
     useEffect(() => {
         if (!isOpen) return;
 
@@ -139,7 +152,6 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
         setPhoneDigits(nextDigits);
         setErrorText(null);
 
-        // Когда введены все 10 цифр номера — плавно подтягиваем блок с галочками и кнопкой в зону видимости над клавиатурой
         if (nextDigits.length === 10 && phoneDigits.length < 10) {
             setTimeout(() => {
                 consentSectionRef.current?.scrollIntoView({
@@ -199,11 +211,23 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
             return;
         }
 
+        const composedMessage = calculatorSummary
+            ? [
+                "Заявка из конфигуратора тарифа (скидка 30% на 1-й месяц):",
+                `• Форма бизнеса: ${calculatorSummary.entityLabel}`,
+                `• Налоговый режим: ${calculatorSummary.taxLabel}`,
+                `• Сотрудников в штате: ${calculatorSummary.employees} чел.`,
+                `• Документов в месяц: до ${calculatorSummary.operations} шт.`,
+                `• 1-й месяц (−30%): ${calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽`,
+                `• Со 2-го месяца: ${calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽ / мес`,
+            ].join("\n")
+            : "Заявка на быструю консультацию из шапки сайта";
+
         submitMutation.mutate({
             name: trimmedName,
             phone: `+7${phoneDigits}`,
             email: "callback@baltexx.ru",
-            message: "Заявка на быструю консультацию из шапки сайта",
+            message: composedMessage,
         });
     };
 
@@ -254,7 +278,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                             </svg>
                         </div>
                         <h3 className="mb-2 text-2xl font-black tracking-tight text-[#1e3a8a]">
-                            Заявка принята!
+                            {calculatorSummary ? "Тариф закреплён!" : "Заявка принята!"}
                         </h3>
                         <p className="mb-6 text-sm leading-relaxed text-slate-600">
                             Спасибо, <span className="font-bold text-[#1e3a8a]">{name}</span>. Ведущий налоговый эксперт свяжется с вами по номеру{" "}
@@ -272,18 +296,47 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                     <>
                         <div className="mb-4 pr-8 sm:mb-5">
                             <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
-                                Экспресс-связь
+                                {calculatorSummary ? "Скидка −30% на 1-й месяц" : "Экспресс-связь"}
                             </span>
                             <h2
                                 id="consultation-modal-title"
                                 className="mb-1 text-2xl font-black leading-tight tracking-tight text-[#1e3a8a]"
                             >
-                                Запись на консультацию
+                                {calculatorSummary ? "Закрепление тарифа" : "Запись на консультацию"}
                             </h2>
                             <p className="text-xs leading-relaxed text-slate-500 sm:text-sm">
-                                Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу.
+                                {calculatorSummary
+                                    ? "Оставьте контакты — закрепим условия расчёта и проведём бесплатный экспресс-аудит 1С."
+                                    : "Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу."}
                             </p>
                         </div>
+
+                        {calculatorSummary && (
+                            <div className="mb-4 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                    <span className="font-black text-[#1e3a8a]">
+                                        {calculatorSummary.entityLabel} · {calculatorSummary.taxLabel}
+                                    </span>
+                                </div>
+                                <div className="mb-2.5 text-[11px] text-slate-500">
+                                    Штат: <strong className="text-slate-700">{calculatorSummary.employees} чел.</strong> · Документов: <strong className="text-slate-700">до {calculatorSummary.operations} / мес</strong>
+                                </div>
+                                <div className="flex items-baseline justify-between border-t border-slate-200/80 pt-2">
+                                    <div>
+                                        <span className="text-[11px] text-slate-500">1-й месяц: </span>
+                                        <span className="text-base font-black text-[#0070f3]">
+                                            {calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽
+                                        </span>
+                                    </div>
+                                    <div className="text-[11px] text-slate-500">
+                                        Далее:{" "}
+                                        <strong className="text-slate-700">
+                                            {calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽/мес
+                                        </strong>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         <form onSubmit={handleSubmit} noValidate className="space-y-3">
                             <div>
@@ -298,55 +351,39 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                     id="consult-name"
                                     type="text"
                                     name="name"
-                                    enterKeyHint="next"
-                                    autoComplete="given-name"
+                                    autoComplete="name"
                                     placeholder="Например, Александр"
                                     value={name}
                                     onChange={(e) => {
                                         setName(e.target.value);
                                         setErrorText(null);
                                     }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                            e.preventDefault();
-                                            phoneInputRef.current?.focus();
-                                        }
-                                    }}
-                                    className="h-11 w-full rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 text-base font-medium text-[#0f172a] placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
+                                    className="h-11 w-full rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 text-base font-semibold text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
                                 />
                             </div>
 
                             <div>
-                                <div className="mb-1 flex items-center justify-between">
-                                    <label
-                                        htmlFor="consult-phone"
-                                        className="block text-xs font-bold text-[#1e3a8a]"
-                                    >
-                                        Номер телефона
-                                    </label>
-                                    <span className="text-[11px] font-medium text-slate-400">
-                                        {phoneDigits.length > 0
-                                            ? `${phoneDigits.length} из 10 цифр`
-                                            : "Начинается с +7 (9...)"}
-                                    </span>
-                                </div>
-
+                                <label
+                                    htmlFor="consult-phone"
+                                    className="mb-1 block text-xs font-bold text-[#1e3a8a]"
+                                >
+                                    Телефон
+                                </label>
                                 <div className="relative">
                                     <input
                                         ref={phoneInputRef}
                                         id="consult-phone"
                                         type="tel"
-                                        inputMode="tel"
-                                        enterKeyHint="done"
                                         name="phone"
                                         autoComplete="tel"
-                                        placeholder="+7 (999) 000-00-00"
+                                        inputMode="tel"
+                                        placeholder="+7 (999) 123-45-67"
                                         value={formattedPhone}
                                         onChange={handlePhoneChange}
                                         onKeyDown={handlePhoneKeyDown}
                                         className={`h-11 w-full rounded-2xl border bg-slate-50/70 px-4 pr-11 text-base font-semibold tracking-wide text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:bg-white focus:outline-none focus:ring-4 sm:text-sm ${isPhoneComplete
-                                            ? "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500/10"
-                                            : "border-slate-200/90 focus:border-[#0070f3] focus:ring-[#0070f3]/10"
+                                                ? "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500/10"
+                                                : "border-slate-200/90 focus:border-[#0070f3] focus:ring-[#0070f3]/10"
                                             }`}
                                     />
 
@@ -359,6 +396,7 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                     )}
                                 </div>
                             </div>
+
                             <div ref={consentSectionRef} className="space-y-1.5 pt-0.5">
                                 <div
                                     className={`rounded-xl px-2 py-1.5 transition-colors ${showCheckboxWarnings && !agreedPrivacy
@@ -452,7 +490,11 @@ export function ConsultationModal({ isOpen, onClose }: ConsultationModalProps) {
                                 disabled={submitMutation.isPending}
                                 className="w-full rounded-2xl bg-[#1e3a8a] py-3.5 text-sm font-bold text-white shadow-md transition-all hover:bg-[#172554] active:scale-[0.99] disabled:opacity-60"
                             >
-                                {submitMutation.isPending ? "Отправляем..." : "Отправить"}
+                                {submitMutation.isPending
+                                    ? "Отправляем..."
+                                    : calculatorSummary
+                                        ? "Закрепить тариф со скидкой 30%"
+                                        : "Отправить"}
                             </button>
                         </form>
                     </>
