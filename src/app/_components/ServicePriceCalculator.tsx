@@ -72,12 +72,12 @@ const OFFICE_STAGES: {
 type SceneKey = "idle" | "ooo" | "usn15" | "nds5" | "osno22" | "docs";
 
 const SCENE_RANGES: Record<SceneKey, { start: number; end: number }> = {
-    idle: { start: 0.0, end: 4.9 },
-    ooo: { start: 5.0, end: 9.9 },
-    usn15: { start: 10.0, end: 14.9 },
-    nds5: { start: 15.0, end: 19.9 },
-    osno22: { start: 20.0, end: 24.9 },
-    docs: { start: 25.0, end: 29.9 },
+    idle: { start: 0.0, end: 4.2 },
+    ooo: { start: 4.2, end: 9.9 },
+    usn15: { start: 10.0, end: 14.4 },
+    nds5: { start: 14.4, end: 19.9 },
+    osno22: { start: 20.0, end: 24.5 },
+    docs: { start: 24.5, end: 29.9 },
 };
 
 export function ServicePriceCalculator() {
@@ -91,6 +91,7 @@ export function ServicePriceCalculator() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const activeSceneRef = useRef<SceneKey>("idle");
     const sceneQueueRef = useRef<SceneKey[]>([]);
+    const isSeekingRef = useRef(false);
 
     const prevEntityRef = useRef<EntityType>("ip");
     const prevTaxRef = useRef<TaxSystem>("usn6");
@@ -112,6 +113,7 @@ export function ServicePriceCalculator() {
         const el = videoRef.current;
         if (!el) return;
         const range = SCENE_RANGES[scene];
+        isSeekingRef.current = true;
         el.currentTime = range.start;
         void el.play();
     };
@@ -161,7 +163,7 @@ export function ServicePriceCalculator() {
 
     const handleTimeUpdate = () => {
         const el = videoRef.current;
-        if (!el) return;
+        if (!el || isSeekingRef.current) return;
         const current = activeSceneRef.current;
         const range = SCENE_RANGES[current];
 
@@ -267,46 +269,32 @@ export function ServicePriceCalculator() {
                                             autoPlay
                                             muted
                                             playsInline
-                                            preload="auto"
+                                            preload="metadata"
+                                            onSeeked={() => {
+                                                isSeekingRef.current = false;
+                                            }}
                                             onTimeUpdate={handleTimeUpdate}
                                             className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
                                         />
+                                    ) : currentOffice.video ? (
+                                        <video
+                                            key={currentOffice.video}
+                                            src={currentOffice.video}
+                                            poster={currentOffice.src}
+                                            autoPlay
+                                            loop
+                                            muted
+                                            playsInline
+                                            preload="metadata"
+                                            className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
+                                        />
                                     ) : (
-                                        OFFICE_STAGES.map((stage, idx) => {
-                                            if (idx === 0) return null;
-                                            const isCurrent = idx === officeStageIndex;
-
-                                            if (stage.video) {
-                                                return (
-                                                    <video
-                                                        key={stage.video}
-                                                        src={stage.video}
-                                                        autoPlay
-                                                        loop
-                                                        muted
-                                                        playsInline
-                                                        preload="metadata"
-                                                        className={`absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)] transition-all duration-500 ${isCurrent
-                                                                ? "scale-100 opacity-100"
-                                                                : "pointer-events-none scale-95 opacity-0"
-                                                            }`}
-                                                    />
-                                                );
-                                            }
-
-                                            return (
-                                                /* eslint-disable-next-line @next/next/no-img-element */
-                                                <img
-                                                    key={stage.src}
-                                                    src={stage.src}
-                                                    alt={stage.stageTitle}
-                                                    className={`absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)] transition-all duration-500 ${isCurrent
-                                                            ? "scale-100 opacity-100"
-                                                            : "pointer-events-none scale-95 opacity-0"
-                                                        }`}
-                                                />
-                                            );
-                                        })
+                                        /* eslint-disable-next-line @next/next/no-img-element */
+                                        <img
+                                            src={currentOffice.src}
+                                            alt={currentOffice.stageTitle}
+                                            className="h-full w-full object-contain [mask-image:radial-gradient(circle,black_68%,transparent_98%)]"
+                                        />
                                     )}
                                 </div>
                                 <div className="mt-1 inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-slate-50/80 px-3.5 py-1 text-center text-xs font-medium text-slate-600">
