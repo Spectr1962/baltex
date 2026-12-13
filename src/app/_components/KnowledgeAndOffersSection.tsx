@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ConsultationModal, type CalculatorSummary } from "./ConsultationModal";
+import { ConsultationModal, type OfferSummary } from "./ConsultationModal";
 import { reachYmGoal } from "./YandexMetrika";
 
 export interface KnowledgePostItem {
@@ -20,7 +20,7 @@ interface SpecialOffer {
     bullets: string[];
     iconSrc: string;
     ctaLabel: string;
-    modalSummary: CalculatorSummary;
+    modalSummary: OfferSummary;
 }
 const SLIDE_DURATION_MS = 5500;
 
@@ -39,12 +39,16 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         iconSrc: "/icons-3d/offers/offer-audit.png",
         ctaLabel: "Заказать аудит 1С",
         modalSummary: {
-            entityLabel: "Спецпредложение: Бесплатный аудит 1С",
-            taxLabel: "Проверка 4 кварталов + сверка ЕНС за 24 часа",
-            employees: 0,
-            operations: 0,
-            firstMonthPromoPrice: 0,
-            monthlyPrice: 0,
+            badge: "Бесплатно · За 24 часа",
+            modalTitle: "Заявка на аудит 1С",
+            title: "Экспресс-аудит базы 1С и налоговых рисков",
+            subtitle: "Проверим 4 квартала, сальдо ЕНС и подготовим отчёт за 24 часа.",
+            benefits: [
+                "Сверка сальдо ЕНС и налоговых регистров",
+                "Поиск переплат и ошибок в проводках 1С",
+                "Письменный отчёт с планом исправлений",
+            ],
+            submitLabel: "Заказать бесплатный аудит 1С",
         },
     },
     {
@@ -61,12 +65,16 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         iconSrc: "/icons-3d/offers/offer-migration.png",
         ctaLabel: "Обсудить переезд",
         modalSummary: {
-            entityLabel: "Спецпредложение: Переезд от бухгалтера (−50%)",
-            taxLabel: "Перенос базы 1С + аудит квартала + скидка 50%",
-            employees: 0,
-            operations: 0,
-            firstMonthPromoPrice: 0,
-            monthlyPrice: 0,
+            badge: "Переход без стресса · −50%",
+            modalTitle: "Переезд в БАЛТЭКС (−50%)",
+            title: "Безболезненный переезд от текущего бухгалтера",
+            subtitle: "Перенесём базу 1С, проверим квартал и закрепим скидку 50%.",
+            benefits: [
+                "Аккуратный забор базы 1С и ЭДО без пауз в работе",
+                "Восстановление недостающей первички за квартал",
+                "Скидка 50% на первый месяц сопровождения",
+            ],
+            submitLabel: "Закрепить скидку 50% на переезд",
         },
     },
     {
@@ -83,12 +91,16 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         iconSrc: "/icons-3d/offers/offer-yearend.png",
         ctaLabel: "Закрыть год без рисков",
         modalSummary: {
-            entityLabel: "Спецпредложение: Закрытие года под ключ",
-            taxLabel: "Годовая отчётность + сверка ЕНС и контрагентов",
-            employees: 0,
-            operations: 0,
-            firstMonthPromoPrice: 0,
-            monthlyPrice: 0,
+            badge: "Итоги года · Без штрафов",
+            modalTitle: "Закрытие года без рисков",
+            title: "Закрытие года под ключ и годовая отчётность",
+            subtitle: "Сверим контрагентов и ЕНС, сдадим отчётность и зафиксируем цену.",
+            benefits: [
+                "Акт сверки со всеми поставщиками и покупателями",
+                "Сдача годовых деклараций и баланса без штрафов",
+                "Фиксация стоимости обслуживания на 2027 год",
+            ],
+            submitLabel: "Оставить заявку на закрытие года",
         },
     },
 ];
@@ -342,7 +354,7 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
                 </div>
-                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Вмещается в высоту одного экрана с лёгкой тенью */}
+                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg) */}
                 <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-6">
                     <div
                         onMouseEnter={() => setIsPaused(true)}
@@ -354,7 +366,6 @@ export function KnowledgeAndOffersSection({
                             className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-white/15 blur-2xl"
                         />
 
-                        {/* Горизонтальная лента слайдов */}
                         <div className="flex-1 overflow-hidden">
                             <div
                                 className="flex h-full transition-transform duration-500 ease-out"
@@ -367,7 +378,6 @@ export function KnowledgeAndOffersSection({
                                         key={offer.id}
                                         className="flex h-full w-full shrink-0 flex-col justify-between pr-1"
                                     >
-                                        {/* Верхняя зона: бейдж + компактный заголовок */}
                                         <div>
                                             <span className="mb-1.5 inline-block rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
                                                 {offer.badge}
@@ -378,7 +388,6 @@ export function KnowledgeAndOffersSection({
                                             </h3>
                                         </div>
 
-                                        {/* Центральная зона: крупная 3D-иконка по центру, сбалансированная под 1 экран */}
                                         <div className="my-auto flex items-center justify-center py-1.5">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
@@ -388,7 +397,6 @@ export function KnowledgeAndOffersSection({
                                             />
                                         </div>
 
-                                        {/* Нижняя зона: компактное описание, тезисы и кнопка у нижнего края */}
                                         <div className="mt-auto">
                                             <p className="mb-2.5 text-xs leading-[1.25] text-blue-100/95">
                                                 {offer.description}
@@ -423,7 +431,6 @@ export function KnowledgeAndOffersSection({
                             </div>
                         </div>
 
-                        {/* Нижняя панель навигации без стрелок */}
                         <div className="mt-3.5 flex items-center justify-center gap-2 border-t border-white/15 pt-3">
                             {SPECIAL_OFFERS.map((item, idx) => {
                                 const isSelected = idx === activeOfferIndex;
@@ -533,7 +540,7 @@ export function KnowledgeAndOffersSection({
             <ConsultationModal
                 isOpen={selectedOffer !== null}
                 onClose={() => setSelectedOffer(null)}
-                calculatorSummary={selectedOffer?.modalSummary}
+                offerSummary={selectedOffer?.modalSummary}
             />
         </>
     );

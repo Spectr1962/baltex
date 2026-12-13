@@ -23,11 +23,21 @@ export interface RadarSummary {
     recommendations: string[];
 }
 
+export interface OfferSummary {
+    badge: string;
+    modalTitle: string;
+    title: string;
+    subtitle: string;
+    benefits: string[];
+    submitLabel: string;
+}
+
 interface ConsultationModalProps {
     isOpen: boolean;
     onClose: () => void;
     calculatorSummary?: CalculatorSummary;
     radarSummary?: RadarSummary;
+    offerSummary?: OfferSummary;
 }
 function getRiskPillStyle(score: number): string {
     if (score < 20) return "bg-emerald-500/15 text-emerald-700 border border-emerald-500/25";
@@ -71,6 +81,7 @@ export function ConsultationModal({
     onClose,
     calculatorSummary,
     radarSummary,
+    offerSummary,
 }: ConsultationModalProps) {
     const [name, setName] = useState("");
     const [phoneDigits, setPhoneDigits] = useState("");
@@ -185,29 +196,37 @@ export function ConsultationModal({
             return;
         }
 
-        const composedMessage = radarSummary
+        const composedMessage = offerSummary
             ? [
-                "Заявка из Экспресс-радара рисков 115-ФЗ (запрос PDF-плана защиты):",
-                `• Отрасль: ${radarSummary.nicheLabel}`,
-                `• Индекс риска: ${radarSummary.riskScore}% (${radarSummary.zoneName})`,
-                `• Сработало триггеров: ${radarSummary.activeTriggersCount} из ${radarSummary.totalParamsCount}`,
-                `• Email клиента для PDF: ${trimmedEmail}`,
-                "• Введённые показатели:",
-                ...radarSummary.details.map((d) => `  - ${d}`),
-                "• Сформированные рекомендации:",
-                ...radarSummary.recommendations.map((r) => `  - ${r}`),
+                `Заявка по спецпредложению (${offerSummary.badge}):`,
+                `• Акция: ${offerSummary.title}`,
+                `• Условия: ${offerSummary.subtitle}`,
+                "• Включено в предложение:",
+                ...offerSummary.benefits.map((b) => `  - ${b}`),
             ].join("\n")
-            : calculatorSummary
+            : radarSummary
                 ? [
-                    "Заявка из конфигуратора тарифа (скидка 30% на 1-й месяц):",
-                    `• Форма бизнеса: ${calculatorSummary.entityLabel}`,
-                    `• Налоговый режим: ${calculatorSummary.taxLabel}`,
-                    `• Сотрудников в штате: ${calculatorSummary.employees} чел.`,
-                    `• Документов в месяц: до ${calculatorSummary.operations} шт.`,
-                    `• 1-й месяц (−30%): ${calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽`,
-                    `• Со 2-го месяца: ${calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽ / мес`,
+                    "Заявка из Экспресс-радара рисков 115-ФЗ (запрос PDF-плана защиты):",
+                    `• Отрасль: ${radarSummary.nicheLabel}`,
+                    `• Индекс риска: ${radarSummary.riskScore}% (${radarSummary.zoneName})`,
+                    `• Сработало триггеров: ${radarSummary.activeTriggersCount} из ${radarSummary.totalParamsCount}`,
+                    `• Email клиента для PDF: ${trimmedEmail}`,
+                    "• Введённые показатели:",
+                    ...radarSummary.details.map((d) => `  - ${d}`),
+                    "• Сформированные рекомендации:",
+                    ...radarSummary.recommendations.map((r) => `  - ${r}`),
                 ].join("\n")
-                : "Заявка на быструю консультацию из шапки сайта";
+                : calculatorSummary
+                    ? [
+                        "Заявка из конфигуратора тарифа (скидка 30% на 1-й месяц):",
+                        `• Форма бизнеса: ${calculatorSummary.entityLabel}`,
+                        `• Налоговый режим: ${calculatorSummary.taxLabel}`,
+                        `• Сотрудников в штате: ${calculatorSummary.employees} чел.`,
+                        `• Документов в месяц: до ${calculatorSummary.operations} шт.`,
+                        `• 1-й месяц (−30%): ${calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽`,
+                        `• Со 2-го месяца: ${calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽ / мес`,
+                    ].join("\n")
+                    : "Заявка на быструю консультацию из шапки сайта";
 
         submitMutation.mutate({
             name: trimmedName,
@@ -265,11 +284,13 @@ export function ConsultationModal({
                                 </svg>
                             </div>
                             <h3 className="mb-2 text-2xl font-black tracking-tight text-[#1e3a8a]">
-                                {radarSummary
-                                    ? "План защиты сформирован!"
-                                    : calculatorSummary
-                                        ? "Тариф закреплён!"
-                                        : "Заявка принята!"}
+                                {offerSummary
+                                    ? "Спецпредложение закреплено!"
+                                    : radarSummary
+                                        ? "План защиты сформирован!"
+                                        : calculatorSummary
+                                            ? "Тариф закреплён!"
+                                            : "Заявка принята!"}
                             </h3>
                             <p className="mb-6 text-sm leading-relaxed text-slate-600">
                                 Спасибо, <span className="font-bold text-[#1e3a8a]">{name}</span>.
@@ -298,32 +319,56 @@ export function ConsultationModal({
                         <>
                             <div className="mb-3.5 pr-8">
                                 <span className="mb-1.5 inline-block rounded-full bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
-                                    {radarSummary
-                                        ? "Комплаенс-аудит 115-ФЗ · PDF"
-                                        : calculatorSummary
-                                            ? "Скидка −30% на 1-й месяц"
-                                            : "Экспресс-связь"}
+                                    {offerSummary
+                                        ? offerSummary.badge
+                                        : radarSummary
+                                            ? "Комплаенс-аудит 115-ФЗ · PDF"
+                                            : calculatorSummary
+                                                ? "Скидка −30% на 1-й месяц"
+                                                : "Экспресс-связь"}
                                 </span>
                                 <h2
                                     id="consultation-modal-title"
                                     className="mb-1 text-2xl font-black leading-none tracking-tight text-[#1e3a8a]"
                                 >
-                                    {radarSummary
-                                        ? "Получить план защиты счёта"
-                                        : calculatorSummary
-                                            ? "Закрепление тарифа"
-                                            : "Запись на консультацию"}
+                                    {offerSummary
+                                        ? offerSummary.modalTitle
+                                        : radarSummary
+                                            ? "Получить план защиты счёта"
+                                            : calculatorSummary
+                                                ? "Закрепление тарифа"
+                                                : "Запись на консультацию"}
                                 </h2>
                                 <p className="text-xs leading-[1.25] text-slate-500">
-                                    {radarSummary
-                                        ? "Укажите телефон и почту — направим персональный PDF-чек-лист для вашей отрасли и разберём риски."
-                                        : calculatorSummary
-                                            ? "Оставьте контакты — закрепим условия расчёта и проведём бесплатный экспресс-аудит 1С."
-                                            : "Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу."}
+                                    {offerSummary
+                                        ? "Оставьте имя и телефон — закрепим условия акции за вашей компанией и согласуем старт."
+                                        : radarSummary
+                                            ? "Укажите телефон и почту — направим персональный PDF-чек-лист для вашей отрасли и разберём риски."
+                                            : calculatorSummary
+                                                ? "Оставьте контакты — закрепим условия расчёта и проведём бесплатный экспресс-аудит 1С."
+                                                : "Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу."}
                                 </p>
                             </div>
+                            {offerSummary && (
+                                <div className="mb-3.5 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
+                                    <div className="mb-1 font-black leading-snug text-[#1e3a8a]">
+                                        {offerSummary.title}
+                                    </div>
+                                    <div className="mb-2.5 text-[11px] leading-[1.25] text-slate-500">
+                                        {offerSummary.subtitle}
+                                    </div>
+                                    <ul className="space-y-1 border-t border-slate-200/80 pt-2 text-[11px] text-slate-700">
+                                        {offerSummary.benefits.map((item) => (
+                                            <li key={item} className="flex items-start gap-1.5">
+                                                <span className="font-black text-[#0070f3]">✓</span>
+                                                <span className="font-semibold leading-tight">{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
 
-                            {radarSummary && (
+                            {radarSummary && !offerSummary && (
                                 <div className="mb-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
                                     <div className="mb-1 flex items-center justify-between gap-2">
                                         <span className="font-black text-[#1e3a8a]">
@@ -351,7 +396,7 @@ export function ConsultationModal({
                                 </div>
                             )}
 
-                            {calculatorSummary && !radarSummary && (
+                            {calculatorSummary && !radarSummary && !offerSummary && (
                                 <div className="mb-3.5 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
                                     <div className="mb-1.5 flex items-center justify-between gap-2">
                                         <span className="font-black text-[#1e3a8a]">
@@ -540,6 +585,7 @@ export function ConsultationModal({
                                         )}
                                     </div>
                                 </div>
+
                                 {errorText && (
                                     <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
                                         {errorText}
@@ -553,11 +599,13 @@ export function ConsultationModal({
                                 >
                                     {submitMutation.isPending
                                         ? "Отправляем..."
-                                        : radarSummary
-                                            ? "Получить PDF-план защиты"
-                                            : calculatorSummary
-                                                ? "Закрепить тариф со скидкой 30%"
-                                                : "Отправить"}
+                                        : offerSummary
+                                            ? offerSummary.submitLabel
+                                            : radarSummary
+                                                ? "Получить PDF-план защиты"
+                                                : calculatorSummary
+                                                    ? "Закрепить тариф со скидкой 30%"
+                                                    : "Отправить"}
                                 </button>
                             </form>
                         </>
