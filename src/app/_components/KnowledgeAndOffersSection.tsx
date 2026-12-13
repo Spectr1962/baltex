@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { ConsultationModal, type CalculatorSummary } from "./ConsultationModal";
 import { reachYmGoal } from "./YandexMetrika";
@@ -17,8 +17,9 @@ interface SpecialOffer {
     badge: string;
     title: string;
     description: string;
+    bullets: string[];
+    iconSrc: string;
     ctaLabel: string;
-    variant: "primary" | "glass" | "accent";
     modalSummary: CalculatorSummary;
 }
 const SPECIAL_OFFERS: SpecialOffer[] = [
@@ -28,8 +29,13 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         title: "Экспресс-аудит базы 1С и налоговых рисков",
         description:
             "Проверим корректность расчёта налогов за 4 квартала, сверим остатки по ЕНС и выявим скрытые переплаты до сдачи отчётности.",
+        bullets: [
+            "Сверка сальдо ЕНС и налоговых регистров",
+            "Поиск переплат и ошибок в проводках 1С",
+            "Письменный отчёт с планом исправлений",
+        ],
+        iconSrc: "/icons-3d/taxes.png",
         ctaLabel: "Заказать аудит 1С",
-        variant: "primary",
         modalSummary: {
             entityLabel: "Спецпредложение: Бесплатный аудит 1С",
             taxLabel: "Проверка 4 кварталов + сверка ЕНС за 24 часа",
@@ -45,8 +51,13 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         title: "Безболезненный переезд от текущего бухгалтера",
         description:
             "Сами заберём базу 1С, восстановим недостающую первичку за квартал и закрепим скидку 50% на первый месяц обслуживания.",
+        bullets: [
+            "Аккуратный забор базы 1С и ЭДО без пауз в работе",
+            "Восстановление недостающей первички за квартал",
+            "Скидка 50% на первый месяц сопровождения",
+        ],
+        iconSrc: "/icons-3d/recovery.png",
         ctaLabel: "Обсудить переезд",
-        variant: "glass",
         modalSummary: {
             entityLabel: "Спецпредложение: Переезд от бухгалтера (−50%)",
             taxLabel: "Перенос базы 1С + аудит квартала + скидка 50%",
@@ -62,8 +73,13 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         title: "Закрытие года под ключ и годовая отчётность",
         description:
             "Проведём сверку с контрагентами и ФНС, закроем год без расхождений в 1С и зафиксируем тариф обслуживания на 2027 год.",
+        bullets: [
+            "Акт сверки со всеми поставщиками и покупателями",
+            "Сдача годовых деклараций и баланса без штрафов",
+            "Фиксация стоимости обслуживания на 2027 год",
+        ],
+        iconSrc: "/icons-3d/reporting.png",
         ctaLabel: "Закрыть год без рисков",
-        variant: "accent",
         modalSummary: {
             entityLabel: "Спецпредложение: Закрытие года под ключ",
             taxLabel: "Годовая отчётность + сверка ЕНС и контрагентов",
@@ -82,8 +98,9 @@ export function KnowledgeAndOffersSection({
     posts,
 }: KnowledgeAndOffersSectionProps) {
     const [activeCategory, setActiveCategory] = useState<string>("ALL");
-    const [mobileOfferIndex, setMobileOfferIndex] = useState<number>(0);
+    const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
     const [selectedOffer, setSelectedOffer] = useState<SpecialOffer | null>(null);
+    const touchStartXRef = useRef<number | null>(null);
 
     const categories = useMemo(() => {
         return Array.from(
@@ -98,8 +115,7 @@ export function KnowledgeAndOffersSection({
             .slice(0, 4);
     }, [posts, activeCategory]);
 
-    const activeMobileOffer =
-        SPECIAL_OFFERS[mobileOfferIndex] ?? SPECIAL_OFFERS[0]!;
+    const activeOffer = SPECIAL_OFFERS[activeOfferIndex] ?? SPECIAL_OFFERS[0]!;
 
     const handleOpenOffer = (offer: SpecialOffer) => {
         reachYmGoal("special_offer_click", {
@@ -107,6 +123,26 @@ export function KnowledgeAndOffersSection({
             offerTitle: offer.title,
         });
         setSelectedOffer(offer);
+    };
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    };
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        if (touchStartXRef.current === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+        const diff = touchStartXRef.current - endX;
+        if (Math.abs(diff) > 40) {
+            if (diff > 0) {
+                setActiveOfferIndex((prev) => (prev + 1) % SPECIAL_OFFERS.length);
+            } else {
+                setActiveOfferIndex(
+                    (prev) => (prev - 1 + SPECIAL_OFFERS.length) % SPECIAL_OFFERS.length
+                );
+            }
+        }
+        touchStartXRef.current = null;
     };
     return (
         <>
@@ -135,83 +171,66 @@ export function KnowledgeAndOffersSection({
                     </Link>
                 </div>
 
-                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): 1) Слайдер спецпредложений на всю ширину + 2) Статьи с пилюлями снизу без фоновой плашки */}
+                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): Слайдер на всю ширину без стрелок (свайп + точки) и статьи с пилюлями ниже */}
                 <div className="space-y-6 lg:hidden">
-                    <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-6 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]">
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/15 blur-2xl"
-                        />
-
-                        <div className="mb-3 flex items-center justify-between gap-2">
-                            <span className="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-                                {activeMobileOffer.badge}
-                            </span>
-                            <span className="text-[11px] font-bold text-blue-100/80">
-                                {mobileOfferIndex + 1} / {SPECIAL_OFFERS.length}
-                            </span>
+                    <div
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={handleTouchEnd}
+                        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]"
+                    >
+                        <div className="mb-3 flex items-start justify-between gap-3">
+                            <div>
+                                <span className="mb-2 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                    {activeOffer.badge}
+                                </span>
+                                <h3 className="text-lg font-black leading-snug tracking-tight text-white">
+                                    {activeOffer.title}
+                                </h3>
+                            </div>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={activeOffer.iconSrc}
+                                alt=""
+                                className="h-14 w-14 shrink-0 object-contain drop-shadow-md"
+                            />
                         </div>
 
-                        <h3 className="mb-2 text-lg font-black leading-snug tracking-tight text-white">
-                            {activeMobileOffer.title}
-                        </h3>
-
-                        <p className="mb-5 text-xs leading-relaxed text-blue-100/95">
-                            {activeMobileOffer.description}
+                        <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
+                            {activeOffer.description}
                         </p>
+
+                        <ul className="mb-4 space-y-1.5 text-xs text-white/95">
+                            {activeOffer.bullets.map((bullet) => (
+                                <li key={bullet} className="flex items-start gap-2">
+                                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/20 text-[10px] font-black text-white">
+                                        ✓
+                                    </span>
+                                    <span>{bullet}</span>
+                                </li>
+                            ))}
+                        </ul>
 
                         <button
                             type="button"
-                            onClick={() => handleOpenOffer(activeMobileOffer)}
-                            className="mb-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
+                            onClick={() => handleOpenOffer(activeOffer)}
+                            className="mb-3.5 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
                         >
-                            {activeMobileOffer.ctaLabel}
+                            {activeOffer.ctaLabel}
                         </button>
 
-                        <div className="flex items-center justify-between border-t border-white/15 pt-3">
-                            <div className="flex items-center gap-2">
-                                {SPECIAL_OFFERS.map((item, idx) => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        aria-label={`Акция ${idx + 1}`}
-                                        onClick={() => setMobileOfferIndex(idx)}
-                                        className={`h-2 rounded-full transition-all ${idx === mobileOfferIndex
-                                                ? "w-6 bg-white"
-                                                : "w-2 bg-white/40"
-                                            }`}
-                                    />
-                                ))}
-                            </div>
-
-                            <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-center gap-2 pt-0.5">
+                            {SPECIAL_OFFERS.map((item, idx) => (
                                 <button
+                                    key={item.id}
                                     type="button"
-                                    aria-label="Предыдущая акция"
-                                    onClick={() =>
-                                        setMobileOfferIndex(
-                                            (prev) =>
-                                                (prev - 1 + SPECIAL_OFFERS.length) %
-                                                SPECIAL_OFFERS.length
-                                        )
-                                    }
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white active:scale-95"
-                                >
-                                    ←
-                                </button>
-                                <button
-                                    type="button"
-                                    aria-label="Следующая акция"
-                                    onClick={() =>
-                                        setMobileOfferIndex(
-                                            (prev) => (prev + 1) % SPECIAL_OFFERS.length
-                                        )
-                                    }
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white active:scale-95"
-                                >
-                                    ➔
-                                </button>
-                            </div>
+                                    aria-label={`Акция ${idx + 1}`}
+                                    onClick={() => setActiveOfferIndex(idx)}
+                                    className={`h-1.5 rounded-full transition-all ${idx === activeOfferIndex
+                                            ? "w-6 bg-white"
+                                            : "w-1.5 bg-white/40"
+                                        }`}
+                                />
+                            ))}
                         </div>
                     </div>
 
@@ -266,66 +285,101 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
                 </div>
-                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): 3 акции слева + выделенная стеклянная панель базы знаний справа */}
+                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Вертикальный слайдер спецпредложений слева + выделенная панель статей справа */}
                 <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-7">
-                    <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                        {SPECIAL_OFFERS.map((offer) => {
-                            const isPrimary = offer.variant === "primary";
-                            const isAccent = offer.variant === "accent";
+                    <div className="flex flex-col justify-between gap-3.5 lg:col-span-5">
+                        {SPECIAL_OFFERS.map((offer, idx) => {
+                            const isActive = idx === activeOfferIndex;
                             return (
                                 <div
                                     key={offer.id}
-                                    className={
-                                        isPrimary
-                                            ? "relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_16px_38px_rgba(30,58,138,0.2)]"
-                                            : isAccent
-                                                ? "rounded-[26px] border border-[#0070f3]/25 bg-gradient-to-br from-white/95 to-blue-50/75 p-5 shadow-[0_12px_30px_rgba(0,112,243,0.08),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl"
-                                                : "rounded-[26px] border border-white/90 bg-white/85 p-5 shadow-[0_12px_30px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl"
-                                    }
+                                    onClick={() => setActiveOfferIndex(idx)}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            setActiveOfferIndex(idx);
+                                        }
+                                    }}
+                                    className={`cursor-pointer transition-all duration-300 ${isActive
+                                            ? "relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-6 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]"
+                                            : "rounded-[24px] border border-white/95 bg-white/80 p-4 text-[#1e3a8a] shadow-[0_8px_24px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl hover:border-[#0070f3]/35 hover:bg-white"
+                                        }`}
                                 >
-                                    <div className="mb-2 flex items-center justify-between gap-2">
-                                        <span
-                                            className={
-                                                isPrimary
-                                                    ? "inline-block rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
-                                                    : "inline-block rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]"
-                                            }
-                                        >
-                                            {offer.badge}
-                                        </span>
-                                    </div>
+                                    {isActive ? (
+                                        <>
+                                            <div className="mb-3 flex items-start justify-between gap-3">
+                                                <div>
+                                                    <span className="mb-2 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                                        {offer.badge}
+                                                    </span>
+                                                    <h3 className="text-lg font-black leading-snug text-white">
+                                                        {offer.title}
+                                                    </h3>
+                                                </div>
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={offer.iconSrc}
+                                                    alt=""
+                                                    className="h-16 w-16 shrink-0 object-contain drop-shadow-md"
+                                                />
+                                            </div>
 
-                                    <h3
-                                        className={
-                                            isPrimary
-                                                ? "mb-1.5 text-base font-black leading-snug text-white"
-                                                : "mb-1.5 text-base font-black leading-snug text-[#1e3a8a]"
-                                        }
-                                    >
-                                        {offer.title}
-                                    </h3>
+                                            <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
+                                                {offer.description}
+                                            </p>
 
-                                    <p
-                                        className={
-                                            isPrimary
-                                                ? "mb-4 text-xs leading-relaxed text-blue-100/95"
-                                                : "mb-4 text-xs leading-relaxed text-slate-600"
-                                        }
-                                    >
-                                        {offer.description}
-                                    </p>
+                                            <ul className="mb-5 space-y-2 text-xs text-white">
+                                                {offer.bullets.map((bullet) => (
+                                                    <li
+                                                        key={bullet}
+                                                        className="flex items-start gap-2 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs"
+                                                    >
+                                                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
+                                                            ✓
+                                                        </span>
+                                                        <span className="font-semibold">
+                                                            {bullet}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
 
-                                    <button
-                                        type="button"
-                                        onClick={() => handleOpenOffer(offer)}
-                                        className={
-                                            isPrimary
-                                                ? "inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-xs transition-all hover:bg-blue-50 active:scale-95"
-                                                : "inline-flex h-10 w-full items-center justify-center rounded-full bg-[#1e3a8a] px-5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(30,58,138,0.18)] transition-all hover:bg-[#0070f3] active:scale-95"
-                                        }
-                                    >
-                                        {offer.ctaLabel}
-                                    </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleOpenOffer(offer);
+                                                }}
+                                                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all hover:bg-blue-50 active:scale-95"
+                                            >
+                                                {offer.ctaLabel}
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div className="flex items-center gap-3.5 min-w-0">
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={offer.iconSrc}
+                                                    alt=""
+                                                    className="h-12 w-12 shrink-0 object-contain"
+                                                />
+                                                <div className="min-w-0">
+                                                    <span className="mb-1 inline-block rounded-full bg-[#0070f3]/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#0070f3]">
+                                                        {offer.badge}
+                                                    </span>
+                                                    <h3 className="truncate text-sm font-black text-[#1e3a8a]">
+                                                        {offer.title}
+                                                    </h3>
+                                                </div>
+                                            </div>
+                                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-[#1e3a8a]">
+                                                ↓
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
