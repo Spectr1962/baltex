@@ -176,9 +176,10 @@ export function ContactForm() {
         setErrorText(null);
     };
     return (
-        <div className="relative overflow-hidden rounded-[32px] border border-white/95 bg-white/80 p-3 shadow-[0_20px_50px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-4">
-            <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-6">
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-6 text-white shadow-[0_14px_34px_rgba(30,58,138,0.2)] sm:p-7 lg:col-span-5">
+        <div className="relative lg:overflow-hidden lg:rounded-[32px] lg:border lg:border-white/95 lg:bg-white/80 lg:p-4 lg:shadow-[0_20px_50px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] lg:backdrop-blur-2xl">
+            <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
+                {/* Левая часть (5/12): Градиентная карточка ценности */}
+                <div className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_14px_34px_rgba(30,58,138,0.2)] sm:p-7 lg:col-span-5">
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-2xl"
@@ -193,7 +194,7 @@ export function ContactForm() {
                             Обсудим ваш учёт и подготовим расчёт
                         </h3>
 
-                        <p className="mb-6 text-xs leading-[1.35] text-blue-100/95 sm:text-sm">
+                        <p className="mb-5 text-xs leading-[1.35] text-blue-100/95 sm:mb-6 sm:text-sm">
                             Оставьте заявку — профильный налоговый эксперт перезвонит в течение 15 минут и разберёт вашу задачу.
                         </p>
 
@@ -242,11 +243,12 @@ export function ContactForm() {
                         </div>
                     </div>
 
-                    <div className="mt-6 border-t border-white/15 pt-4 text-[11px] font-semibold text-blue-100/90">
+                    <div className="mt-5 border-t border-white/15 pt-3.5 text-[11px] font-semibold text-blue-100/90 sm:mt-6 sm:pt-4">
                         Конфиденциально (NDA) · Работаем с ИП и ООО по всей России
                     </div>
                 </div>
-                <div className="flex flex-col justify-center rounded-[26px] bg-white/95 p-5 sm:p-7 lg:col-span-7">
+                {/* Правая часть (7/12): Форма заявки на всю ширину контейнера на мобильных */}
+                <div className="flex flex-col justify-center rounded-[28px] border border-white/95 bg-white/95 p-4 shadow-[0_14px_36px_rgba(30,58,138,0.06)] sm:p-7 lg:col-span-7 lg:rounded-[26px] lg:border-0 lg:shadow-none">
                     {isSuccess ? (
                         <div className="py-10 text-center">
                             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
@@ -284,7 +286,7 @@ export function ContactForm() {
                                                 key={topic}
                                                 type="button"
                                                 onClick={() => setSelectedTopic(topic)}
-                                                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${active
+                                                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all sm:px-3.5 ${active
                                                         ? "bg-[#0070f3] text-white shadow-[0_4px_12px_rgba(0,112,243,0.25)]"
                                                         : "border border-slate-200/80 bg-slate-50/80 text-slate-600 hover:border-[#0070f3]/40 hover:bg-white hover:text-[#1e3a8a]"
                                                     }`}
@@ -408,16 +410,16 @@ export function ContactForm() {
                                 <textarea
                                     id="footer-contact-message"
                                     name="message"
-                                    rows={2}
+                                    rows={3}
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
-                                    placeholder="Например: ИП на УСН, маркетплейсы, нужен аудит 1С и сопровождение..."
-                                    className="w-full resize-none rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 py-2.5 text-[16px] font-medium leading-snug text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
+                                    placeholder="Например: ИП на УСН, маркетплейсы, нужен аудит 1С..."
+                                    className="w-full resize-none rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 py-3 text-[16px] font-medium leading-[1.3] text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
                                 />
                             </div>
                             <div className="space-y-1 pt-0.5">
                                 <div
-                                    className={`rounded-xl px-2 py-1 transition-colors ${showCheckboxWarnings && !agreedPrivacy
+                                    className={`rounded-xl px-1.5 py-1 transition-colors ${showCheckboxWarnings && !agreedPrivacy
                                             ? "border border-amber-300 bg-amber-50/80"
                                             : "border border-transparent"
                                         }`}
@@ -457,7 +459,7 @@ export function ContactForm() {
                                 </div>
 
                                 <div
-                                    className={`rounded-xl px-2 py-1 transition-colors ${showCheckboxWarnings && !agreedPersonalData
+                                    className={`rounded-xl px-1.5 py-1 transition-colors ${showCheckboxWarnings && !agreedPersonalData
                                             ? "border border-amber-300 bg-amber-50/80"
                                             : "border border-transparent"
                                         }`}
