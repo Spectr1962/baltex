@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { ConsultationModal, type CalculatorSummary } from "./ConsultationModal";
 import { reachYmGoal } from "./YandexMetrika";
@@ -34,7 +34,7 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
             "Поиск переплат и ошибок в проводках 1С",
             "Письменный отчёт с планом исправлений",
         ],
-        iconSrc: "/icons-3d/taxes.png",
+        iconSrc: "/icons-3d/offers/offer-audit.png",
         ctaLabel: "Заказать аудит 1С",
         modalSummary: {
             entityLabel: "Спецпредложение: Бесплатный аудит 1С",
@@ -56,7 +56,7 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
             "Восстановление недостающей первички за квартал",
             "Скидка 50% на первый месяц сопровождения",
         ],
-        iconSrc: "/icons-3d/recovery.png",
+        iconSrc: "/icons-3d/offers/offer-migration.png",
         ctaLabel: "Обсудить переезд",
         modalSummary: {
             entityLabel: "Спецпредложение: Переезд от бухгалтера (−50%)",
@@ -78,7 +78,7 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
             "Сдача годовых деклараций и баланса без штрафов",
             "Фиксация стоимости обслуживания на 2027 год",
         ],
-        iconSrc: "/icons-3d/reporting.png",
+        iconSrc: "/icons-3d/offers/offer-yearend.png",
         ctaLabel: "Закрыть год без рисков",
         modalSummary: {
             entityLabel: "Спецпредложение: Закрытие года под ключ",
@@ -99,6 +99,7 @@ export function KnowledgeAndOffersSection({
 }: KnowledgeAndOffersSectionProps) {
     const [activeCategory, setActiveCategory] = useState<string>("ALL");
     const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
+    const [isPaused, setIsPaused] = useState<boolean>(false);
     const [selectedOffer, setSelectedOffer] = useState<SpecialOffer | null>(null);
     const touchStartXRef = useRef<number | null>(null);
 
@@ -114,6 +115,14 @@ export function KnowledgeAndOffersSection({
             .filter((p) => p.categoryLabel === activeCategory)
             .slice(0, 4);
     }, [posts, activeCategory]);
+
+    useEffect(() => {
+        if (isPaused || selectedOffer !== null) return;
+        const timer = setInterval(() => {
+            setActiveOfferIndex((prev) => (prev + 1) % SPECIAL_OFFERS.length);
+        }, 5500);
+        return () => clearInterval(timer);
+    }, [isPaused, selectedOffer]);
 
     const activeOffer = SPECIAL_OFFERS[activeOfferIndex] ?? SPECIAL_OFFERS[0]!;
 
@@ -171,7 +180,7 @@ export function KnowledgeAndOffersSection({
                     </Link>
                 </div>
 
-                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): Слайдер на всю ширину без стрелок (свайп + точки) и статьи с пилюлями ниже */}
+                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg) */}
                 <div className="space-y-6 lg:hidden">
                     <div
                         onTouchStart={handleTouchStart}
@@ -191,7 +200,7 @@ export function KnowledgeAndOffersSection({
                             <img
                                 src={activeOffer.iconSrc}
                                 alt=""
-                                className="h-14 w-14 shrink-0 object-contain drop-shadow-md"
+                                className="h-14 w-14 shrink-0 rounded-2xl object-contain drop-shadow-md"
                             />
                         </div>
 
@@ -285,104 +294,126 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
                 </div>
-                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Вертикальный слайдер спецпредложений слева + выделенная панель статей справа */}
+                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Горизонтальный зацикленный динамичный слайдер слева + выделенная панель статей справа */}
                 <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-7">
-                    <div className="flex flex-col justify-between gap-3.5 lg:col-span-5">
-                        {SPECIAL_OFFERS.map((offer, idx) => {
-                            const isActive = idx === activeOfferIndex;
-                            return (
-                                <div
-                                    key={offer.id}
-                                    onClick={() => setActiveOfferIndex(idx)}
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") {
-                                            e.preventDefault();
-                                            setActiveOfferIndex(idx);
-                                        }
-                                    }}
-                                    className={`cursor-pointer transition-all duration-300 ${isActive
-                                            ? "relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-6 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]"
-                                            : "rounded-[24px] border border-white/95 bg-white/80 p-4 text-[#1e3a8a] shadow-[0_8px_24px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl hover:border-[#0070f3]/35 hover:bg-white"
-                                        }`}
-                                >
-                                    {isActive ? (
-                                        <>
-                                            <div className="mb-3 flex items-start justify-between gap-3">
-                                                <div>
-                                                    <span className="mb-2 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                                                        {offer.badge}
-                                                    </span>
-                                                    <h3 className="text-lg font-black leading-snug text-white">
-                                                        {offer.title}
-                                                    </h3>
-                                                </div>
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
-                                                    src={offer.iconSrc}
-                                                    alt=""
-                                                    className="h-16 w-16 shrink-0 object-contain drop-shadow-md"
-                                                />
+                    <div
+                        onMouseEnter={() => setIsPaused(true)}
+                        onMouseLeave={() => setIsPaused(false)}
+                        className="relative flex flex-col justify-between overflow-hidden rounded-[32px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-7 text-white shadow-[0_20px_48px_rgba(30,58,138,0.24)] lg:col-span-5"
+                    >
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-2xl"
+                        />
+
+                        {/* Горизонтальная лента слайдов */}
+                        <div className="overflow-hidden">
+                            <div
+                                className="flex transition-transform duration-500 ease-out"
+                                style={{
+                                    transform: `translateX(-${activeOfferIndex * 100}%)`,
+                                }}
+                            >
+                                {SPECIAL_OFFERS.map((offer) => (
+                                    <div
+                                        key={offer.id}
+                                        className="w-full shrink-0 pr-1"
+                                    >
+                                        <div className="mb-4 flex items-start justify-between gap-3">
+                                            <div>
+                                                <span className="mb-2.5 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                                    {offer.badge}
+                                                </span>
+                                                <h3 className="text-xl font-black leading-snug tracking-tight text-white">
+                                                    {offer.title}
+                                                </h3>
                                             </div>
-
-                                            <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
-                                                {offer.description}
-                                            </p>
-
-                                            <ul className="mb-5 space-y-2 text-xs text-white">
-                                                {offer.bullets.map((bullet) => (
-                                                    <li
-                                                        key={bullet}
-                                                        className="flex items-start gap-2 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs"
-                                                    >
-                                                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
-                                                            ✓
-                                                        </span>
-                                                        <span className="font-semibold">
-                                                            {bullet}
-                                                        </span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleOpenOffer(offer);
-                                                }}
-                                                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all hover:bg-blue-50 active:scale-95"
-                                            >
-                                                {offer.ctaLabel}
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div className="flex items-center gap-3.5 min-w-0">
-                                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                <img
-                                                    src={offer.iconSrc}
-                                                    alt=""
-                                                    className="h-12 w-12 shrink-0 object-contain"
-                                                />
-                                                <div className="min-w-0">
-                                                    <span className="mb-1 inline-block rounded-full bg-[#0070f3]/10 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#0070f3]">
-                                                        {offer.badge}
-                                                    </span>
-                                                    <h3 className="truncate text-sm font-black text-[#1e3a8a]">
-                                                        {offer.title}
-                                                    </h3>
-                                                </div>
-                                            </div>
-                                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-[#1e3a8a]">
-                                                ↓
-                                            </span>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={offer.iconSrc}
+                                                alt=""
+                                                className="h-20 w-20 shrink-0 rounded-2xl object-contain drop-shadow-lg transition-transform duration-500 hover:scale-105"
+                                            />
                                         </div>
-                                    )}
-                                </div>
-                            );
-                        })}
+
+                                        <p className="mb-4 text-xs leading-relaxed text-blue-100/95">
+                                            {offer.description}
+                                        </p>
+
+                                        <ul className="mb-6 space-y-2 text-xs text-white">
+                                            {offer.bullets.map((bullet) => (
+                                                <li
+                                                    key={bullet}
+                                                    className="flex items-start gap-2.5 rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-xs"
+                                                >
+                                                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
+                                                        ✓
+                                                    </span>
+                                                    <span className="font-semibold">
+                                                        {bullet}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleOpenOffer(offer)}
+                                            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-6 text-xs font-black text-[#1e3a8a] shadow-md transition-all hover:bg-blue-50 active:scale-95"
+                                        >
+                                            {offer.ctaLabel}
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Нижняя панель навигации: точки + зацикленные кнопки влево/вправо */}
+                        <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4">
+                            <div className="flex items-center gap-2">
+                                {SPECIAL_OFFERS.map((item, idx) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        aria-label={`Акция ${idx + 1}`}
+                                        onClick={() => setActiveOfferIndex(idx)}
+                                        className={`h-2 rounded-full transition-all ${idx === activeOfferIndex
+                                                ? "w-7 bg-white"
+                                                : "w-2 bg-white/40 hover:bg-white/65"
+                                            }`}
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    aria-label="Предыдущая акция"
+                                    onClick={() =>
+                                        setActiveOfferIndex(
+                                            (prev) =>
+                                                (prev - 1 + SPECIAL_OFFERS.length) %
+                                                SPECIAL_OFFERS.length
+                                        )
+                                    }
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white transition-colors hover:bg-white/25 active:scale-95"
+                                >
+                                    ←
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label="Следующая акция"
+                                    onClick={() =>
+                                        setActiveOfferIndex(
+                                            (prev) => (prev + 1) % SPECIAL_OFFERS.length
+                                        )
+                                    }
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white transition-colors hover:bg-white/25 active:scale-95"
+                                >
+                                    ➔
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <div className="flex flex-col justify-between rounded-[32px] border border-white/95 bg-white/70 p-6 shadow-[0_18px_45px_rgba(30,58,138,0.07),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:col-span-7">
                         <div>
