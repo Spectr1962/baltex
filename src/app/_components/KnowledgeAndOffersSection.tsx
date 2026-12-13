@@ -107,18 +107,24 @@ export function KnowledgeAndOffersSection({
     const touchStartXRef = useRef<number | null>(null);
     const elapsedRef = useRef<number>(0);
 
-    const categories = useMemo(() => {
-        return Array.from(
-            new Set(posts.map((p) => p.categoryLabel).filter(Boolean))
+    const knowledgePosts = useMemo(() => {
+        return posts.filter(
+            (p) => !p.categoryLabel.toLowerCase().includes("акци")
         );
     }, [posts]);
 
+    const categories = useMemo(() => {
+        return Array.from(
+            new Set(knowledgePosts.map((p) => p.categoryLabel).filter(Boolean))
+        );
+    }, [knowledgePosts]);
+
     const filteredPosts = useMemo(() => {
-        if (activeCategory === "ALL") return posts.slice(0, 4);
-        return posts
+        if (activeCategory === "ALL") return knowledgePosts.slice(0, 4);
+        return knowledgePosts
             .filter((p) => p.categoryLabel === activeCategory)
             .slice(0, 4);
-    }, [posts, activeCategory]);
+    }, [knowledgePosts, activeCategory]);
 
     const goToOffer = (idx: number) => {
         const normalized =
@@ -183,37 +189,37 @@ export function KnowledgeAndOffersSection({
     };
     return (
         <>
-            <section className="relative mb-20">
+            <section className="relative mb-14 sm:mb-16">
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-10 right-0 -z-10 h-72 w-72 rounded-full bg-[#0070f3]/10 blur-3xl sm:h-96 sm:w-96"
                 />
 
-                <div className="mb-6 flex flex-col justify-between gap-2 border-b border-slate-200/70 pb-4 sm:mb-8 lg:flex-row lg:items-end">
+                <div className="mb-4 flex flex-col justify-between gap-1.5 border-b border-slate-200/70 pb-3 sm:mb-5 lg:flex-row lg:items-end">
                     <div>
                         <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
                             База знаний и спецпредложения
                         </span>
-                        <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                        <h2 className="text-2xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-3xl">
                             Полезные разборы и акции агентства
                         </h2>
                     </div>
 
                     <Link
                         href="/blog"
-                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a]"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a] sm:text-sm"
                     >
                         <span>Все статьи и акции</span>
                         <span aria-hidden="true">➔</span>
                     </Link>
                 </div>
 
-                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): 3D-иконка увеличена в 1.5 раза (h-40 w-40) + 60fps плавная прогресс-пилюля */}
-                <div className="space-y-6 lg:hidden">
+                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg) */}
+                <div className="space-y-5 lg:hidden">
                     <div
                         onTouchStart={handleTouchStart}
                         onTouchEnd={handleTouchEnd}
-                        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]"
+                        className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_14px_34px_rgba(30,58,138,0.2)]"
                     >
                         <div className="mb-2 flex items-center justify-between gap-2">
                             <span className="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -221,24 +227,24 @@ export function KnowledgeAndOffersSection({
                             </span>
                         </div>
 
-                        <h3 className="mb-2 text-lg font-black leading-snug tracking-tight text-white">
+                        <h3 className="mb-2 text-lg font-black leading-[1.15] tracking-tight text-white">
                             {activeOffer.title}
                         </h3>
 
-                        <div className="my-2 flex justify-center">
+                        <div className="my-1.5 flex justify-center">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={activeOffer.iconSrc}
                                 alt=""
-                                className="h-40 w-40 object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.35)]"
+                                className="h-36 w-36 object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.35)]"
                             />
                         </div>
 
-                        <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
+                        <p className="mb-3 text-xs leading-[1.28] text-blue-100/95">
                             {activeOffer.description}
                         </p>
 
-                        <ul className="mb-4 space-y-1.5 text-xs text-white/95">
+                        <ul className="mb-4 space-y-1.5 text-xs leading-[1.22] text-white/95">
                             {activeOffer.bullets.map((bullet) => (
                                 <li key={bullet} className="flex items-start gap-2">
                                     <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/20 text-[10px] font-black text-white">
@@ -252,7 +258,7 @@ export function KnowledgeAndOffersSection({
                         <button
                             type="button"
                             onClick={() => handleOpenOffer(activeOffer)}
-                            className="mb-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
+                            className="mb-3.5 inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
                         >
                             {activeOffer.ctaLabel}
                         </button>
@@ -286,7 +292,7 @@ export function KnowledgeAndOffersSection({
                     </div>
 
                     <div>
-                        <div className="mb-3.5 flex flex-wrap gap-1.5">
+                        <div className="mb-3 flex flex-wrap gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => setActiveCategory("ALL")}
@@ -312,20 +318,20 @@ export function KnowledgeAndOffersSection({
                             ))}
                         </div>
 
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                             {filteredPosts.map((post) => (
                                 <Link
                                     key={post.slug}
                                     href={`/blog/${post.slug}`}
-                                    className="block rounded-[24px] border border-white/90 bg-white/85 p-5 shadow-[0_10px_28px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl active:scale-[0.99]"
+                                    className="block rounded-[22px] border border-white/90 bg-white/85 p-4 shadow-[0_8px_22px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl active:scale-[0.99]"
                                 >
-                                    <span className="mb-2 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+                                    <span className="mb-1.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
                                         {post.categoryLabel}
                                     </span>
-                                    <h3 className="mb-1.5 text-sm font-black leading-snug text-[#1e3a8a]">
+                                    <h3 className="mb-1 text-sm font-black leading-[1.18] text-[#1e3a8a]">
                                         {post.title}
                                     </h3>
-                                    <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                                    <p className="mb-2.5 line-clamp-2 text-xs leading-[1.28] text-slate-600">
                                         {post.excerpt}
                                     </p>
                                     <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
@@ -336,19 +342,19 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
                 </div>
-                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg) */}
-                <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-7">
+                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Вмещается в высоту одного экрана с лёгкой тенью */}
+                <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-6">
                     <div
                         onMouseEnter={() => setIsPaused(true)}
                         onMouseLeave={() => setIsPaused(false)}
-                        className="relative flex flex-col justify-between overflow-hidden rounded-[32px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-7 text-white shadow-[0_20px_48px_rgba(30,58,138,0.24)] lg:col-span-5"
+                        className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_12px_30px_rgba(30,58,138,0.16)] lg:col-span-5"
                     >
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-white/15 blur-2xl"
+                            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-white/15 blur-2xl"
                         />
 
-                        {/* Горизонтальная лента слайдов на всю высоту карточки */}
+                        {/* Горизонтальная лента слайдов */}
                         <div className="flex-1 overflow-hidden">
                             <div
                                 className="flex h-full transition-transform duration-500 ease-out"
@@ -361,40 +367,40 @@ export function KnowledgeAndOffersSection({
                                         key={offer.id}
                                         className="flex h-full w-full shrink-0 flex-col justify-between pr-1"
                                     >
-                                        {/* Верхняя зона: бейдж + заголовок */}
+                                        {/* Верхняя зона: бейдж + компактный заголовок */}
                                         <div>
-                                            <span className="mb-2.5 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                            <span className="mb-1.5 inline-block rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
                                                 {offer.badge}
                                             </span>
 
-                                            <h3 className="text-xl font-black leading-snug tracking-tight text-white">
+                                            <h3 className="text-lg font-black leading-[1.15] tracking-tight text-white">
                                                 {offer.title}
                                             </h3>
                                         </div>
 
-                                        {/* Центральная зона: крупная 3D-иконка по центру */}
-                                        <div className="my-auto flex items-center justify-center py-3">
+                                        {/* Центральная зона: крупная 3D-иконка по центру, сбалансированная под 1 экран */}
+                                        <div className="my-auto flex items-center justify-center py-1.5">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={offer.iconSrc}
                                                 alt=""
-                                                className="h-52 w-52 object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.38)] transition-transform duration-500 hover:scale-105"
+                                                className="h-36 w-36 object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.32)] transition-transform duration-500 hover:scale-105"
                                             />
                                         </div>
 
-                                        {/* Нижняя зона: описание, тезисы и кнопка прикреплены к низу */}
+                                        {/* Нижняя зона: компактное описание, тезисы и кнопка у нижнего края */}
                                         <div className="mt-auto">
-                                            <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
+                                            <p className="mb-2.5 text-xs leading-[1.25] text-blue-100/95">
                                                 {offer.description}
                                             </p>
 
-                                            <ul className="mb-5 space-y-2 text-xs text-white">
+                                            <ul className="mb-3.5 space-y-1.5 text-xs leading-[1.2] text-white">
                                                 {offer.bullets.map((bullet) => (
                                                     <li
                                                         key={bullet}
-                                                        className="flex items-start gap-2.5 rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-xs"
+                                                        className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs"
                                                     >
-                                                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
+                                                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
                                                             ✓
                                                         </span>
                                                         <span className="font-semibold">
@@ -407,7 +413,7 @@ export function KnowledgeAndOffersSection({
                                             <button
                                                 type="button"
                                                 onClick={() => handleOpenOffer(offer)}
-                                                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-6 text-xs font-black text-[#1e3a8a] shadow-md transition-all hover:bg-blue-50 active:scale-95"
+                                                className="inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all hover:bg-blue-50 active:scale-95"
                                             >
                                                 {offer.ctaLabel}
                                             </button>
@@ -417,8 +423,8 @@ export function KnowledgeAndOffersSection({
                             </div>
                         </div>
 
-                        {/* Эргономичная нижняя панель без стрелок: центрированная длинная прогресс-пилюля */}
-                        <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/15 pt-4">
+                        {/* Нижняя панель навигации без стрелок */}
+                        <div className="mt-3.5 flex items-center justify-center gap-2 border-t border-white/15 pt-3">
                             {SPECIAL_OFFERS.map((item, idx) => {
                                 const isSelected = idx === activeOfferIndex;
                                 return (
@@ -445,9 +451,9 @@ export function KnowledgeAndOffersSection({
                             })}
                         </div>
                     </div>
-                    <div className="flex flex-col justify-between rounded-[32px] border border-white/95 bg-white/70 p-6 shadow-[0_18px_45px_rgba(30,58,138,0.07),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:col-span-7">
+                    <div className="flex flex-col justify-between rounded-[28px] border border-white/95 bg-white/70 p-5 shadow-[0_12px_30px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:col-span-7">
                         <div>
-                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3.5">
+                            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
                                 <span className="text-xs font-black uppercase tracking-wider text-[#1e3a8a]">
                                     Практика и разборы 2026
                                 </span>
@@ -481,23 +487,23 @@ export function KnowledgeAndOffersSection({
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3.5">
+                            <div className="grid grid-cols-2 gap-3">
                                 {filteredPosts.map((post) => (
                                     <Link
                                         key={post.slug}
                                         href={`/blog/${post.slug}`}
-                                        className="group flex flex-col justify-between rounded-[24px] border border-slate-200/75 bg-white/95 p-5 shadow-[0_6px_20px_rgba(30,58,138,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0070f3]/45 hover:shadow-[0_14px_30px_rgba(0,112,243,0.1)]"
+                                        className="group flex flex-col justify-between rounded-[22px] border border-slate-200/75 bg-white/95 p-4 shadow-[0_4px_14px_rgba(30,58,138,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0070f3]/45 hover:shadow-[0_10px_24px_rgba(0,112,243,0.08)]"
                                     >
                                         <div>
-                                            <span className="mb-2.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
+                                            <span className="mb-1.5 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
                                                 {post.categoryLabel}
                                             </span>
 
-                                            <h3 className="mb-2 text-sm font-black leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3] xl:text-base">
+                                            <h3 className="mb-1.5 text-sm font-black leading-[1.18] text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                                 {post.title}
                                             </h3>
 
-                                            <p className="mb-4 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                                            <p className="mb-2.5 line-clamp-3 text-xs leading-[1.25] text-slate-600">
                                                 {post.excerpt}
                                             </p>
                                         </div>
@@ -510,7 +516,7 @@ export function KnowledgeAndOffersSection({
                             </div>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between border-t border-slate-200/70 pt-3.5 text-xs">
+                        <div className="mt-3.5 flex items-center justify-between border-t border-slate-200/70 pt-2.5 text-xs">
                             <span className="text-slate-500">
                                 Актуальные инструкции по НДС, ЕНС, маркетплейсам и 115-ФЗ
                             </span>
