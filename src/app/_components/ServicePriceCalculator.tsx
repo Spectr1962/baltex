@@ -38,6 +38,7 @@ const TAX_OPTIONS: {
             baseAdd: 12000,
         },
     ];
+
 const OFFICE_STAGES: {
     src: string;
     video?: string;
@@ -68,7 +69,6 @@ const OFFICE_STAGES: {
             badge: "Системная компания",
         },
     ];
-
 type SceneKey = "idle" | "ooo" | "usn15" | "nds5" | "osno22" | "docs";
 
 const SCENE_RANGES: Record<SceneKey, { start: number; end: number }> = {
@@ -87,7 +87,6 @@ export function ServicePriceCalculator() {
     const [operations, setOperations] = useState<number>(40);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-
     const [isCalibrating, setIsCalibrating] = useState(false);
     const [debugTime, setDebugTime] = useState(0);
     const [ranges, setRanges] = useState(SCENE_RANGES);
@@ -96,7 +95,6 @@ export function ServicePriceCalculator() {
     const activeSceneRef = useRef<SceneKey>("idle");
     const sceneQueueRef = useRef<SceneKey[]>([]);
     const isSeekingRef = useRef(false);
-
     const prevEntityRef = useRef<EntityType>("ip");
     const prevTaxRef = useRef<TaxSystem>("usn6");
     const prevDocLevelRef = useRef<"low" | "mid">("low");
@@ -173,11 +171,9 @@ export function ServicePriceCalculator() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [operations, employees]);
-
     useEffect(() => {
         if (employees !== 0) return;
         let rafId: number;
-
         const tick = () => {
             const el = videoRef.current;
             if (el) {
@@ -199,11 +195,11 @@ export function ServicePriceCalculator() {
             }
             rafId = requestAnimationFrame(tick);
         };
-
         rafId = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(rafId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [employees, isCalibrating, ranges]);
+
     const { monthlyPrice, firstMonthPromoPrice } = useMemo(() => {
         const entityBase = entity === "ip" ? 9000 : 15000;
         const taxAdd = selectedTaxObj.baseAdd;
@@ -233,7 +229,6 @@ export function ServicePriceCalculator() {
     const handleShowcaseMouseLeave = () => {
         setTilt({ rotateX: 0, rotateY: 0 });
     };
-
     return (
         <>
             <section className="relative mb-14 sm:mb-20">
@@ -251,16 +246,15 @@ export function ServicePriceCalculator() {
                         <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
                             Конфигуратор тарифа
                         </span>
-                        <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                        <h2 className="text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                             Соберите обслуживание под ваш бизнес
                         </h2>
                     </div>
-
                     <div className="hidden lg:block lg:text-right">
-                        <div className="text-sm font-black text-[#1e3a8a]">
+                        <div className="text-sm font-black leading-tight text-[#1e3a8a]">
                             100% гарантия от штрафов · Старт в 1С за 1 день
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="mt-0.5 text-xs leading-tight text-slate-500">
                             Скидка 30% на первый месяц обслуживания включена
                         </div>
                     </div>
@@ -407,20 +401,19 @@ export function ServicePriceCalculator() {
 
                             <div className="mt-4 hidden items-end justify-between gap-4 border-t border-slate-200/60 pt-4 lg:flex">
                                 <div>
-                                    <div className="text-[11px] font-semibold text-slate-400">
+                                    <div className="text-[11px] font-semibold leading-tight text-slate-400">
                                         Первый месяц обслуживания:
                                     </div>
-                                    <div className="text-3xl font-black tracking-tight text-[#1e3a8a]">
+                                    <div className="text-3xl font-black leading-none tracking-tight text-[#1e3a8a]">
                                         {firstMonthPromoPrice.toLocaleString("ru-RU")} ₽
                                     </div>
-                                    <div className="mt-0.5 text-[11px] text-slate-500">
+                                    <div className="mt-1 text-[11px] leading-tight text-slate-500">
                                         Со 2-го месяца:{" "}
                                         <span className="font-bold text-slate-700">
                                             {monthlyPrice.toLocaleString("ru-RU")} ₽ / мес
                                         </span>
                                     </div>
                                 </div>
-
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -440,54 +433,52 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
                     </div>
-                    <div className="flex flex-col justify-between space-y-6 lg:col-span-7 lg:space-y-5">
+                    <div className="flex flex-col justify-between space-y-5 lg:col-span-7 lg:space-y-5">
                         <div>
-                            <h3 className="mb-2.5 text-lg font-black tracking-tight text-[#1e3a8a] sm:text-xl">
+                            <h3 className="mb-2 text-lg font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-xl">
                                 1. Форма бизнеса.{" "}
                                 <span className="font-semibold text-slate-400">
                                     Тип регистрации.
                                 </span>
                             </h3>
-
                             <div className="grid grid-cols-2 gap-3">
                                 <button
                                     type="button"
                                     onClick={() => setEntity("ip")}
-                                    className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ip"
+                                    className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left backdrop-blur-xl transition-all duration-200 sm:p-4 ${entity === "ip"
                                             ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
                                             : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className="text-base font-black text-[#1e3a8a]">
+                                        <span className="text-base font-black leading-none text-[#1e3a8a]">
                                             ИП
                                         </span>
                                         <span className="text-xs font-bold text-slate-600">
                                             от 9 000 ₽
                                         </span>
                                     </div>
-                                    <div className="mt-1 text-xs leading-snug text-slate-500">
+                                    <div className="mt-1.5 text-xs leading-[1.2] text-slate-500">
                                         Без лишней отчётности и баланса
                                     </div>
                                 </button>
-
                                 <button
                                     type="button"
                                     onClick={() => setEntity("ooo")}
-                                    className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${entity === "ooo"
+                                    className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left backdrop-blur-xl transition-all duration-200 sm:p-4 ${entity === "ooo"
                                             ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
                                             : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                         }`}
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className="text-base font-black text-[#1e3a8a]">
+                                        <span className="text-base font-black leading-none text-[#1e3a8a]">
                                             ООО
                                         </span>
                                         <span className="text-xs font-bold text-slate-600">
                                             от 15 000 ₽
                                         </span>
                                     </div>
-                                    <div className="mt-1 text-xs leading-snug text-slate-500">
+                                    <div className="mt-1.5 text-xs leading-[1.2] text-slate-500">
                                         Бухгалтерский баланс и расчётные счета
                                     </div>
                                 </button>
@@ -495,14 +486,13 @@ export function ServicePriceCalculator() {
                         </div>
 
                         <div>
-                            <h3 className="mb-2.5 text-lg font-black tracking-tight text-[#1e3a8a] sm:text-xl">
+                            <h3 className="mb-2 text-lg font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-xl">
                                 2. Налоговый режим.{" "}
                                 <span className="font-semibold text-slate-400">
                                     Система учёта.
                                 </span>
                             </h3>
-
-                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
                                 {TAX_OPTIONS.map((opt) => {
                                     const selected = tax === opt.id;
                                     return (
@@ -510,13 +500,13 @@ export function ServicePriceCalculator() {
                                             key={opt.id}
                                             type="button"
                                             onClick={() => setTax(opt.id)}
-                                            className={`flex flex-col justify-between rounded-2xl border p-4 text-left backdrop-blur-xl transition-all duration-200 ${selected
+                                            className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left backdrop-blur-xl transition-all duration-200 sm:p-4 ${selected
                                                     ? "border-[#0070f3] bg-white/90 shadow-[0_10px_28px_rgba(0,112,243,0.14),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-[#0070f3]"
                                                     : "border-white/85 bg-white/60 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white/80"
                                                 }`}
                                         >
                                             <div className="flex items-start justify-between gap-2">
-                                                <div className="text-sm font-black text-[#1e3a8a]">
+                                                <div className="text-sm font-black leading-[1.15] text-[#1e3a8a]">
                                                     {opt.label}
                                                 </div>
                                                 <span className="shrink-0 text-[11px] font-bold text-slate-600">
@@ -525,7 +515,7 @@ export function ServicePriceCalculator() {
                                                         : `+${opt.baseAdd.toLocaleString("ru-RU")} ₽`}
                                                 </span>
                                             </div>
-                                            <div className="mt-1 text-xs leading-snug text-slate-500">
+                                            <div className="mt-1 text-xs leading-[1.2] text-slate-500">
                                                 {opt.subtitle}
                                             </div>
                                         </button>
@@ -534,17 +524,16 @@ export function ServicePriceCalculator() {
                             </div>
                         </div>
                         <div>
-                            <h3 className="mb-2.5 text-lg font-black tracking-tight text-[#1e3a8a] sm:text-xl">
+                            <h3 className="mb-2 text-lg font-black leading-[1.15] tracking-tight text-[#1e3a8a] sm:text-xl">
                                 3. Масштаб бизнеса.{" "}
                                 <span className="font-semibold text-slate-400">
                                     Штат и операции.
                                 </span>
                             </h3>
-
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="rounded-2xl border border-white/85 bg-white/65 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl">
                                     <div className="mb-2 flex items-center justify-between">
-                                        <span className="text-xs font-black text-[#1e3a8a] sm:text-sm">
+                                        <span className="text-xs font-black leading-tight text-[#1e3a8a] sm:text-sm">
                                             Сотрудники в штате
                                         </span>
                                         <span className="rounded-full bg-[#1e3a8a] px-2.5 py-0.5 text-xs font-black text-white shadow-2xs">
@@ -556,9 +545,7 @@ export function ServicePriceCalculator() {
                                         min={0}
                                         max={30}
                                         value={employees}
-                                        onChange={(e) =>
-                                            setEmployees(Number(e.target.value))
-                                        }
+                                        onChange={(e) => setEmployees(Number(e.target.value))}
                                         aria-label="Количество сотрудников в штате"
                                         className="w-full accent-[#0070f3]"
                                     />
@@ -571,7 +558,7 @@ export function ServicePriceCalculator() {
 
                                 <div className="rounded-2xl border border-white/85 bg-white/65 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl">
                                     <div className="mb-2 flex items-center justify-between">
-                                        <span className="text-xs font-black text-[#1e3a8a] sm:text-sm">
+                                        <span className="text-xs font-black leading-tight text-[#1e3a8a] sm:text-sm">
                                             Документов в месяц
                                         </span>
                                         <span className="rounded-full bg-[#1e3a8a] px-2.5 py-0.5 text-xs font-black text-white shadow-2xs">
@@ -584,9 +571,7 @@ export function ServicePriceCalculator() {
                                         max={250}
                                         step={10}
                                         value={operations}
-                                        onChange={(e) =>
-                                            setOperations(Number(e.target.value))
-                                        }
+                                        onChange={(e) => setOperations(Number(e.target.value))}
                                         aria-label="Количество документов и операций в месяц"
                                         className="w-full accent-[#0070f3]"
                                     />
@@ -598,8 +583,9 @@ export function ServicePriceCalculator() {
                                 </div>
                             </div>
                         </div>
-                        <div className="rounded-[28px] border border-[#0070f3]/35 bg-white/80 p-6 shadow-[0_18px_42px_rgba(0,112,243,0.12),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:hidden">
-                            <div className="mb-3 flex items-center justify-between">
+
+                        <div className="rounded-[28px] border border-[#0070f3]/35 bg-white/80 p-5 shadow-[0_18px_42px_rgba(0,112,243,0.12),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:hidden">
+                            <div className="mb-2.5 flex items-center justify-between">
                                 <span className="rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
                                     Итоговый расчёт · −30%
                                 </span>
@@ -608,13 +594,13 @@ export function ServicePriceCalculator() {
                                 </span>
                             </div>
 
-                            <div className="text-xs font-semibold text-slate-400">
+                            <div className="text-xs font-semibold leading-tight text-slate-400">
                                 Первый месяц обслуживания:
                             </div>
-                            <div className="text-3xl font-black tracking-tight text-[#1e3a8a]">
+                            <div className="text-3xl font-black leading-none tracking-tight text-[#1e3a8a]">
                                 {firstMonthPromoPrice.toLocaleString("ru-RU")} ₽
                             </div>
-                            <div className="mt-0.5 mb-5 text-xs text-slate-500">
+                            <div className="mt-1 mb-4 text-xs leading-tight text-slate-500">
                                 Со 2-го месяца:{" "}
                                 <span className="font-bold text-slate-700">
                                     {monthlyPrice.toLocaleString("ru-RU")} ₽ / мес
@@ -641,7 +627,6 @@ export function ServicePriceCalculator() {
                     </div>
                 </div>
             </section>
-
             <ConsultationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}

@@ -46,7 +46,6 @@ interface RiskZone {
     borderColor: string;
     description: string;
 }
-
 const NICHES: NicheConfig[] = [
     {
         id: "sellers",
@@ -91,7 +90,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Риск доначисления налога ФНС с удержанных комиссий и логистики маркетплейса",
                 defaultChecked: true,
                 riskWeight: 18,
-                recommendation: "Настройте автозагрузку еженедельных отчётов реализации по API в 1С для точной базы УСН.",
+                recommendation:
+                    "Настройте автозагрузку еженедельных отчётов реализации по API в 1С для точной базы УСН.",
             },
             {
                 id: "sel_card",
@@ -100,7 +100,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Вывод средств без хозяйственных платежей банк помечает как транзитный",
                 defaultChecked: false,
                 riskWeight: 22,
-                recommendation: "Выдерживайте паузу 2–3 рабочих дня перед выводом дохода ИП и оплачивайте хозрасходы со счёта.",
+                recommendation:
+                    "Выдерживайте паузу 2–3 рабочих дня перед выводом дохода ИП и оплачивайте хозрасходы со счёта.",
             },
         ],
     },
@@ -147,7 +148,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Высокий риск требований ФНС о снятии вычетов и доплате НДС с пенями",
                 defaultChecked: true,
                 riskWeight: 22,
-                recommendation: "Внедрите регламент проверки контрагентов до оплаты и закрепляйте налоговую оговорку в договорах.",
+                recommendation:
+                    "Внедрите регламент проверки контрагентов до оплаты и закрепляйте налоговую оговорку в договорах.",
             },
             {
                 id: "wh_transit",
@@ -156,7 +158,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Транзитный характер операций без остатка на счёте и зарплатных выплат",
                 defaultChecked: false,
                 riskWeight: 20,
-                recommendation: "Сохраняйте неснижаемый остаток на счёте и проводите выплаты зарплаты и аренды с этого же р/с.",
+                recommendation:
+                    "Сохраняйте неснижаемый остаток на счёте и проводите выплаты зарплаты и аренды с этого же р/с.",
             },
         ],
     },
@@ -203,7 +206,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "При запросе банка по 115-ФЗ отсутствие первички ведёт к блокировке ДБО",
                 defaultChecked: true,
                 riskWeight: 20,
-                recommendation: "Соберите досье по каждому субподрядчику: договоры, акты КС-2/КС-3, путевые листы и ТТН.",
+                recommendation:
+                    "Соберите досье по каждому субподрядчику: договоры, акты КС-2/КС-3, путевые листы и ТТН.",
             },
             {
                 id: "con_mass",
@@ -212,7 +216,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Массовый адрес регистрации, минимальный штат или несоответствие ОКВЭД",
                 defaultChecked: false,
                 riskWeight: 22,
-                recommendation: "Проверьте действующих подрядчиков по базе ФНС и ЗСК ЦБ и замените высокорисковых партнёров.",
+                recommendation:
+                    "Проверьте действующих подрядчиков по базе ФНС и ЗСК ЦБ и замените высокорисковых партнёров.",
             },
         ],
     },
@@ -259,7 +264,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Риск доначисления НДФЛ и страховых взносов 30% со стороны ФНС",
                 defaultChecked: true,
                 riskWeight: 22,
-                recommendation: "Привяжите вознаграждение самозанятых к конкретному объёму задач и актам сдачи-приёмки.",
+                recommendation:
+                    "Привяжите вознаграждение самозанятых к конкретному объёму задач и актам сдачи-приёмки.",
             },
             {
                 id: "it_notax",
@@ -268,7 +274,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Банк видит нулевую налоговую нагрузку по конкретному расчётному счёту",
                 defaultChecked: false,
                 riskWeight: 20,
-                recommendation: "Оплачивайте налоги пропорционально обороту каждого открытого расчётного счёта.",
+                recommendation:
+                    "Оплачивайте налоги пропорционально обороту каждого открытого расчётного счёта.",
             },
         ],
     },
@@ -315,7 +322,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Автоматический риск-индикатор для камеральной проверки ФНС",
                 defaultChecked: false,
                 riskWeight: 22,
-                recommendation: "Проведите сверку Z-отчётов ОФД, эквайринга и банковской выписки за последние 3 квартала.",
+                recommendation:
+                    "Проведите сверку Z-отчётов ОФД, эквайринга и банковской выписки за последние 3 квартала.",
             },
             {
                 id: "ret_expenses",
@@ -324,7 +332,8 @@ const NICHES: NicheConfig[] = [
                 subtitle: "Банк сомневается в реальности ведения торговой точки по этому счёту",
                 defaultChecked: false,
                 riskWeight: 20,
-                recommendation: "Переведите оплату аренды, зарплаты персонала и поставщиков на основной расчётный счёт.",
+                recommendation:
+                    "Переведите оплату аренды, зарплаты персонала и поставщиков на основной расчётный счёт.",
             },
         ],
     },
@@ -438,7 +447,6 @@ export function RiskRadarWidget() {
             });
 
             const cappedScore = Math.min(100, Math.max(4, Math.round(total)));
-
             if (recs.length === 0) {
                 recs.push(
                     "Провести индивидуальную проверку договоров с контрагентами и статуса компании в базе ЗСК ЦБ РФ."
@@ -465,17 +473,16 @@ export function RiskRadarWidget() {
                         <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
                             Экспресс-диагностика 115-ФЗ и ФНС
                         </span>
-                        <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                        <h2 className="text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                             Проверьте расчётный счёт на риск блокировки
                         </h2>
                     </div>
-
-                    <div className="text-xs text-slate-500 lg:max-w-xs lg:text-right">
+                    <div className="text-xs leading-tight text-slate-500 lg:max-w-xs lg:text-right">
                         Выберите вашу отрасль и настройте параметры операций
                     </div>
                 </div>
 
-                <div className="mb-6 flex flex-wrap gap-2">
+                <div className="mb-5 flex flex-wrap gap-2">
                     {NICHES.map((niche) => {
                         const selected = niche.id === selectedNicheId;
                         return (
@@ -493,7 +500,6 @@ export function RiskRadarWidget() {
                         );
                     })}
                 </div>
-
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
                     <div className="space-y-3 lg:col-span-7">
                         {activeNiche.params.map((param) => {
@@ -510,10 +516,10 @@ export function RiskRadarWidget() {
                                     >
                                         <div className="mb-1.5 flex items-start justify-between gap-3">
                                             <div>
-                                                <div className="text-sm font-black text-[#1e3a8a] sm:text-base">
+                                                <div className="text-sm font-black leading-[1.15] text-[#1e3a8a] sm:text-base">
                                                     {param.title}
                                                 </div>
-                                                <div className="mt-0.5 text-xs text-slate-500">
+                                                <div className="mt-1 text-xs leading-[1.2] text-slate-500">
                                                     {param.subtitle}
                                                 </div>
                                             </div>
@@ -547,7 +553,9 @@ export function RiskRadarWidget() {
                                                 {param.min} {param.unit}
                                             </span>
                                             <span>
-                                                {((param.min + param.max) / 2).toFixed(param.step < 1 ? 1 : 0)}{" "}
+                                                {((param.min + param.max) / 2).toFixed(
+                                                    param.step < 1 ? 1 : 0
+                                                )}{" "}
                                                 {param.unit}
                                             </span>
                                             <span>
@@ -575,14 +583,13 @@ export function RiskRadarWidget() {
                                         }`}
                                 >
                                     <div>
-                                        <div className="text-sm font-black text-[#1e3a8a] sm:text-base">
+                                        <div className="text-sm font-black leading-[1.15] text-[#1e3a8a] sm:text-base">
                                             {param.title}
                                         </div>
-                                        <div className="mt-0.5 text-xs text-slate-500">
+                                        <div className="mt-1 text-xs leading-[1.2] text-slate-500">
                                             {param.subtitle}
                                         </div>
                                     </div>
-
                                     <span
                                         className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-[#0070f3]" : "bg-slate-200"
                                             }`}
@@ -605,7 +612,8 @@ export function RiskRadarWidget() {
                                     Индекс риска блокировки
                                 </span>
                                 <span className="text-xs font-bold text-slate-400">
-                                    Триггеров: {activeTriggersCount} из {activeNiche.params.length}
+                                    Триггеров: {activeTriggersCount} из{" "}
+                                    {activeNiche.params.length}
                                 </span>
                             </div>
 
@@ -637,15 +645,15 @@ export function RiskRadarWidget() {
                                 </div>
                             </div>
 
-                            <p className="mb-4 text-xs leading-relaxed text-slate-600">
+                            <p className="mb-3.5 text-xs leading-[1.25] text-slate-600">
                                 {zone.description}
                             </p>
 
-                            <div className="mb-5 rounded-2xl border border-slate-200/70 bg-slate-50/90 p-4">
-                                <div className="mb-2 text-xs font-black text-[#1e3a8a]">
+                            <div className="mb-4 rounded-2xl border border-slate-200/70 bg-slate-50/90 p-3.5">
+                                <div className="mb-1.5 text-xs font-black leading-tight text-[#1e3a8a]">
                                     Рекомендации эксперта БАЛТЭКС:
                                 </div>
-                                <ul className="space-y-2 text-xs leading-snug text-slate-600">
+                                <ul className="space-y-1.5 text-xs leading-[1.2] text-slate-600">
                                     {recommendations.map((item, idx) => (
                                         <li key={idx} className="flex items-start gap-2">
                                             <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0070f3]" />
@@ -669,7 +677,6 @@ export function RiskRadarWidget() {
                             >
                                 Получить план защиты счёта
                             </button>
-
                             <p className="mt-3.5 border-t border-slate-200/60 pt-2.5 text-[9.5px] leading-[1.2] text-slate-400">
                                 <strong>Правовая оговорка:</strong> экспресс-радар носит исключительно информационно-справочный характер, основан на открытых критериях ЦБ РФ (№ 18-МР, 16-МР, 375-П) и ФНС и не является аудиторским заключением, юридической консультацией или публичной офертой (ст. 437 ГК РФ). Алгоритмы банковского комплаенса и платформы ЗСК ЦБ индивидуальны; ООО «БАЛТЭКС» не несёт ответственности за решения кредитных организаций и налоговых органов, принятые без проведения комплексного аудита первичной документации. Вводимые показатели не сохраняются как персональные данные до отправки заявки.
                             </p>
