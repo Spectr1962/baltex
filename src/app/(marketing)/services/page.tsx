@@ -49,11 +49,11 @@ const INDUSTRY_ANCHORS = [
     { id: "infobusiness", label: "Инфобизнес и онлайн-школы" },
     { id: "startups", label: "Стартапы и IT-проекты" },
 ];
-
 export default async function ServicesPage() {
     void api.services.getAll.prefetch();
     const allServices = await api.services.getAll();
     const allUnifiedServices = buildUnifiedServicesList(allServices);
+
     // 1. МАРКЕТПЛЕЙСЫ
     const marketplaceServices = allServices.filter(
         (s) => s.categorySlug === "marketplaces"
@@ -112,7 +112,6 @@ export default async function ServicesPage() {
         },
     ];
     const manufacturingPopular = pickMfg([0, 3, 7, 12]);
-
     // 3. ИНФОБИЗНЕС
     const info = allServices.filter((s) => s.categorySlug === "infobusiness");
     const pickInfo = (indices: number[]) =>
@@ -219,7 +218,7 @@ export default async function ServicesPage() {
     };
     return (
         <HydrateClient>
-            <div className="min-h-screen bg-slate-50/60 text-[#1e3a8a]">
+            <div className="relative min-h-screen overflow-x-clip bg-slate-50/60 text-[#1e3a8a]">
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{
@@ -227,38 +226,64 @@ export default async function ServicesPage() {
                     }}
                 />
 
+                {/* Декоративные световые пятна Apple Liquid Glass */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#0070f3]/12 blur-3xl sm:h-[460px] sm:w-[460px]"
+                />
+
                 <div className="container mx-auto max-w-6xl px-6 pt-4 pb-16 sm:pt-6 sm:pb-20">
-                    <div className="mx-auto mb-10 max-w-3xl text-center">
-                        <span className="mb-4 inline-block rounded-full border border-[#1e3a8a]/15 bg-[#1e3a8a]/5 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1e3a8a]">
-                            Экспертный консалтинг
+                    {/* Hero-шапка раздела */}
+                    <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
+                        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3] shadow-[0_6px_18px_rgba(30,58,138,0.06)] backdrop-blur-xl">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#0070f3]" />
+                            Экспертный консалтинг · 100% гарантия от штрафов
                         </span>
-                        <h1 className="mb-4 text-4xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-5xl">
+
+                        <h1 className="mb-3 text-[28px] font-black leading-[1.08] tracking-tight text-[#1e3a8a] sm:text-5xl">
                             Бухгалтерские и налоговые решения для бизнеса
                         </h1>
-                        <p className="text-lg font-normal leading-snug text-slate-600 sm:text-xl">
-                            Воспользуйтесь поиском по задаче, выберите базовое направление или перейдите к углублённым отраслевым пакетам сопровождения.
+
+                        <p className="mx-auto mb-5 max-w-2xl text-sm font-normal leading-[1.28] text-slate-600 sm:text-lg">
+                            Воспользуйтесь умным поиском по задаче, выберите базовое направление или перейдите к углублённым отраслевым пакетам сопровождения.
                         </p>
+
+                        <div className="flex flex-wrap items-center justify-center gap-2.5">
+                            <a
+                                href="#services-contact"
+                                className="inline-flex h-11 items-center justify-center rounded-full bg-[#1e3a8a] px-6 text-xs font-bold text-white shadow-[0_10px_24px_rgba(30,58,138,0.2)] transition-all hover:bg-[#0070f3] active:scale-95 sm:text-sm"
+                            >
+                                Подобрать пакет под бизнес
+                            </a>
+                            <a
+                                href="#marketplaces"
+                                className="inline-flex h-11 items-center justify-center rounded-full border border-white/95 bg-white/85 px-6 text-xs font-bold text-[#1e3a8a] shadow-[0_6px_18px_rgba(30,58,138,0.05)] backdrop-blur-xl transition-all hover:border-[#0070f3]/40 hover:text-[#0070f3] active:scale-95 sm:text-sm"
+                            >
+                                Смотреть отраслевые пакеты ↓
+                            </a>
+                        </div>
                     </div>
 
+                    {/* Умный поиск и карточки базовых задач */}
                     <ServicesSearchAndTasks
                         allUnifiedServices={allUnifiedServices}
                     />
 
-                    {/* Панель быстрого перехода к отраслевым разделам */}
+                    {/* Липкая стеклянная панель быстрого перехода к отраслевым разделам */}
                     <nav
                         aria-label="Быстрый переход к отраслям"
-                        className="mb-16 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5"
+                        className="mb-12 rounded-[26px] border border-white/95 bg-white/85 p-3.5 shadow-[0_12px_32px_rgba(30,58,138,0.06),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:mb-16 sm:p-4 lg:sticky lg:top-20 lg:z-20"
                     >
-                        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                            <span className="px-2 text-xs font-black uppercase tracking-wider text-[#1e3a8a]">
-                                Быстрый переход по отраслям:
+                        <div className="flex flex-col items-start justify-between gap-2.5 lg:flex-row lg:items-center">
+                            <span className="px-1.5 text-[11px] font-black uppercase tracking-wider text-[#1e3a8a]">
+                                Отраслевые решения:
                             </span>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                 {INDUSTRY_ANCHORS.map((anchor) => (
                                     <a
                                         key={anchor.id}
                                         href={`#${anchor.id}`}
-                                        className="rounded-full border border-slate-200/80 bg-slate-50/80 px-4 py-2 text-xs font-bold text-[#1e3a8a] transition-all hover:border-[#0070f3]/40 hover:bg-[#0070f3]/10 hover:text-[#0070f3]"
+                                        className="rounded-full border border-slate-200/80 bg-slate-50/90 px-3.5 py-1.5 text-xs font-bold text-[#1e3a8a] transition-all hover:border-[#0070f3]/45 hover:bg-[#0070f3] hover:text-white"
                                     >
                                         {anchor.label} ↓
                                     </a>
@@ -266,31 +291,30 @@ export default async function ServicesPage() {
                             </div>
                         </div>
                     </nav>
-
                     {/* БЛОК 1: МАРКЕТПЛЕЙСЫ */}
-                    <section id="marketplaces" className="mb-24 scroll-mt-28">
-                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <section id="marketplaces" className="mb-16 scroll-mt-36 sm:mb-20">
+                        <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/70 pb-4 md:flex-row md:items-end">
                             <div className="max-w-2xl">
-                                <span className="mb-3 inline-block rounded-full bg-purple-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-800">
+                                <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
                                     Ozon, Яндекс Маркет, Wildberries
                                 </span>
-                                <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                                <h2 className="mb-2 text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение продавцов на маркетплейсах
                                 </h2>
-                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
-                                    Освободите время для масштабирования продаж и поиска новых товаров — мы возьмем на себя идеальную сверку отчетов площадок с 1С, защиту от блокировок и контроль реальной чистой прибыли.
+                                <p className="text-xs leading-[1.28] text-slate-600 sm:text-base">
+                                    Освободите время для масштабирования продаж и поиска новых товаров — мы возьмём на себя идеальную сверку отчётов площадок с 1С, защиту от блокировок и контроль реальной чистой прибыли.
                                 </p>
                             </div>
                             <Link
                                 href="/services/marketplaces"
-                                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a]"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a] sm:text-sm"
                             >
                                 <span>Все услуги направления</span>
                                 <span>➔</span>
                             </Link>
                         </div>
 
-                        <div className="mb-10">
+                        <div className="mb-8">
                             <ServiceSectionSlider
                                 packages={marketplacePackages}
                                 popularServices={marketplacePopular}
@@ -298,40 +322,40 @@ export default async function ServicesPage() {
                         </div>
 
                         {marketplaceExtraServices.length > 0 && (
-                            <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-8 shadow-sm">
-                                <div className="mb-6 flex flex-col justify-between gap-3 border-b border-amber-200/80 pb-5 sm:flex-row sm:items-center">
+                            <div className="rounded-[28px] border border-white/95 bg-white/80 p-5 shadow-[0_14px_38px_rgba(30,58,138,0.06),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7">
+                                <div className="mb-5 flex flex-col justify-between gap-2 border-b border-slate-200/70 pb-4 sm:flex-row sm:items-center">
                                     <div>
-                                        <span className="mb-2 inline-block rounded-full bg-amber-200/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                                        <span className="mb-1.5 inline-block rounded-full bg-[#1e3a8a]/8 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
                                             Дополнительные услуги
                                         </span>
-                                        <h3 className="text-xl font-black text-[#1e3a8a]">
+                                        <h3 className="text-lg font-black leading-[1.15] text-[#1e3a8a] sm:text-xl">
                                             Услуги, не включённые в базовые пакеты ведения кабинетов
                                         </h3>
                                     </div>
-                                    <span className="text-xs font-medium text-slate-600">
+                                    <span className="text-xs font-semibold text-slate-500">
                                         Подключаются отдельно по запросу
                                     </span>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                     {marketplaceExtraServices.map((service) => (
                                         <Link
                                             key={service.id}
                                             href={`/services/${service.categorySlug}/${service.slug}`}
-                                            className="group flex flex-col justify-between rounded-2xl border border-amber-200/70 bg-white p-5 shadow-sm transition-all hover:border-amber-400 hover:shadow-md"
+                                            className="group flex flex-col justify-between rounded-[22px] border border-slate-200/75 bg-white/95 p-4 shadow-[0_4px_14px_rgba(30,58,138,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0070f3]/45 hover:shadow-[0_12px_26px_rgba(0,112,243,0.09)] sm:p-5"
                                         >
                                             <div>
-                                                <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                                                <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
                                                     Доп. опция
                                                 </span>
-                                                <h4 className="mb-2 text-sm font-bold leading-snug text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
+                                                <h4 className="mb-1.5 text-sm font-black leading-[1.18] text-[#1e3a8a] transition-colors group-hover:text-[#0070f3]">
                                                     {service.title}
                                                 </h4>
-                                                <p className="line-clamp-3 text-xs leading-snug text-slate-600">
+                                                <p className="line-clamp-3 text-xs leading-[1.25] text-slate-600">
                                                     {service.description}
                                                 </p>
                                             </div>
-                                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3]">
+                                            <span className="mt-3.5 inline-flex items-center gap-1 text-xs font-bold text-[#0070f3] transition-transform group-hover:translate-x-0.5">
                                                 Подробнее ➔
                                             </span>
                                         </Link>
@@ -341,22 +365,22 @@ export default async function ServicesPage() {
                         )}
                     </section>
                     {/* БЛОК 2: ПРОИЗВОДСТВО */}
-                    <section id="manufacturing" className="mb-24 scroll-mt-28">
-                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <section id="manufacturing" className="mb-16 scroll-mt-36 sm:mb-20">
+                        <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/70 pb-4 md:flex-row md:items-end">
                             <div className="max-w-2xl">
-                                <span className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                                <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
                                     Заводы, фабрики, цеха
                                 </span>
-                                <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                                <h2 className="mb-2 text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение производственных компаний
                                 </h2>
-                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
-                                    Управляйте рентабельностью каждого цеха на основе точных цифр: наведем порядок в складских остатках, защитим вычеты по НДС и сделаем себестоимость продукции прозрачной.
+                                <p className="text-xs leading-[1.28] text-slate-600 sm:text-base">
+                                    Управляйте рентабельностью каждого цеха на основе точных цифр: наведём порядок в складских остатках, защитим вычеты по НДС и сделаем себестоимость продукции прозрачной.
                                 </p>
                             </div>
                             <Link
                                 href="/services/manufacturing"
-                                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a]"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a] sm:text-sm"
                             >
                                 <span>Все услуги направления</span>
                                 <span>➔</span>
@@ -370,22 +394,22 @@ export default async function ServicesPage() {
                     </section>
 
                     {/* БЛОК 3: ИНФОБИЗНЕС */}
-                    <section id="infobusiness" className="mb-24 scroll-mt-28">
-                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <section id="infobusiness" className="mb-16 scroll-mt-36 sm:mb-20">
+                        <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/70 pb-4 md:flex-row md:items-end">
                             <div className="max-w-2xl">
-                                <span className="mb-3 inline-block rounded-full bg-blue-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                                <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
                                     Онлайн-школы, продюсеры, блогеры
                                 </span>
-                                <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                                <h2 className="mb-2 text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение инфобизнеса и онлайн-школ
                                 </h2>
-                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
+                                <p className="text-xs leading-[1.28] text-slate-600 sm:text-base">
                                     Запускайте новые потоки и масштабируйте рекламные бюджеты без страха перед налоговыми проверками и блокировками счетов по 115-ФЗ — мы выстроим легальную архитектуру вашего проекта.
                                 </p>
                             </div>
                             <Link
                                 href="/services/infobusiness"
-                                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a]"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a] sm:text-sm"
                             >
                                 <span>Все услуги направления</span>
                                 <span>➔</span>
@@ -397,24 +421,23 @@ export default async function ServicesPage() {
                             popularServices={infobusinessPopular}
                         />
                     </section>
-
                     {/* БЛОК 4: СТАРТАПЫ */}
-                    <section id="startups" className="scroll-mt-28">
-                        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <section id="startups" className="mb-16 scroll-mt-36 sm:mb-20">
+                        <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/70 pb-4 md:flex-row md:items-end">
                             <div className="max-w-2xl">
-                                <span className="mb-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                                <span className="mb-2 inline-block rounded-full bg-[#0070f3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0070f3]">
                                     Серийные предприниматели & Основатели
                                 </span>
-                                <h2 className="mb-3 text-3xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
+                                <h2 className="mb-2 text-2xl font-black leading-[1.1] tracking-tight text-[#1e3a8a] sm:text-4xl">
                                     Сопровождение стартапов и IT-проектов
                                 </h2>
-                                <p className="text-sm leading-snug text-slate-600 sm:text-base">
+                                <p className="text-xs leading-[1.28] text-slate-600 sm:text-base">
                                     Превращайте смелые идеи в устойчивый и инвестиционно привлекательный бизнес: держите под контролем Burn Rate, защищайте права на код и растите без кассовых разрывов.
                                 </p>
                             </div>
                             <Link
                                 href="/services/startups"
-                                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a]"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#0070f3] transition-colors hover:text-[#1e3a8a] sm:text-sm"
                             >
                                 <span>Все услуги направления</span>
                                 <span>➔</span>
@@ -426,12 +449,11 @@ export default async function ServicesPage() {
                             popularServices={startupsPopular}
                         />
                     </section>
-
                     {/* БЛОК 5: ЭТАПЫ РАБОТЫ, ГАРАНТИИ (E-E-A-T) И SEO-АККОРДЕОН FAQ */}
                     <ServicesSeoFaq />
 
                     {/* БЛОК 6: ФИНАЛЬНАЯ ФОРМА ПОДБОРА ТАРИФА */}
-                    <section className="mt-20">
+                    <section id="services-contact" className="mt-16 scroll-mt-28 sm:mt-20">
                         <ContactForm />
                     </section>
                 </div>
