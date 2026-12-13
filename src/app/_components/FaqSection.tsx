@@ -10,39 +10,53 @@ export interface FaqItem {
     answer: string;
 }
 
-const FAQ_ITEMS: FaqItem[] = [
+export const DEFAULT_FAQ_ITEMS: FaqItem[] = [
     {
-        tag: "Гарантии и страховка",
+        tag: "Финансовые гарантии",
         question: "Какую финансовую ответственность вы несёте в случае ошибок?",
-        answer: "Полную материальную ответственность мы официально фиксируем в договоре сопровождения. Если по нашей вине налоговая служба выставит вам штраф или пени, агентство ООО «БАЛТЭКС» полностью компенсирует эти расходы за свой счёт. Наша профессиональная деятельность застрахована.",
+        answer: "Полную материальную ответственность мы официально фиксируем в договоре сопровождения. Если по нашей вине налоговая служба выставит вам штраф или пени, агентство полностью компенсирует эти расходы за свой счёт. Наша профессиональная деятельность застрахована.",
     },
     {
-        tag: "Передача 1С и старт",
-        question: "Как происходит процесс передачи документов от старого бухгалтера?",
-        answer: "Максимально незаметно для вас и за 1 рабочий день. Мы сами связываемся с вашим предыдущим бухгалтером, запрашиваем архив баз 1С, первичку и ключи ЭДО, проводим бесплатную сверку сальдо ЕНС с налоговой и принимаем учёт без остановки платежей.",
+        tag: "Старт и передача 1С",
+        question: "Как происходит передача документов и базы от старого бухгалтера?",
+        answer: "Максимально незаметно для вас. Мы сами связываемся с вашим предыдущим бухгалтером или аудитором, запрашиваем архив электронных баз 1С, первичную документацию и ключи отчётности. После этого наши эксперты проводят бесплатную сверку по ЕНС и безболезненно принимают дела за 1 рабочий день.",
     },
     {
-        tag: "Стоимость и тарифы",
-        question: "Как рассчитывается и фиксируется стоимость бухгалтерского сопровождения?",
-        answer: "Стоимость прозрачно зависит от системы налогообложения (УСН, АУСН, ОСНО, Патент), штата и объёма операций в месяц, а также специфики вроде маркировки «Честный ЗНАК» или валютного контроля. Итоговый тариф закрепляется в договоре без скрытых доплат за квартальную отчётность.",
+        tag: "Прозрачный тариф",
+        question: "Как рассчитывается стоимость бухгалтерского сопровождения?",
+        answer: "Стоимость прозрачна и зависит от вашей системы налогообложения (УСН, АУСН, ОСНО, Патент), количества сотрудников, объёма ежемесячного документооборота и специфических задач — таких как маркировка «Честный ЗНАК» или валютный контроль при ВЭД. Никаких скрытых доплат за сдачу отчётности нет.",
     },
     {
-        tag: "Проверки ФНС и 115-ФЗ",
-        question: "Помогаете ли вы при требованиях ФНС, выездных проверках и рисках по 115-ФЗ?",
-        answer: "Да, налоговый консалтинг и защита бизнеса — наше ключевое направление. Мы готовим обоснованные ответы на требования ФНС, сопровождаем руководителя на допросах, проверяем контрагентов на разрывы АСК НДС-2 и выстраиваем платёжную дисциплину для «зелёной зоны» банковского комплаенса.",
+        tag: "НДС и 115-ФЗ",
+        question: "Помогаете ли вы с НДС на УСН и защитой счетов по 115-ФЗ?",
+        answer: "Да, наши налоговые консультанты рассчитывают выгодную ставку НДС (5%, 7% или 22%) под вашу структуру закупок и выстраивают прозрачную платёжную дисциплину, чтобы расчётные счета оставались в «зелёной зоне» банковского контроля и платформы ЗСК ЦБ РФ.",
+    },
+    {
+        tag: "Защита в ФНС",
+        question: "Можете ли вы помочь, если нам грозит налоговая проверка или допрос?",
+        answer: "Да, налоговый консалтинг и защита при проверках — наше ключевое направление. Мы готовим мотивированные ответы на требования ФНС, сопровождаем руководителя на допросах в налоговой, проверяем поставщиков на разрывы по АСК НДС-2 и легально снижаем риски доначислений.",
     },
     {
         tag: "Работа по всей РФ",
         question: "Работаете ли вы с компаниями и ИП из других регионов России?",
-        answer: "Да, мы сопровождаем бизнес по всей России полностью дистанционно. Обмен первичкой идёт через официальный ЭДО (Диадок, СБИС), база 1С работает в защищённом облаке 24/7, а персональный главбух и налоговый юрист всегда на связи в выделенном чате.",
+        answer: "Да, мы работаем полностью онлайн с ИП и ООО по всей России. Обмен документами идёт через официальный ЭДО (Диадок, СБИС), учёт ведётся в облачной 1С, а оперативная связь с командой бухгалтеров и юристов поддерживается в выделенном чате Telegram.",
     },
 ];
-export function FaqSection() {
+
+interface FaqSectionProps {
+    items?: FaqItem[];
+    withJsonLd?: boolean;
+}
+
+export function FaqSection({
+    items = DEFAULT_FAQ_ITEMS,
+    withJsonLd = true,
+}: FaqSectionProps) {
     const [openIndex, setOpenIndex] = useState<number | null>(0);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
     const toggleFaq = (index: number) => {
-        setOpenIndex((prev) => (prev === index ? null : index));
+        setOpenIndex(openIndex === index ? null : index);
     };
 
     const handleAskQuestion = () => {
@@ -53,7 +67,7 @@ export function FaqSection() {
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: FAQ_ITEMS.map((item) => ({
+        mainEntity: items.map((item) => ({
             "@type": "Question",
             name: item.question,
             acceptedAnswer: {
@@ -62,12 +76,15 @@ export function FaqSection() {
             },
         })),
     };
+
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+            {withJsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+            )}
 
             <section className="relative mb-16 sm:mb-20">
                 <div
@@ -76,24 +93,24 @@ export function FaqSection() {
                 />
 
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-                    {/* Левая колонка (4/12): Заголовок и карточка прямого вопроса эксперту */}
+                    {/* Заголовок + десктопная карточка вопроса (на мобильных карточка вопроса скрыта здесь и выводится после вопросов) */}
                     <div className="lg:sticky lg:top-24 lg:col-span-4">
                         <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
                             Ответы на частые вопросы
                         </span>
                         <h2 className="mb-2.5 text-2xl font-black leading-[1.12] tracking-tight text-[#1e3a8a] sm:text-3xl">
-                            Часто задаваемые вопросы
+                            Частые вопросы предпринимателей
                         </h2>
-                        <p className="mb-5 text-xs leading-[1.35] text-slate-600 sm:text-sm">
-                            Отвечаем на главные вопросы собственников бизнеса о налогах, передаче 1С, проверках ФНС и финансовой ответственности.
+                        <p className="text-xs leading-[1.35] text-slate-600 sm:text-sm lg:mb-5">
+                            Отвечаем на главные вопросы собственников бизнеса о финансовой гарантии, передаче 1С, НДС и защите при проверках.
                         </p>
 
-                        <div className="rounded-[26px] border border-white/95 bg-white/85 p-5 shadow-[0_12px_32px_rgba(30,58,138,0.06),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl">
+                        <div className="hidden rounded-[26px] border border-white/95 bg-white/85 p-5 shadow-[0_12px_32px_rgba(30,58,138,0.06),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:block">
                             <div className="mb-1.5 text-sm font-black leading-tight text-[#1e3a8a]">
                                 Не нашли ответ на свой вопрос?
                             </div>
                             <p className="mb-4 text-xs leading-[1.3] text-slate-500">
-                                Разберём вашу ситуацию по налогам, 1С или требованиям ФНС за 15 минут.
+                                Разберём вашу ситуацию по налогам, 1С или блокировке счёта за 15 минут.
                             </p>
                             <button
                                 type="button"
@@ -105,9 +122,9 @@ export function FaqSection() {
                         </div>
                     </div>
 
-                    {/* Правая колонка (8/12): Плавный интерактивный аккордеон */}
+                    {/* Список вопросов с ответами */}
                     <div className="space-y-3 lg:col-span-8">
-                        {FAQ_ITEMS.map((item, index) => {
+                        {items.map((item, index) => {
                             const isOpen = openIndex === index;
                             return (
                                 <div
@@ -121,7 +138,7 @@ export function FaqSection() {
                                         type="button"
                                         onClick={() => toggleFaq(index)}
                                         aria-expanded={isOpen}
-                                        className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors duration-200 focus:outline-none sm:p-5"
+                                        className="flex w-full items-center justify-between gap-4 p-4 text-left focus:outline-none sm:p-5"
                                     >
                                         <div className="pr-2">
                                             <span className="mb-1.5 inline-block rounded-full bg-[#0070f3]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
@@ -137,13 +154,12 @@ export function FaqSection() {
 
                                         <span
                                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${isOpen
-                                                    ? "bg-[#0070f3] text-white shadow-xs"
+                                                    ? "rotate-180 bg-[#0070f3] text-white shadow-xs"
                                                     : "bg-slate-100 text-[#1e3a8a]"
                                                 }`}
                                         >
                                             <svg
-                                                className={`h-4 w-4 transform transition-transform duration-300 ${isOpen ? "rotate-180" : ""
-                                                    }`}
+                                                className="h-4 w-4"
                                                 fill="none"
                                                 stroke="currentColor"
                                                 viewBox="0 0 24 24"
@@ -151,7 +167,7 @@ export function FaqSection() {
                                                 <path
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
-                                                    strokeWidth="2.5"
+                                                    strokeWidth={2.5}
                                                     d="M19 9l-7 7-7-7"
                                                 />
                                             </svg>
@@ -171,6 +187,23 @@ export function FaqSection() {
                                 </div>
                             );
                         })}
+
+                        {/* Мобильная карточка «Не нашли ответ?» — расположена после списка вопросов */}
+                        <div className="mt-5 rounded-[26px] border border-white/95 bg-white/85 p-5 shadow-[0_12px_32px_rgba(30,58,138,0.06),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:hidden">
+                            <div className="mb-1.5 text-sm font-black leading-tight text-[#1e3a8a]">
+                                Не нашли ответ на свой вопрос?
+                            </div>
+                            <p className="mb-4 text-xs leading-[1.3] text-slate-500">
+                                Разберём вашу ситуацию по налогам, 1С или блокировке счёта за 15 минут.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={handleAskQuestion}
+                                className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#1e3a8a] px-5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(30,58,138,0.18)] transition-all hover:bg-[#0070f3] active:scale-95"
+                            >
+                                Задать свой вопрос
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -178,7 +211,9 @@ export function FaqSection() {
             <ConsultationModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
+                questionMode
             />
         </>
     );
 }
+

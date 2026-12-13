@@ -38,7 +38,9 @@ interface ConsultationModalProps {
     calculatorSummary?: CalculatorSummary;
     radarSummary?: RadarSummary;
     offerSummary?: OfferSummary;
+    questionMode?: boolean;
 }
+
 function getRiskPillStyle(score: number): string {
     if (score < 20) return "bg-emerald-500/15 text-emerald-700 border border-emerald-500/25";
     if (score < 40) return "bg-amber-500/15 text-amber-700 border border-amber-500/25";
@@ -76,16 +78,19 @@ function formatRuPhoneMask(digits: string): string {
 
     return result;
 }
+
 export function ConsultationModal({
     isOpen,
     onClose,
     calculatorSummary,
     radarSummary,
     offerSummary,
+    questionMode = false,
 }: ConsultationModalProps) {
     const [name, setName] = useState("");
     const [phoneDigits, setPhoneDigits] = useState("");
     const [email, setEmail] = useState("");
+    const [questionText, setQuestionText] = useState("");
     const [agreedPrivacy, setAgreedPrivacy] = useState(false);
     const [agreedPersonalData, setAgreedPersonalData] = useState(false);
     const [showCheckboxWarnings, setShowCheckboxWarnings] = useState(false);
@@ -94,6 +99,7 @@ export function ConsultationModal({
 
     const nameInputRef = useRef<HTMLInputElement>(null);
     const phoneInputRef = useRef<HTMLInputElement>(null);
+    const questionInputRef = useRef<HTMLTextAreaElement>(null);
     const consentSectionRef = useRef<HTMLDivElement>(null);
 
     const submitMutation = api.services.submitContactForm.useMutation({
@@ -130,6 +136,7 @@ export function ConsultationModal({
 
     const formattedPhone = formatRuPhoneMask(phoneDigits);
     const isPhoneComplete = phoneDigits.length === 10;
+
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const val = e.target.value;
 
@@ -175,6 +182,13 @@ export function ConsultationModal({
             return;
         }
 
+        const trimmedQuestion = questionText.trim();
+        if (questionMode && trimmedQuestion.length < 5) {
+            setErrorText("Напишите, пожалуйста, ваш вопрос (минимум 5 символов).");
+            questionInputRef.current?.focus();
+            return;
+        }
+
         const trimmedEmail = email.trim();
         if (radarSummary) {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -196,37 +210,42 @@ export function ConsultationModal({
             return;
         }
 
-        const composedMessage = offerSummary
+        const composedMessage = questionMode
             ? [
-                `Заявка по спецпредложению (${offerSummary.badge}):`,
-                `• Акция: ${offerSummary.title}`,
-                `• Условия: ${offerSummary.subtitle}`,
-                "• Включено в предложение:",
-                ...offerSummary.benefits.map((b) => `  - ${b}`),
+                "Вопрос эксперту из раздела FAQ (главная страница):",
+                `• Суть вопроса: ${trimmedQuestion}`,
             ].join("\n")
-            : radarSummary
+            : offerSummary
                 ? [
-                    "Заявка из Экспресс-радара рисков 115-ФЗ (запрос PDF-плана защиты):",
-                    `• Отрасль: ${radarSummary.nicheLabel}`,
-                    `• Индекс риска: ${radarSummary.riskScore}% (${radarSummary.zoneName})`,
-                    `• Сработало триггеров: ${radarSummary.activeTriggersCount} из ${radarSummary.totalParamsCount}`,
-                    `• Email клиента для PDF: ${trimmedEmail}`,
-                    "• Введённые показатели:",
-                    ...radarSummary.details.map((d) => `  - ${d}`),
-                    "• Сформированные рекомендации:",
-                    ...radarSummary.recommendations.map((r) => `  - ${r}`),
+                    `Заявка по спецпредложению (${offerSummary.badge}):`,
+                    `• Акция: ${offerSummary.title}`,
+                    `• Условия: ${offerSummary.subtitle}`,
+                    "• Включено в предложение:",
+                    ...offerSummary.benefits.map((b) => `  - ${b}`),
                 ].join("\n")
-                : calculatorSummary
+                : radarSummary
                     ? [
-                        "Заявка из конфигуратора тарифа (скидка 30% на 1-й месяц):",
-                        `• Форма бизнеса: ${calculatorSummary.entityLabel}`,
-                        `• Налоговый режим: ${calculatorSummary.taxLabel}`,
-                        `• Сотрудников в штате: ${calculatorSummary.employees} чел.`,
-                        `• Документов в месяц: до ${calculatorSummary.operations} шт.`,
-                        `• 1-й месяц (−30%): ${calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽`,
-                        `• Со 2-го месяца: ${calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽ / мес`,
+                        "Заявка из Экспресс-радара рисков 115-ФЗ (запрос PDF-плана защиты):",
+                        `• Отрасль: ${radarSummary.nicheLabel}`,
+                        `• Индекс риска: ${radarSummary.riskScore}% (${radarSummary.zoneName})`,
+                        `• Сработало триггеров: ${radarSummary.activeTriggersCount} из ${radarSummary.totalParamsCount}`,
+                        `• Email клиента для PDF: ${trimmedEmail}`,
+                        "• Введённые показатели:",
+                        ...radarSummary.details.map((d) => `  - ${d}`),
+                        "• Сформированные рекомендации:",
+                        ...radarSummary.recommendations.map((r) => `  - ${r}`),
                     ].join("\n")
-                    : "Заявка на быструю консультацию из шапки сайта";
+                    : calculatorSummary
+                        ? [
+                            "Заявка из конфигуратора тарифа (скидка 30% на 1-й месяц):",
+                            `• Форма бизнеса: ${calculatorSummary.entityLabel}`,
+                            `• Налоговый режим: ${calculatorSummary.taxLabel}`,
+                            `• Сотрудников в штате: ${calculatorSummary.employees} чел.`,
+                            `• Документов в месяц: до ${calculatorSummary.operations} шт.`,
+                            `• 1-й месяц (−30%): ${calculatorSummary.firstMonthPromoPrice.toLocaleString("ru-RU")} ₽`,
+                            `• Со 2-го месяца: ${calculatorSummary.monthlyPrice.toLocaleString("ru-RU")} ₽ / мес`,
+                        ].join("\n")
+                        : "Заявка на быструю консультацию из шапки сайта";
 
         submitMutation.mutate({
             name: trimmedName,
@@ -244,12 +263,14 @@ export function ConsultationModal({
         setName("");
         setPhoneDigits("");
         setEmail("");
+        setQuestionText("");
         setAgreedPrivacy(false);
         setAgreedPersonalData(false);
         setShowCheckboxWarnings(false);
         setErrorText(null);
         onClose();
     };
+
     return (
         <div
             role="dialog"
@@ -259,11 +280,11 @@ export function ConsultationModal({
         >
             <div
                 onClick={handleResetAndClose}
-                className="flex min-h-full items-start justify-center p-3 pt-4 pb-10 sm:items-center sm:p-4"
+                className="flex min-h-full items-center justify-center p-3 py-6 sm:p-4"
             >
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className="relative w-full max-w-md rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7"
+                    className="relative my-auto w-full max-w-md rounded-[32px] border border-white/85 bg-white/95 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7"
                 >
                     <button
                         type="button"
@@ -284,17 +305,24 @@ export function ConsultationModal({
                                 </svg>
                             </div>
                             <h3 className="mb-2 text-2xl font-black tracking-tight text-[#1e3a8a]">
-                                {offerSummary
-                                    ? "Спецпредложение закреплено!"
-                                    : radarSummary
-                                        ? "План защиты сформирован!"
-                                        : calculatorSummary
-                                            ? "Тариф закреплён!"
-                                            : "Заявка принята!"}
+                                {questionMode
+                                    ? "Вопрос передан эксперту!"
+                                    : offerSummary
+                                        ? "Спецпредложение закреплено!"
+                                        : radarSummary
+                                            ? "План защиты сформирован!"
+                                            : calculatorSummary
+                                                ? "Тариф закреплён!"
+                                                : "Заявка принята!"}
                             </h3>
                             <p className="mb-6 text-sm leading-relaxed text-slate-600">
                                 Спасибо, <span className="font-bold text-[#1e3a8a]">{name}</span>.
-                                {radarSummary ? (
+                                {questionMode ? (
+                                    <>
+                                        {" "}Профильный налоговый консультант изучит ваш вопрос и перезвонит по номеру{" "}
+                                        <span className="font-bold text-[#1e3a8a]">{formattedPhone}</span> с готовым решением.
+                                    </>
+                                ) : radarSummary ? (
                                     <>
                                         {" "}Мы отправим PDF-план защиты на{" "}
                                         <span className="font-bold text-[#1e3a8a]">{email}</span>, а налоговый эксперт свяжется с вами по номеру{" "}
@@ -319,37 +347,44 @@ export function ConsultationModal({
                         <>
                             <div className="mb-3.5 pr-8">
                                 <span className="mb-1.5 inline-block rounded-full bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3]">
-                                    {offerSummary
-                                        ? offerSummary.badge
-                                        : radarSummary
-                                            ? "Комплаенс-аудит 115-ФЗ · PDF"
-                                            : calculatorSummary
-                                                ? "Скидка −30% на 1-й месяц"
-                                                : "Экспресс-связь"}
+                                    {questionMode
+                                        ? "Вопрос эксперту"
+                                        : offerSummary
+                                            ? offerSummary.badge
+                                            : radarSummary
+                                                ? "Комплаенс-аудит 115-ФЗ · PDF"
+                                                : calculatorSummary
+                                                    ? "Скидка −30% на 1-й месяц"
+                                                    : "Экспресс-связь"}
                                 </span>
                                 <h2
                                     id="consultation-modal-title"
                                     className="mb-1 text-2xl font-black leading-none tracking-tight text-[#1e3a8a]"
                                 >
-                                    {offerSummary
-                                        ? offerSummary.modalTitle
-                                        : radarSummary
-                                            ? "Получить план защиты счёта"
-                                            : calculatorSummary
-                                                ? "Закрепление тарифа"
-                                                : "Запись на консультацию"}
+                                    {questionMode
+                                        ? "Задать вопрос эксперту"
+                                        : offerSummary
+                                            ? offerSummary.modalTitle
+                                            : radarSummary
+                                                ? "Получить план защиты счёта"
+                                                : calculatorSummary
+                                                    ? "Закрепление тарифа"
+                                                    : "Запись на консультацию"}
                                 </h2>
                                 <p className="text-xs leading-[1.25] text-slate-500">
-                                    {offerSummary
-                                        ? "Оставьте имя и телефон — закрепим условия акции за вашей компанией и согласуем старт."
-                                        : radarSummary
-                                            ? "Укажите телефон и почту — направим персональный PDF-чек-лист для вашей отрасли и разберём риски."
-                                            : calculatorSummary
-                                                ? "Оставьте контакты — закрепим условия расчёта и проведём бесплатный экспресс-аудит 1С."
-                                                : "Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу."}
+                                    {questionMode
+                                        ? "Опишите задачу или вопрос по налогам, 1С или проверке ФНС — профильный эксперт подготовит ответ и перезвонит."
+                                        : offerSummary
+                                            ? "Оставьте имя и телефон — закрепим условия акции за вашей компанией и согласуем старт."
+                                            : radarSummary
+                                                ? "Укажите телефон и почту — направим персональный PDF-чек-лист для вашей отрасли и разберём риски."
+                                                : calculatorSummary
+                                                    ? "Оставьте контакты — закрепим условия расчёта и проведём бесплатный экспресс-аудит 1С."
+                                                    : "Оставьте контакты — эксперт перезвонит в течение 15 минут и разберет вашу задачу."}
                                 </p>
                             </div>
-                            {offerSummary && (
+
+                            {offerSummary && !questionMode && (
                                 <div className="mb-3.5 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
                                     <div className="mb-1 font-black leading-snug text-[#1e3a8a]">
                                         {offerSummary.title}
@@ -368,7 +403,7 @@ export function ConsultationModal({
                                 </div>
                             )}
 
-                            {radarSummary && !offerSummary && (
+                            {radarSummary && !offerSummary && !questionMode && (
                                 <div className="mb-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs">
                                     <div className="mb-1 flex items-center justify-between gap-2">
                                         <span className="font-black text-[#1e3a8a]">
@@ -396,7 +431,7 @@ export function ConsultationModal({
                                 </div>
                             )}
 
-                            {calculatorSummary && !radarSummary && !offerSummary && (
+                            {calculatorSummary && !radarSummary && !offerSummary && !questionMode && (
                                 <div className="mb-3.5 rounded-2xl border border-[#0070f3]/20 bg-slate-50/90 p-3.5 text-xs">
                                     <div className="mb-1.5 flex items-center justify-between gap-2">
                                         <span className="font-black text-[#1e3a8a]">
@@ -422,6 +457,7 @@ export function ConsultationModal({
                                     </div>
                                 </div>
                             )}
+
                             <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
                                 <div>
                                     <label
@@ -481,7 +517,31 @@ export function ConsultationModal({
                                     </div>
                                 </div>
 
-                                {radarSummary && (
+                                {questionMode && (
+                                    <div>
+                                        <label
+                                            htmlFor="consult-question"
+                                            className="mb-1 block text-xs font-bold text-[#1e3a8a]"
+                                        >
+                                            Ваш вопрос
+                                        </label>
+                                        <textarea
+                                            ref={questionInputRef}
+                                            id="consult-question"
+                                            name="question"
+                                            rows={3}
+                                            placeholder="Например: как перейти на УСН с НДС 5% или разблокировать счёт по 115-ФЗ?"
+                                            value={questionText}
+                                            onChange={(e) => {
+                                                setQuestionText(e.target.value);
+                                                setErrorText(null);
+                                            }}
+                                            className="w-full resize-none rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 py-2.5 text-[16px] font-medium leading-snug text-[#0f172a] placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#0070f3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0070f3]/10 sm:text-sm"
+                                        />
+                                    </div>
+                                )}
+
+                                {radarSummary && !questionMode && (
                                     <div>
                                         <label
                                             htmlFor="consult-email"
@@ -504,6 +564,7 @@ export function ConsultationModal({
                                         />
                                     </div>
                                 )}
+
                                 <div ref={consentSectionRef} className="space-y-1 pt-0.5">
                                     <div
                                         className={`rounded-xl px-2 py-1 transition-colors ${showCheckboxWarnings && !agreedPrivacy
@@ -599,13 +660,15 @@ export function ConsultationModal({
                                 >
                                     {submitMutation.isPending
                                         ? "Отправляем..."
-                                        : offerSummary
-                                            ? offerSummary.submitLabel
-                                            : radarSummary
-                                                ? "Получить PDF-план защиты"
-                                                : calculatorSummary
-                                                    ? "Закрепить тариф со скидкой 30%"
-                                                    : "Отправить"}
+                                        : questionMode
+                                            ? "Отправить вопрос"
+                                            : offerSummary
+                                                ? offerSummary.submitLabel
+                                                : radarSummary
+                                                    ? "Получить PDF-план защиты"
+                                                    : calculatorSummary
+                                                        ? "Закрепить тариф со скидкой 30%"
+                                                        : "Отправить"}
                                 </button>
                             </form>
                         </>
@@ -615,3 +678,4 @@ export function ConsultationModal({
         </div>
     );
 }
+
