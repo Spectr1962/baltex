@@ -236,7 +236,7 @@ export function ServicePriceCalculator() {
 
     return (
         <>
-            <section className="relative mb-14 sm:mb-20">
+            <section className="relative mb-14 overflow-x-clip sm:mb-20">
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-10 -left-16 -z-10 h-72 w-72 rounded-full bg-[#0070f3]/12 blur-3xl sm:h-96 sm:w-96"
@@ -268,7 +268,7 @@ export function ServicePriceCalculator() {
 
                 <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
                     <div className="sticky top-20 z-30 lg:static lg:z-10 lg:col-span-5 lg:flex">
-                        <div className="relative -mx-[3px] flex w-[calc(100%+6px)] flex-col justify-between rounded-[28px] border border-slate-200/80 bg-white p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08)] lg:mx-0 lg:w-full lg:rounded-[32px] lg:p-7">
+                        <div className="relative flex w-full flex-col justify-between rounded-[28px] border border-slate-200/80 bg-white p-4 shadow-[0_18px_45px_rgba(30,58,138,0.08)] lg:rounded-[32px] lg:p-7">
                             <div className="mb-1 flex items-center justify-between gap-2">
                                 <span className="shrink-0 rounded-full border border-[#0070f3]/20 bg-[#0070f3]/10 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0070f3] sm:text-[11px]">
                                     {currentOffice.badge}

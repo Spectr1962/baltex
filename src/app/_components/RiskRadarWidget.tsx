@@ -40,7 +40,6 @@ interface NicheConfig {
 
 interface RiskZone {
     name: string;
-    shortScaleLabel: string;
     textColor: string;
     barColor: string;
     badgeBg: string;
@@ -330,12 +329,10 @@ const NICHES: NicheConfig[] = [
         ],
     },
 ];
-
 function getRiskZone(score: number): RiskZone {
     if (score < 20) {
         return {
             name: "Минимальная степень риска",
-            shortScaleLabel: "Минимум",
             textColor: "text-emerald-600",
             barColor: "bg-emerald-500",
             badgeBg: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
@@ -347,7 +344,6 @@ function getRiskZone(score: number): RiskZone {
     if (score < 40) {
         return {
             name: "Умеренная степень риска",
-            shortScaleLabel: "Умеренный",
             textColor: "text-amber-500",
             barColor: "bg-amber-400",
             badgeBg: "bg-amber-500/10 text-amber-700 border-amber-500/20",
@@ -359,7 +355,6 @@ function getRiskZone(score: number): RiskZone {
     if (score < 60) {
         return {
             name: "Повышенная степень риска",
-            shortScaleLabel: "Повышенный",
             textColor: "text-orange-600",
             barColor: "bg-orange-500",
             badgeBg: "bg-orange-500/10 text-orange-700 border-orange-500/20",
@@ -371,7 +366,6 @@ function getRiskZone(score: number): RiskZone {
     if (score < 80) {
         return {
             name: "Высокая степень риска",
-            shortScaleLabel: "Высокий",
             textColor: "text-red-600",
             barColor: "bg-red-600",
             badgeBg: "bg-red-500/10 text-red-700 border-red-500/20",
@@ -382,7 +376,6 @@ function getRiskZone(score: number): RiskZone {
     }
     return {
         name: "Критическая степень риска",
-        shortScaleLabel: "Критический",
         textColor: "text-rose-900",
         barColor: "bg-rose-900",
         badgeBg: "bg-rose-900/10 text-rose-900 border-rose-900/25",
@@ -466,7 +459,7 @@ export function RiskRadarWidget() {
     const zone = getRiskZone(riskScore);
     return (
         <>
-            <section className="relative mb-14 sm:mb-20">
+            <section className="relative mb-14 overflow-x-clip sm:mb-20">
                 <div className="mb-5 flex flex-col justify-between gap-2 border-b border-slate-200/70 pb-4 sm:mb-6 lg:flex-row lg:items-end">
                     <div>
                         <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
@@ -490,7 +483,7 @@ export function RiskRadarWidget() {
                                 key={niche.id}
                                 type="button"
                                 onClick={() => setSelectedNicheId(niche.id)}
-                                className={`rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${selected
+                                className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all sm:px-4 sm:text-sm ${selected
                                         ? "bg-[#1e3a8a] text-white shadow-[0_8px_20px_rgba(30,58,138,0.22)]"
                                         : "border border-white/90 bg-white/75 text-slate-600 shadow-2xs backdrop-blur-xl hover:bg-white hover:text-[#1e3a8a]"
                                     }`}
@@ -510,7 +503,7 @@ export function RiskRadarWidget() {
                                 return (
                                     <div
                                         key={param.id}
-                                        className={`rounded-[24px] border p-5 backdrop-blur-xl transition-all ${isActive
+                                        className={`rounded-[24px] border p-4 backdrop-blur-xl transition-all sm:p-5 ${isActive
                                                 ? "border-[#0070f3]/45 bg-white/95 shadow-[0_10px_28px_rgba(0,112,243,0.1)]"
                                                 : "border-white/90 bg-white/75 shadow-[0_6px_20px_rgba(30,58,138,0.04)]"
                                             }`}
@@ -576,7 +569,7 @@ export function RiskRadarWidget() {
                                             [param.id]: !checked,
                                         }))
                                     }
-                                    className={`flex w-full items-center justify-between gap-4 rounded-[24px] border p-5 text-left backdrop-blur-xl transition-all ${checked
+                                    className={`flex w-full items-center justify-between gap-4 rounded-[24px] border p-4 text-left backdrop-blur-xl transition-all sm:p-5 ${checked
                                             ? "border-[#0070f3]/45 bg-white/95 shadow-[0_10px_28px_rgba(0,112,243,0.1)]"
                                             : "border-white/90 bg-white/75 shadow-[0_6px_20px_rgba(30,58,138,0.04)] hover:bg-white/90"
                                         }`}
@@ -605,7 +598,7 @@ export function RiskRadarWidget() {
                     </div>
                     <div className="lg:sticky lg:top-24 lg:col-span-5">
                         <div
-                            className={`rounded-[32px] border ${zone.borderColor} bg-white/90 p-6 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7`}
+                            className={`rounded-[32px] border ${zone.borderColor} bg-white/90 p-5 shadow-[0_18px_45px_rgba(30,58,138,0.08),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7`}
                         >
                             <div className="mb-2 flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -638,12 +631,9 @@ export function RiskRadarWidget() {
                                         style={{ width: `${riskScore}%` }}
                                     />
                                 </div>
-                                <div className="mt-1.5 flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                                    <span className="text-emerald-600">Минимум</span>
-                                    <span className="text-amber-500">Умеренный</span>
-                                    <span className="text-orange-600">Повышенный</span>
-                                    <span className="text-red-600">Высокий</span>
-                                    <span className="text-rose-900">Критический</span>
+                                <div className="mt-1.5 flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    <span>min</span>
+                                    <span>max</span>
                                 </div>
                             </div>
 
