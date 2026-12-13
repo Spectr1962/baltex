@@ -22,6 +22,10 @@ interface SpecialOffer {
     ctaLabel: string;
     modalSummary: CalculatorSummary;
 }
+
+const SLIDE_DURATION_MS = 5500;
+const TICK_MS = 75;
+
 const SPECIAL_OFFERS: SpecialOffer[] = [
     {
         id: "audit_1c_free",
@@ -90,6 +94,7 @@ const SPECIAL_OFFERS: SpecialOffer[] = [
         },
     },
 ];
+
 interface KnowledgeAndOffersSectionProps {
     posts: KnowledgePostItem[];
 }
@@ -99,6 +104,7 @@ export function KnowledgeAndOffersSection({
 }: KnowledgeAndOffersSectionProps) {
     const [activeCategory, setActiveCategory] = useState<string>("ALL");
     const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
+    const [progress, setProgress] = useState<number>(0);
     const [isPaused, setIsPaused] = useState<boolean>(false);
     const [selectedOffer, setSelectedOffer] = useState<SpecialOffer | null>(null);
     const touchStartXRef = useRef<number | null>(null);
@@ -116,11 +122,28 @@ export function KnowledgeAndOffersSection({
             .slice(0, 4);
     }, [posts, activeCategory]);
 
+    const goToOffer = (idx: number) => {
+        const normalized =
+            ((idx % SPECIAL_OFFERS.length) + SPECIAL_OFFERS.length) %
+            SPECIAL_OFFERS.length;
+        setActiveOfferIndex(normalized);
+        setProgress(0);
+    };
+
     useEffect(() => {
         if (isPaused || selectedOffer !== null) return;
+        const step = (TICK_MS / SLIDE_DURATION_MS) * 100;
         const timer = setInterval(() => {
-            setActiveOfferIndex((prev) => (prev + 1) % SPECIAL_OFFERS.length);
-        }, 5500);
+            setProgress((prev) => {
+                if (prev + step >= 100) {
+                    setActiveOfferIndex(
+                        (curr) => (curr + 1) % SPECIAL_OFFERS.length
+                    );
+                    return 0;
+                }
+                return prev + step;
+            });
+        }, TICK_MS);
         return () => clearInterval(timer);
     }, [isPaused, selectedOffer]);
 
@@ -144,15 +167,14 @@ export function KnowledgeAndOffersSection({
         const diff = touchStartXRef.current - endX;
         if (Math.abs(diff) > 40) {
             if (diff > 0) {
-                setActiveOfferIndex((prev) => (prev + 1) % SPECIAL_OFFERS.length);
+                goToOffer(activeOfferIndex + 1);
             } else {
-                setActiveOfferIndex(
-                    (prev) => (prev - 1 + SPECIAL_OFFERS.length) % SPECIAL_OFFERS.length
-                );
+                goToOffer(activeOfferIndex - 1);
             }
         }
         touchStartXRef.current = null;
     };
+
     return (
         <>
             <section className="relative mb-20">
@@ -187,20 +209,22 @@ export function KnowledgeAndOffersSection({
                         onTouchEnd={handleTouchEnd}
                         className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]"
                     >
-                        <div className="mb-3 flex items-start justify-between gap-3">
-                            <div>
-                                <span className="mb-2 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                                    {activeOffer.badge}
-                                </span>
-                                <h3 className="text-lg font-black leading-snug tracking-tight text-white">
-                                    {activeOffer.title}
-                                </h3>
-                            </div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                            <span className="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                {activeOffer.badge}
+                            </span>
+                        </div>
+
+                        <h3 className="mb-3 text-lg font-black leading-snug tracking-tight text-white">
+                            {activeOffer.title}
+                        </h3>
+
+                        <div className="mb-3 flex justify-center">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={activeOffer.iconSrc}
                                 alt=""
-                                className="h-14 w-14 shrink-0 rounded-2xl object-contain drop-shadow-md"
+                                className="h-28 w-28 object-contain drop-shadow-lg"
                             />
                         </div>
 
@@ -222,24 +246,35 @@ export function KnowledgeAndOffersSection({
                         <button
                             type="button"
                             onClick={() => handleOpenOffer(activeOffer)}
-                            className="mb-3.5 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
+                            className="mb-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-5 text-xs font-black text-[#1e3a8a] shadow-sm transition-all active:scale-95"
                         >
                             {activeOffer.ctaLabel}
                         </button>
 
-                        <div className="flex items-center justify-center gap-2 pt-0.5">
-                            {SPECIAL_OFFERS.map((item, idx) => (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    aria-label={`Акция ${idx + 1}`}
-                                    onClick={() => setActiveOfferIndex(idx)}
-                                    className={`h-1.5 rounded-full transition-all ${idx === activeOfferIndex
-                                            ? "w-6 bg-white"
-                                            : "w-1.5 bg-white/40"
-                                        }`}
-                                />
-                            ))}
+                        {/* Анимированная длинная пилюля прогресса как в верхних слайдерах */}
+                        <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                            {SPECIAL_OFFERS.map((item, idx) => {
+                                const isSelected = idx === activeOfferIndex;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        aria-label={`Акция ${idx + 1}`}
+                                        onClick={() => goToOffer(idx)}
+                                        className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${isSelected
+                                                ? "w-8 bg-white/30"
+                                                : "w-2 bg-white/35"
+                                            }`}
+                                    >
+                                        {isSelected && (
+                                            <span
+                                                className="absolute inset-y-0 left-0 rounded-full bg-white transition-[width] duration-75 ease-linear"
+                                                style={{ width: `${progress}%` }}
+                                            />
+                                        )}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
@@ -294,7 +329,8 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
                 </div>
-                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg): Горизонтальный зацикленный динамичный слайдер слева + выделенная панель статей справа */}
+
+                {/* ДЕСКТОПНАЯ ВЕРСИЯ (>= lg) */}
                 <div className="hidden lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-7">
                     <div
                         onMouseEnter={() => setIsPaused(true)}
@@ -317,44 +353,49 @@ export function KnowledgeAndOffersSection({
                                 {SPECIAL_OFFERS.map((offer) => (
                                     <div
                                         key={offer.id}
-                                        className="w-full shrink-0 pr-1"
+                                        className="flex w-full shrink-0 flex-col justify-between pr-1"
                                     >
-                                        <div className="mb-4 flex items-start justify-between gap-3">
-                                            <div>
-                                                <span className="mb-2.5 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
-                                                    {offer.badge}
-                                                </span>
-                                                <h3 className="text-xl font-black leading-snug tracking-tight text-white">
-                                                    {offer.title}
-                                                </h3>
+                                        <div>
+                                            <span className="mb-2.5 inline-block rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                                {offer.badge}
+                                            </span>
+
+                                            {/* Заголовок над 3D-иконкой */}
+                                            <h3 className="mb-3 text-xl font-black leading-snug tracking-tight text-white">
+                                                {offer.title}
+                                            </h3>
+
+                                            {/* Крупная 3D-иконка строго по центру */}
+                                            <div className="my-2 flex justify-center">
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={offer.iconSrc}
+                                                    alt=""
+                                                    className="h-36 w-36 object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.35)] transition-transform duration-500 hover:scale-105"
+                                                />
                                             </div>
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img
-                                                src={offer.iconSrc}
-                                                alt=""
-                                                className="h-20 w-20 shrink-0 rounded-2xl object-contain drop-shadow-lg transition-transform duration-500 hover:scale-105"
-                                            />
+
+                                            {/* Описание и тезисные пункты ниже иконки */}
+                                            <p className="mb-3.5 text-xs leading-relaxed text-blue-100/95">
+                                                {offer.description}
+                                            </p>
+
+                                            <ul className="mb-5 space-y-2 text-xs text-white">
+                                                {offer.bullets.map((bullet) => (
+                                                    <li
+                                                        key={bullet}
+                                                        className="flex items-start gap-2.5 rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-xs"
+                                                    >
+                                                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
+                                                            ✓
+                                                        </span>
+                                                        <span className="font-semibold">
+                                                            {bullet}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
                                         </div>
-
-                                        <p className="mb-4 text-xs leading-relaxed text-blue-100/95">
-                                            {offer.description}
-                                        </p>
-
-                                        <ul className="mb-6 space-y-2 text-xs text-white">
-                                            {offer.bullets.map((bullet) => (
-                                                <li
-                                                    key={bullet}
-                                                    className="flex items-start gap-2.5 rounded-xl bg-white/10 px-3.5 py-2 backdrop-blur-xs"
-                                                >
-                                                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
-                                                        ✓
-                                                    </span>
-                                                    <span className="font-semibold">
-                                                        {bullet}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
 
                                         <button
                                             type="button"
@@ -368,53 +409,33 @@ export function KnowledgeAndOffersSection({
                             </div>
                         </div>
 
-                        {/* Нижняя панель навигации: точки + зацикленные кнопки влево/вправо */}
-                        <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4">
-                            <div className="flex items-center gap-2">
-                                {SPECIAL_OFFERS.map((item, idx) => (
+                        {/* Эргономичная нижняя панель без стрелок: центрированная длинная прогресс-пилюля */}
+                        <div className="mt-5 flex items-center justify-center gap-2 border-t border-white/15 pt-4">
+                            {SPECIAL_OFFERS.map((item, idx) => {
+                                const isSelected = idx === activeOfferIndex;
+                                return (
                                     <button
                                         key={item.id}
                                         type="button"
                                         aria-label={`Акция ${idx + 1}`}
-                                        onClick={() => setActiveOfferIndex(idx)}
-                                        className={`h-2 rounded-full transition-all ${idx === activeOfferIndex
-                                                ? "w-7 bg-white"
-                                                : "w-2 bg-white/40 hover:bg-white/65"
+                                        onClick={() => goToOffer(idx)}
+                                        className={`relative h-2 overflow-hidden rounded-full transition-all duration-300 ${isSelected
+                                                ? "w-10 bg-white/30"
+                                                : "w-2 bg-white/35 hover:bg-white/60"
                                             }`}
-                                    />
-                                ))}
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    aria-label="Предыдущая акция"
-                                    onClick={() =>
-                                        setActiveOfferIndex(
-                                            (prev) =>
-                                                (prev - 1 + SPECIAL_OFFERS.length) %
-                                                SPECIAL_OFFERS.length
-                                        )
-                                    }
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white transition-colors hover:bg-white/25 active:scale-95"
-                                >
-                                    ←
-                                </button>
-                                <button
-                                    type="button"
-                                    aria-label="Следующая акция"
-                                    onClick={() =>
-                                        setActiveOfferIndex(
-                                            (prev) => (prev + 1) % SPECIAL_OFFERS.length
-                                        )
-                                    }
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white transition-colors hover:bg-white/25 active:scale-95"
-                                >
-                                    ➔
-                                </button>
-                            </div>
+                                    >
+                                        {isSelected && (
+                                            <span
+                                                className="absolute inset-y-0 left-0 rounded-full bg-white transition-[width] duration-75 ease-linear"
+                                                style={{ width: `${progress}%` }}
+                                            />
+                                        )}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
+
                     <div className="flex flex-col justify-between rounded-[32px] border border-white/95 bg-white/70 p-6 shadow-[0_18px_45px_rgba(30,58,138,0.07),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl lg:col-span-7">
                         <div>
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3.5">
@@ -494,6 +515,7 @@ export function KnowledgeAndOffersSection({
                     </div>
                 </div>
             </section>
+
             <ConsultationModal
                 isOpen={selectedOffer !== null}
                 onClose={() => setSelectedOffer(null)}
@@ -502,3 +524,4 @@ export function KnowledgeAndOffersSection({
         </>
     );
 }
+
