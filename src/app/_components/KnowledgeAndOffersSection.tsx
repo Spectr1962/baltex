@@ -135,9 +135,8 @@ export function KnowledgeAndOffersSection({
                     </Link>
                 </div>
 
-                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): 1) Слайдер спецпредложений на всю ширину + 2) Статьи с пилюлями снизу */}
+                {/* МОБИЛЬНАЯ ВЕРСИЯ (< lg): 1) Слайдер спецпредложений на всю ширину + 2) Статьи с пилюлями снизу без фоновой плашки */}
                 <div className="space-y-6 lg:hidden">
-                    {/* Полноширинный слайдер 3 спецпредложений */}
                     <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-6 text-white shadow-[0_18px_42px_rgba(30,58,138,0.22)]">
                         <div
                             aria-hidden="true"
@@ -216,15 +215,14 @@ export function KnowledgeAndOffersSection({
                         </div>
                     </div>
 
-                    {/* Нижний блок мобильной версии: пилюли рубрик и полноширинные карточки статей */}
-                    <div className="rounded-[28px] border border-white/95 bg-white/75 p-4 shadow-[0_14px_36px_rgba(30,58,138,0.06)] backdrop-blur-2xl">
-                        <div className="mb-3 flex flex-wrap gap-1.5">
+                    <div>
+                        <div className="mb-3.5 flex flex-wrap gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => setActiveCategory("ALL")}
                                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${activeCategory === "ALL"
-                                        ? "bg-[#1e3a8a] text-white shadow-2xs"
-                                        : "border border-slate-200/80 bg-white/90 text-slate-600"
+                                        ? "bg-[#1e3a8a] text-white shadow-xs"
+                                        : "border border-white/90 bg-white/85 text-slate-600 shadow-2xs backdrop-blur-xl"
                                     }`}
                             >
                                 Все темы
@@ -235,8 +233,8 @@ export function KnowledgeAndOffersSection({
                                     type="button"
                                     onClick={() => setActiveCategory(cat)}
                                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${activeCategory === cat
-                                            ? "bg-[#1e3a8a] text-white shadow-2xs"
-                                            : "border border-slate-200/80 bg-white/90 text-slate-600"
+                                            ? "bg-[#1e3a8a] text-white shadow-xs"
+                                            : "border border-white/90 bg-white/85 text-slate-600 shadow-2xs backdrop-blur-xl"
                                         }`}
                                 >
                                     {cat}
@@ -249,7 +247,7 @@ export function KnowledgeAndOffersSection({
                                 <Link
                                     key={post.slug}
                                     href={`/blog/${post.slug}`}
-                                    className="block rounded-[22px] border border-slate-200/75 bg-white/95 p-4 shadow-[0_6px_18px_rgba(30,58,138,0.04)] active:scale-[0.99]"
+                                    className="block rounded-[24px] border border-white/90 bg-white/85 p-5 shadow-[0_10px_28px_rgba(30,58,138,0.05),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-xl active:scale-[0.99]"
                                 >
                                     <span className="mb-2 inline-block rounded-full bg-[#1e3a8a]/8 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
                                         {post.categoryLabel}
