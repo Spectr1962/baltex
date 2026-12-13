@@ -113,11 +113,12 @@ export function KnowledgeAndOffersSection({
 }: KnowledgeAndOffersSectionProps) {
     const [activeCategory, setActiveCategory] = useState<string>("ALL");
     const [activeOfferIndex, setActiveOfferIndex] = useState<number>(0);
-    const [progress, setProgress] = useState<number>(0);
     const [isPaused, setIsPaused] = useState<boolean>(false);
     const [selectedOffer, setSelectedOffer] = useState<SpecialOffer | null>(null);
     const touchStartXRef = useRef<number | null>(null);
     const elapsedRef = useRef<number>(0);
+    const mobileBarRef = useRef<HTMLSpanElement>(null);
+    const desktopBarRef = useRef<HTMLSpanElement>(null);
 
     const knowledgePosts = useMemo(() => {
         return posts.filter(
@@ -138,12 +139,23 @@ export function KnowledgeAndOffersSection({
             .slice(0, 4);
     }, [knowledgePosts, activeCategory]);
 
+    const syncBars = (ratio: number) => {
+        const clamped = Math.min(1, Math.max(0, ratio));
+        const transformValue = `scaleX(${clamped})`;
+        if (mobileBarRef.current) {
+            mobileBarRef.current.style.transform = transformValue;
+        }
+        if (desktopBarRef.current) {
+            desktopBarRef.current.style.transform = transformValue;
+        }
+    };
+
     const goToOffer = (idx: number) => {
         const normalized =
             ((idx % SPECIAL_OFFERS.length) + SPECIAL_OFFERS.length) %
             SPECIAL_OFFERS.length;
         elapsedRef.current = 0;
-        setProgress(0);
+        syncBars(0);
         setActiveOfferIndex(normalized);
     };
 
@@ -159,10 +171,10 @@ export function KnowledgeAndOffersSection({
 
             if (elapsedRef.current >= SLIDE_DURATION_MS) {
                 elapsedRef.current = 0;
-                setProgress(0);
+                syncBars(0);
                 setActiveOfferIndex((curr) => (curr + 1) % SPECIAL_OFFERS.length);
             } else {
-                setProgress((elapsedRef.current / SLIDE_DURATION_MS) * 100);
+                syncBars(elapsedRef.current / SLIDE_DURATION_MS);
             }
 
             rafId = requestAnimationFrame(tick);
@@ -202,6 +214,13 @@ export function KnowledgeAndOffersSection({
     return (
         <>
             <section className="relative mb-14 sm:mb-16">
+                <div aria-hidden="true" className="hidden">
+                    {SPECIAL_OFFERS.map((o) => (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img key={o.id} src={o.iconSrc} alt="" decoding="async" />
+                    ))}
+                </div>
+
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-10 right-0 -z-10 h-72 w-72 rounded-full bg-[#0070f3]/10 blur-3xl sm:h-96 sm:w-96"
@@ -239,16 +258,17 @@ export function KnowledgeAndOffersSection({
                             </span>
                         </div>
 
-                        <h3 className="mb-2 text-lg font-black leading-[1.15] tracking-tight text-white">
+                        <h3 className="mb-1 text-lg font-black leading-[1.15] tracking-tight text-white">
                             {activeOffer.title}
                         </h3>
 
-                        <div className="my-1.5 flex justify-center">
+                        <div className="my-1 flex justify-center">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={activeOffer.iconSrc}
                                 alt=""
-                                className="h-36 w-36 object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.35)]"
+                                decoding="async"
+                                className="h-64 w-64 max-w-full object-contain"
                             />
                         </div>
 
@@ -291,10 +311,9 @@ export function KnowledgeAndOffersSection({
                                     >
                                         {isSelected && (
                                             <span
+                                                ref={mobileBarRef}
                                                 className="absolute inset-0 origin-left rounded-full bg-white will-change-transform"
-                                                style={{
-                                                    transform: `scaleX(${Math.min(1, Math.max(0, progress / 100))})`,
-                                                }}
+                                                style={{ transform: "scaleX(0)" }}
                                             />
                                         )}
                                     </button>
@@ -361,16 +380,11 @@ export function KnowledgeAndOffersSection({
                         onMouseLeave={() => setIsPaused(false)}
                         className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1e3a8a] via-[#1d4ed8] to-[#0070f3] p-5 text-white shadow-[0_12px_30px_rgba(30,58,138,0.16)] lg:col-span-5"
                     >
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-white/15 blur-2xl"
-                        />
-
                         <div className="flex-1 overflow-hidden">
                             <div
-                                className="flex h-full transition-transform duration-500 ease-out"
+                                className="flex h-full transition-transform duration-500 ease-out will-change-transform"
                                 style={{
-                                    transform: `translateX(-${activeOfferIndex * 100}%)`,
+                                    transform: `translate3d(-${activeOfferIndex * 100}%, 0, 0)`,
                                 }}
                             >
                                 {SPECIAL_OFFERS.map((offer) => (
@@ -379,7 +393,7 @@ export function KnowledgeAndOffersSection({
                                         className="flex h-full w-full shrink-0 flex-col justify-between pr-1"
                                     >
                                         <div>
-                                            <span className="mb-1.5 inline-block rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                                            <span className="mb-1.5 inline-block rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                                 {offer.badge}
                                             </span>
 
@@ -388,12 +402,13 @@ export function KnowledgeAndOffersSection({
                                             </h3>
                                         </div>
 
-                                        <div className="my-auto flex items-center justify-center py-1.5">
+                                        <div className="my-auto flex items-center justify-center py-1">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={offer.iconSrc}
                                                 alt=""
-                                                className="h-36 w-36 object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.32)] transition-transform duration-500 hover:scale-105"
+                                                decoding="async"
+                                                className="h-72 w-72 object-contain transition-transform duration-300 hover:scale-105"
                                             />
                                         </div>
 
@@ -406,7 +421,7 @@ export function KnowledgeAndOffersSection({
                                                 {offer.bullets.map((bullet) => (
                                                     <li
                                                         key={bullet}
-                                                        className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 backdrop-blur-xs"
+                                                        className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5"
                                                     >
                                                         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1e3a8a]">
                                                             ✓
@@ -447,10 +462,9 @@ export function KnowledgeAndOffersSection({
                                     >
                                         {isSelected && (
                                             <span
+                                                ref={desktopBarRef}
                                                 className="absolute inset-0 origin-left rounded-full bg-white will-change-transform"
-                                                style={{
-                                                    transform: `scaleX(${Math.min(1, Math.max(0, progress / 100))})`,
-                                                }}
+                                                style={{ transform: "scaleX(0)" }}
                                             />
                                         )}
                                     </button>
