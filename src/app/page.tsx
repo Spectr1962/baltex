@@ -16,6 +16,7 @@ import { TaskCardsSlider } from "~/app/_components/TaskCardsSlider";
 import { IndustryCardsSlider } from "~/app/_components/IndustryCardsSlider";
 import { RiskRadarWidget } from "./_components/RiskRadarWidget";
 import { KnowledgeAndOffersSection } from "./_components/KnowledgeAndOffersSection";
+import { FaqSection } from "./_components/FaqSection";
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -369,26 +370,7 @@ export default async function HomePage() {
           <KnowledgeAndOffersSection posts={latestPosts} />
 
           {/* 6. ЧАСТЫЕ ВОПРОСЫ (FAQ) */}
-          <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
-            <h2 className="mb-6 text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
-              Частые вопросы предпринимателей
-            </h2>
-            <div className="space-y-4">
-              {HOME_FAQS.map((faq) => (
-                <div
-                  key={faq.question}
-                  className="rounded-2xl border border-slate-100 bg-slate-50/60 p-5"
-                >
-                  <h3 className="mb-2 text-sm font-black text-[#1e3a8a] sm:text-base">
-                    {faq.question}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+          <FaqSection />
 
           {/* 7. ФОРМА ЗАЯВКИ */}
           <section>
