@@ -236,7 +236,7 @@ export function ServicePriceCalculator() {
 
     return (
         <>
-            <section className="relative mb-14 overflow-x-clip sm:mb-20">
+            <section className="relative mb-14 sm:mb-20">
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-10 -left-16 -z-10 h-72 w-72 rounded-full bg-[#0070f3]/12 blur-3xl sm:h-96 sm:w-96"
