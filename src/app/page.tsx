@@ -15,6 +15,7 @@ import { ClientReviewsSection } from "~/app/_components/ClientReviewsSection";
 import { TaskCardsSlider } from "~/app/_components/TaskCardsSlider";
 import { IndustryCardsSlider } from "~/app/_components/IndustryCardsSlider";
 import { RiskRadarWidget } from "./_components/RiskRadarWidget";
+import { KnowledgeAndOffersSection } from "./_components/KnowledgeAndOffersSection";
 
 export const metadata: Metadata = {
   title: "БАЛТЭКС — Онлайн-бухгалтерия и налоговая безопасность бизнеса по всей России",
@@ -365,49 +366,7 @@ export default async function HomePage() {
           <ClientReviewsSection />
 
           {/* 5. АКТУАЛЬНЫЕ СТАТЬИ, НОВОСТИ 2026 И АКЦИИ */}
-          <section className="mb-20">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#0070f3]">
-                  База знаний и спецпредложения
-                </span>
-                <h2 className="text-2xl font-black tracking-tight text-[#1e3a8a] sm:text-4xl">
-                  Полезные разборы и акции агентства
-                </h2>
-              </div>
-              <Link
-                href="/blog"
-                className="text-sm font-bold text-[#0070f3] hover:text-[#1e3a8a]"
-              >
-                Все статьи и акции ➔
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {latestPosts.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/blog/${post.slug}`}
-                  className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all hover:border-[#0070f3]/40 hover:shadow-md"
-                >
-                  <div>
-                    <span className="mb-3 inline-block rounded-full bg-[#1e3a8a]/8 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1e3a8a]">
-                      {post.categoryLabel}
-                    </span>
-                    <h3 className="mb-2.5 text-base font-black leading-snug text-[#1e3a8a] group-hover:text-[#0070f3]">
-                      {post.title}
-                    </h3>
-                    <p className="mb-4 line-clamp-3 text-xs leading-snug text-slate-600">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-[#0070f3]">
-                    Читать материал ➔
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <KnowledgeAndOffersSection posts={latestPosts} />
 
           {/* 6. ЧАСТЫЕ ВОПРОСЫ (FAQ) */}
           <section className="mb-20 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-12">
