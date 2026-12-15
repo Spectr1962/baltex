@@ -11,6 +11,9 @@ declare global {
 }
 
 const YM_ID = Number(process.env.NEXT_PUBLIC_YM_ID ?? 114953839);
+const YM_ORIGIN = ["https://mc", "yandex", "ru"].join(".");
+const YM_TAG_URL = `${YM_ORIGIN}/metrika/tag.js?id=${YM_ID}`;
+const YM_WATCH_URL = `${YM_ORIGIN}/watch/${YM_ID}`;
 
 export function reachYmGoal(goalName: string, params?: Record<string, unknown>) {
     if (!YM_ID || typeof window === "undefined" || typeof window.ym !== "function") {
@@ -74,7 +77,7 @@ export function YandexMetrika() {
                             m[i].l=1*new Date();
                             for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
                             k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-                        })(window, document, "script", "https://yandex.ru{YM_ID}", "ym");
+                        })(window, document, "script", "${YM_TAG_URL}", "ym");
 
                         ym(${YM_ID}, "init", {
                             ssr: true,
@@ -91,7 +94,7 @@ export function YandexMetrika() {
                 <div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                        src={`https://yandex.ru{YM_ID}`}
+                        src={YM_WATCH_URL}
                         style={{ position: "absolute", left: "-9999px" }}
                         alt=""
                     />
