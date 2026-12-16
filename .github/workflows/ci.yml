@@ -1,0 +1,87 @@
+name: CI Quality Gates
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Lint, Typecheck, Prisma & Build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/baltex-app"
+      POSTGRES_PASSWORD: "dummy_postgres_password_for_ci"
+      AUTH_SECRET: "dummy_ci_secret_32_chars_minimum_ok"
+      NEXTAUTH_URL: "https://baltexx.ru"
+      SMTP_HOST: "smtp.example.com"
+      SMTP_PORT: "465"
+      SMTP_USER: "user@example.com"
+      SMTP_PASS: "dummy_smtp_pass"
+      LEAD_EMAIL_TO: "lead@example.com"
+      IMAGE_TAG: "ci-test"
+      SKIP_ENV_VALIDATION: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_APP_URL: "https://baltexx.ru"
+      NEXT_PUBLIC_YM_ID: "114953839"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies (clean)
+        run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Check Prisma migration drift
+        if: hashFiles('prisma/migrations/migration_lock.toml') != ''
+        run: |
+          npx prisma migrate diff \
+            --from-migrations ./prisma/migrations \
+            --to-schema-datamodel ./prisma/schema.prisma \
+            --exit-code
+
+      - name: Check for destructive SQL in new migrations
+        if: github.event_name == 'pull_request'
+        run: |
+          NEW_SQL=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'prisma/migrations/**/*.sql' || true)
+          if [ -n "$NEW_SQL" ]; then
+            echo "Checking SQL files: $NEW_SQL"
+            if grep -inE "DROP TABLE|DROP COLUMN|TRUNCATE" $NEW_SQL; then
+              echo "::warning::Destructive SQL operation detected in migrations! Ensure Expand & Contract compatibility."
+            fi
+          fi
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Validate docker-compose.prod.yml syntax
+        if: hashFiles('docker-compose.prod.yml') != ''
+        run: docker compose -f docker-compose.prod.yml config -q
+
+      - name: Test Next.js production build
+        run: npm run build

@@ -1,15 +1,22 @@
-# Зависимости и кэш сборки (устанавливаются заново внутри контейнера)
-node_modules
-.next
-.next-dev
-out
-build
-
-# Системные и локальные файлы
 .git
 .github
+.gitignore
+.dockerignore
+node_modules
+.next
+out
+build
+dist
 .env
-.env*.local
-.DS_Store
-*.tsbuildinfo
+.env.*
+!.env.example
+*.log
 npm-debug.log*
+*.sql
+*.sql.gz
+*.dump
+.DS_Store
+README.md
+docs
+temp
+generated
