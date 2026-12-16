@@ -17,6 +17,21 @@ jobs:
   quality-gates:
     name: Lint, Typecheck, Prisma & Build
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/baltex-app"
+      POSTGRES_PASSWORD: "dummy_postgres_password_for_ci"
+      AUTH_SECRET: "dummy_ci_secret_32_chars_minimum_ok"
+      NEXTAUTH_URL: "https://baltexx.ru"
+      SMTP_HOST: "smtp.example.com"
+      SMTP_PORT: "465"
+      SMTP_USER: "user@example.com"
+      SMTP_PASS: "dummy_smtp_pass"
+      LEAD_EMAIL_TO: "lead@example.com"
+      IMAGE_TAG: "ci-test"
+      SKIP_ENV_VALIDATION: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_APP_URL: "https://baltexx.ru"
+      NEXT_PUBLIC_YM_ID: "114953839"
 
     steps:
       - name: Checkout repository
@@ -65,23 +80,7 @@ jobs:
 
       - name: Validate docker-compose.prod.yml syntax
         if: hashFiles('docker-compose.prod.yml') != ''
-        env:
-          DATABASE_URL: "postgresql://user:pass@localhost:5432/db"
-          POSTGRES_PASSWORD: "dummy_postgres_password_for_ci"
-          AUTH_SECRET: "dummy_ci_secret_32_chars_minimum_ok"
-          NEXTAUTH_URL: "https://baltexx.ru"
-          SMTP_HOST: "smtp.example.com"
-          SMTP_PORT: "465"
-          SMTP_USER: "user@example.com"
-          SMTP_PASS: "dummy_smtp_pass"
-          LEAD_EMAIL_TO: "lead@example.com"
-          IMAGE_TAG: "ci-test"
         run: docker compose -f docker-compose.prod.yml config -q
 
       - name: Test Next.js production build
-        env:
-          SKIP_ENV_VALIDATION: "1"
-          NEXT_TELEMETRY_DISABLED: "1"
-          NEXT_PUBLIC_APP_URL: "https://baltexx.ru"
-          NEXT_PUBLIC_YM_ID: "114953839"
         run: npm run build
