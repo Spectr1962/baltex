@@ -172,7 +172,10 @@ jobs:
     if: always()
     steps:
       - name: Send Telegram message
-        if: secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        if: env.TG_TOKEN != '' && env.TG_CHAT != ''
         run: |
           if [ "${{ needs.deploy.result }}" == "success" ]; then
             STATUS="✅ SUCCESS"
