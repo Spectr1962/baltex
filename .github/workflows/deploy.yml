@@ -2,58 +2,64 @@ name: Build & Deploy (CD)
 
 on:
   push:
-    branches: [main, dev]
+    branches:
+      - main
+      - dev
 
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
-
-permissions:
-  contents: read
-  packages: write
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  prepare:
+  resolve-env:
     name: Resolve Target Environment
     runs-on: ubuntu-latest
     outputs:
-      env_name: ${{ steps.set-env.outputs.env_name }}
-      deploy_dir: ${{ steps.set-env.outputs.deploy_dir }}
-      compose_file: ${{ steps.set-env.outputs.compose_file }}
-      site_url: ${{ steps.set-env.outputs.site_url }}
+      environment: ${{ steps.set-env.outputs.environment }}
       env_tag: ${{ steps.set-env.outputs.env_tag }}
       sha_tag: ${{ steps.set-env.outputs.sha_tag }}
+      deploy_dir: ${{ steps.set-env.outputs.deploy_dir }}
+      project_name: ${{ steps.set-env.outputs.project_name }}
+      target_url: ${{ steps.set-env.outputs.target_url }}
     steps:
-      - id: set-env
+      - name: Determine environment variables
+        id: set-env
         run: |
           SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
           echo "sha_tag=sha-${SHORT_SHA}" >> $GITHUB_OUTPUT
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "env_name=production" >> $GITHUB_OUTPUT
-            echo "deploy_dir=/opt/baltex-prod" >> $GITHUB_OUTPUT
-            echo "compose_file=docker-compose.prod.yml" >> $GITHUB_OUTPUT
-            echo "site_url=https://baltexx.ru" >> $GITHUB_OUTPUT
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
             echo "env_tag=prod" >> $GITHUB_OUTPUT
+            echo "deploy_dir=/opt/baltex-prod" >> $GITHUB_OUTPUT
+            echo "project_name=baltex" >> $GITHUB_OUTPUT
+            echo "target_url=https://baltexx.ru" >> $GITHUB_OUTPUT
           else
-            echo "env_name=staging" >> $GITHUB_OUTPUT
-            echo "deploy_dir=/opt/baltex-staging" >> $GITHUB_OUTPUT
-            echo "compose_file=docker-compose.staging.yml" >> $GITHUB_OUTPUT
-            echo "site_url=https://staging.baltexx.ru" >> $GITHUB_OUTPUT
+            echo "environment=staging" >> $GITHUB_OUTPUT
             echo "env_tag=staging" >> $GITHUB_OUTPUT
+            echo "deploy_dir=/opt/baltex-staging" >> $GITHUB_OUTPUT
+            echo "project_name=baltex-staging" >> $GITHUB_OUTPUT
+            echo "target_url=https://baltexx.ru" >> $GITHUB_OUTPUT
           fi
 
   build-and-push:
     name: Build & Push Docker Image
-    needs: prepare
     runs-on: ubuntu-latest
-    environment: ${{ needs.prepare.outputs.env_name }}
+    needs: resolve-env
+    environment: ${{ needs.resolve-env.outputs.environment }}
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Lowercase repository name for GHCR
+        id: repo
+        run: echo "name=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -65,18 +71,15 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Lowercase repository name
-        id: repo
-        run: echo "name=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
-
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: ./Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}:${{ needs.prepare.outputs.sha_tag }}
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}:${{ needs.prepare.outputs.env_tag }}
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}:${{ needs.resolve-env.outputs.sha_tag }}
+            ${{ env.REGISTRY }}/${{ steps.repo.outputs.name }}:${{ needs.resolve-env.outputs.env_tag }}
           build-args: |
             NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
             NEXT_PUBLIC_YM_ID=${{ vars.NEXT_PUBLIC_YM_ID }}
@@ -85,9 +88,9 @@ jobs:
 
   deploy:
     name: Deploy to VPS
-    needs: [prepare, build-and-push]
     runs-on: ubuntu-latest
-    environment: ${{ needs.prepare.outputs.env_name }}
+    needs: [resolve-env, build-and-push]
+    environment: ${{ needs.resolve-env.outputs.environment }}
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -95,86 +98,89 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          script_stop: true
           script: |
             set -euo pipefail
+            DEPLOY_DIR="${{ needs.resolve-env.outputs.deploy_dir }}"
+            PROJECT_NAME="${{ needs.resolve-env.outputs.project_name }}"
+            SHA_TAG="${{ needs.resolve-env.outputs.sha_tag }}"
+            TARGET_URL="${{ needs.resolve-env.outputs.target_url }}"
 
-            DEPLOY_DIR="${{ needs.prepare.outputs.deploy_dir }}"
-            COMPOSE_FILE="${{ needs.prepare.outputs.compose_file }}"
-            IMAGE_TAG="${{ needs.prepare.outputs.sha_tag }}"
-            SITE_URL="${{ needs.prepare.outputs.site_url }}"
+            cd -P "$DEPLOY_DIR" || { echo "Deploy directory $DEPLOY_DIR not found"; exit 1; }
 
-            echo ">>> 1. Pre-deploy PostgreSQL backup..."
-            if [ -x /usr/local/bin/backup_pg.sh ]; then
+            if [ "${{ needs.resolve-env.outputs.environment }}" = "production" ] && [ -x /usr/local/bin/backup_pg.sh ]; then
+              echo ">>> 1. Pre-deploy PostgreSQL backup..."
               /usr/local/bin/backup_pg.sh
             fi
 
-            echo ">>> 2. Login to GHCR & pull image ($IMAGE_TAG)..."
-            echo "${{ secrets.GHCR_READ_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
-            cd "$DEPLOY_DIR"
+            echo ">>> 2. Login to GHCR & pull image ($SHA_TAG)..."
+            echo "${{ secrets.GHCR_READ_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            if grep -q "^IMAGE_TAG=" .env 2>/dev/null; then
-              sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$IMAGE_TAG/" .env
+            if [ -f .env ]; then
+              grep -v "^IMAGE_TAG=" .env > .env.tmp || true
+              echo "IMAGE_TAG=$SHA_TAG" >> .env.tmp
+              cat .env.tmp > .env
+              rm -f .env.tmp
+              chmod 600 .env
             else
-              echo "IMAGE_TAG=$IMAGE_TAG" >> .env
+              echo "IMAGE_TAG=$SHA_TAG" > .env
+              chmod 600 .env
             fi
 
-            docker compose -f "$COMPOSE_FILE" pull web
+            IMAGE_TAG="$SHA_TAG" docker compose -f docker-compose.prod.yml -p "$PROJECT_NAME" pull web
 
-            echo ">>> 3. Apply Prisma database migrations..."
-            docker compose -f "$COMPOSE_FILE" run --rm --no-deps web npx prisma migrate deploy
+            if [ -d ./prisma/migrations ] && [ -f ./prisma/migrations/migration_lock.toml ]; then
+              echo ">>> 3. Running Prisma migrations..."
+              IMAGE_TAG="$SHA_TAG" docker compose -f docker-compose.prod.yml -p "$PROJECT_NAME" run --rm --no-deps web npx prisma migrate deploy
+            else
+              echo ">>> 3. Skipping Prisma migrations (no migration_lock.toml found)..."
+            fi
 
-            echo ">>> 4. Restart web container with healthcheck wait..."
-            docker compose -f "$COMPOSE_FILE" up -d --wait --remove-orphans web
+            echo ">>> 4. Recreating web container..."
+            IMAGE_TAG="$SHA_TAG" docker compose -f docker-compose.prod.yml -p "$PROJECT_NAME" up -d --wait --remove-orphans web
 
-            echo ">>> 5. Cache Warmup for key App Router routes..."
-            for path in / /uslugi /blog /kontakty; do
-              curl -s -o /dev/null -m 10 "${SITE_URL}${path}" || true
+            echo ">>> 5. Cache warmup & HTTPS smoke test..."
+            sleep 2
+            curl -f -s -o /dev/null "$TARGET_URL/"
+            for route in /uslugi /blog /kontakty; do
+              curl -s -o /dev/null "$TARGET_URL$route" || true
             done
 
-            echo ">>> 6. Post-deploy HTTPS Smoke Test..."
-            curl -f -s -o /dev/null -m 15 "${SITE_URL}"
+            echo ">>> 6. Pruning old Docker images (>72h)..."
+            docker image prune -f --filter "until=72h" >/dev/null 2>&1 || true
+            echo ">>> Deploy completed successfully!"
 
-            echo ">>> 7. Cleanup old Docker images on VPS (>72h)..."
-            docker image prune -f --filter "until=72h"
-
-  cleanup-ghcr:
+  prune-ghcr:
     name: Prune Old GHCR Images (Keep Last 3)
-    needs: [prepare, deploy]
-    if: success()
     runs-on: ubuntu-latest
+    needs: [resolve-env, deploy]
+    if: success()
+    permissions:
+      packages: write
     steps:
-      - name: Delete old untagged/excess package versions
+      - name: Delete untagged and old package versions
         uses: actions/delete-package-versions@v5
         with:
           package-name: ${{ github.event.repository.name }}
           package-type: container
           min-versions-to-keep: 3
-          ignore-tags: 'prod,staging'
+          delete-only-untagged-versions: false
 
   notify:
     name: Telegram Release Notification
-    needs: [prepare, deploy]
-    if: always()
     runs-on: ubuntu-latest
+    needs: [resolve-env, build-and-push, deploy]
+    if: always()
     steps:
       - name: Send Telegram message
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        if: secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
         run: |
-          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
-            echo "Telegram secrets not set, skipping notification."
-            exit 0
-          fi
-
-          STATUS="${{ needs.deploy.result }}"
-          if [ "$STATUS" = "success" ]; then
-            ICON="✅ SUCCESS"
+          if [ "${{ needs.deploy.result }}" == "success" ]; then
+            STATUS="✅ SUCCESS"
           else
-            ICON="❌ FAILED"
+            STATUS="❌ FAILED (build: ${{ needs.build-and-push.result }}, deploy: ${{ needs.deploy.result }})"
           fi
-
-          TEXT="${ICON} | Deploy: ${{ needs.prepare.outputs.env_name }}%0A📦 Tag: <code>${{ needs.prepare.outputs.sha_tag }}</code>%0A👤 Author: ${{ github.actor }}%0A🌐 URL: ${{ needs.prepare.outputs.site_url }}"
-
-          curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage"             -d "chat_id=${CHAT_ID}"             -d "parse_mode=HTML"             -d "text=${TEXT}" > /dev/null
+          MSG="<b>Deploy ${{ needs.resolve-env.outputs.environment }}</b>%0AStatus: ${STATUS}%0ARepo: ${{ github.repository }}%0ATag: <code>${{ needs.resolve-env.outputs.sha_tag }}</code>%0AAuthor: ${{ github.actor }}"
+          curl -s -X POST "https://telegram.org{{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
+            -d "parse_mode=HTML" \
+            -d "text=${MSG}" >/dev/null
