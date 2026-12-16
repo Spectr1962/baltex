@@ -117,7 +117,7 @@ export function YandexMetrika() {
             if (docHeight <= 0) return;
             const percent = Math.round((window.scrollY / docHeight) * 100);
 
-            for (const milestone of) {
+            for (const milestone of [25, 50, 75, 100]) {
                 if (percent >= milestone && !reachedScrollRef.current.has(milestone)) {
                     reachedScrollRef.current.add(milestone);
                     reachYmGoal(`scroll_${milestone}`, { page: pathname });
