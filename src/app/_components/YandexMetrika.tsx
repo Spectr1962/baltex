@@ -64,7 +64,7 @@ export function YandexMetrika() {
             if (anchor) {
                 const href = anchor.getAttribute("href") ?? "";
                 const label =
-                    (anchor.getAttribute("aria-label") || anchor.textContent || href)
+                    (anchor.getAttribute("aria-label") ?? anchor.textContent || href)
                         .replace(/\s+/g, " ")
                         .trim()
                         .slice(0, 80);
@@ -83,7 +83,7 @@ export function YandexMetrika() {
             const button = target.closest("button, [role='button']");
             if (button instanceof HTMLElement) {
                 const label =
-                    (button.getAttribute("aria-label") || button.textContent || "Кнопка")
+                    (button.getAttribute("aria-label") ?? button.textContent || "Кнопка")
                         .replace(/\s+/g, " ")
                         .trim()
                         .slice(0, 80);
